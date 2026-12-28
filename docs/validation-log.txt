@@ -1,0 +1,17 @@
+Moonrise 1.0.2 handoff baseline validation
+Date: 2026-12-28T19:40:59.531775+08:00
+
+STDOUT:
+[moonrise-daemon] 127.0.0.1 "GET /v1/health HTTP/1.1" 200 -
+[moonrise-daemon] 127.0.0.1 "GET /v1/mfs/status HTTP/1.1" 401 -
+[moonrise-daemon] 127.0.0.1 "GET /v1/mfs/status HTTP/1.1" 200 -
+Repository validation passed; native tests run: 8
+
+STDERR:
+........
+----------------------------------------------------------------------
+Ran 8 tests in 0.543s
+
+OK
+
+Exit code: 0

@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "moonrise-native"
+version = "1.0.2"
+description = "Moonrise MFS OpenZFS manager, MRPackage tools and desktop bridge"
+requires-python = ">=3.11"
+
+[project.scripts]
+mfs = "moonrise_core.cli:mfs_main"
+mrpkg = "moonrise_core.cli:mrpkg_main"
+moonrise-daemon = "moonrise_core.daemon:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["moonrise_core*"]

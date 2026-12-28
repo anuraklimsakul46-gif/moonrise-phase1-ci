@@ -1,0 +1,72 @@
+name: phase1-validate
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native:
+    name: native (${{ matrix.runner }})
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Record environment
+        run: |
+          uname -a
+          uname -m
+          python3 --version
+          bash --version | head -1
+      - name: Native unit tests
+        run: |
+          cd native
+          python3 -m unittest discover -s tests -v 2>&1 | tee native-unittest.log
+      - name: Shell syntax checks
+        run: |
+          bash -n vm/scripts/*.sh
+          for f in vm/scripts/*.sh; do
+            echo "bash -n $f"
+            bash -n "$f"
+          done
+      - name: Repository validator
+        run: python3 tools/validate_repository.py 2>&1 | tee repository-validation.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-logs-${{ matrix.runner }}
+          path: |
+            native/native-unittest.log
+            repository-validation.log
+
+  web:
+    name: web (${{ matrix.runner }})
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: npm ci and test
+        working-directory: web
+        run: |
+          npm ci 2>&1 | tee npm-ci.log
+          npm test 2>&1 | tee npm-test.log
+      - name: npm run build
+        working-directory: web
+        run: npm run build 2>&1 | tee npm-build.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-build-${{ matrix.runner }}
+          path: |
+            web/dist/
+            web/npm-*.log

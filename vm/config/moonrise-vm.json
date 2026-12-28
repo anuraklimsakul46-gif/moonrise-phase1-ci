@@ -1,0 +1,15 @@
+{
+  "product": "Moonrise",
+  "version": "1.0.2",
+  "build": "24B61",
+  "base_os": "FreeBSD",
+  "freebsd_release": "15.2",
+  "target_arch": "arm64",
+  "filesystem_base": "ZFS",
+  "mfs_dataset": "zroot/moonrise",
+  "memory_mb_build_host": 3072,
+  "cpus_build_host": 4,
+  "disk_gb": 32,
+  "utm_ram_for_user_mac_mb": 2048,
+  "official_image_base": "https://download.freebsd.org/releases/VM-IMAGES"
+}

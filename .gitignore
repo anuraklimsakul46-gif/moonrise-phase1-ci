@@ -1,0 +1,8 @@
+node_modules/
+dist/
+vm/cache/
+.moonrise-run/
+__pycache__/
+*.pyc
+*.key
+daemon.token
