@@ -1,0 +1,12 @@
+﻿2026-12-28T12:07:38.8138373Z ##[group]Run bash -n vm/scripts/*.sh
+bash -n vm/scripts/*.sh
+for f in vm/scripts/*.sh; do
+  echo "bash -n $f"
+  bash -n "$f"
+done
+shell: /usr/bin/bash -e {0}
+##[endgroup]
+bash -n vm/scripts/download-base.sh
+bash -n vm/scripts/provision-target.sh
+bash -n vm/scripts/start-qemu.sh
+bash -n vm/scripts/verify-target.sh

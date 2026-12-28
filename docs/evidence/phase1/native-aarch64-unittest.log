@@ -1,0 +1,19 @@
+﻿2026-12-28T12:07:38.1784150Z ##[group]Run cd native
+cd native
+python3 -m unittest discover -s tests -v 2>&1 | tee native-unittest.log
+shell: /usr/bin/bash -e {0}
+##[endgroup]
+test_localhost_auth_and_origin_enforcement (test_native.DaemonTests.test_localhost_auth_and_origin_enforcement) ... [moonrise-daemon] 127.0.0.1 "GET /v1/health HTTP/1.1" 200 -
+[moonrise-daemon] 127.0.0.1 "GET /v1/mfs/status HTTP/1.1" 401 -
+[moonrise-daemon] 127.0.0.1 "GET /v1/mfs/status HTTP/1.1" 200 -
+ok
+test_canonical_accounting_and_non_duplicated_cleanup (test_native.MFSNativeTests.test_canonical_accounting_and_non_duplicated_cleanup) ... ok
+test_requires_explicit_pending_only_and_rejects_publicly_unsupported_guesses (test_native.MFSNativeTests.test_requires_explicit_pending_only_and_rejects_publicly_unsupported_guesses) ... ok
+test_schedule_cleanup_protects_pinned_and_applies_only_due_snapshots (test_native.MFSNativeTests.test_schedule_cleanup_protects_pinned_and_applies_only_due_snapshots) ... ok
+test_zfs_safety_rejects_unsafe_identifiers_and_wrong_dataset (test_native.MFSNativeTests.test_zfs_safety_rejects_unsafe_identifiers_and_wrong_dataset) ... ok
+test_build_verify_install_and_uninstall_in_sandbox_prefix (test_native.PackageNativeTests.test_build_verify_install_and_uninstall_in_sandbox_prefix) ... ok
+test_tampering_is_rejected_before_writes (test_native.PackageNativeTests.test_tampering_is_rejected_before_writes) ... ok
+test_wrong_key_is_rejected (test_native.PackageNativeTests.test_wrong_key_is_rejected) ... ok
+----------------------------------------------------------------------
+Ran 8 tests in 0.540s
+OK

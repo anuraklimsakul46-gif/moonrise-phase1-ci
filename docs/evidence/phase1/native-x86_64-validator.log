@@ -1,0 +1,12 @@
+﻿2026-12-28T12:07:37.0207396Z ##[group]Run python3 tools/validate_repository.py 2>&1 | tee repository-validation.log
+python3 tools/validate_repository.py 2>&1 | tee repository-validation.log
+shell: /usr/bin/bash -e {0}
+##[endgroup]
+[moonrise-daemon] 127.0.0.1 "GET /v1/health HTTP/1.1" 200 -
+[moonrise-daemon] 127.0.0.1 "GET /v1/mfs/status HTTP/1.1" 401 -
+[moonrise-daemon] 127.0.0.1 "GET /v1/mfs/status HTTP/1.1" 200 -
+........
+----------------------------------------------------------------------
+Ran 8 tests in 0.548s
+OK
+Repository validation passed; native tests run: 8
