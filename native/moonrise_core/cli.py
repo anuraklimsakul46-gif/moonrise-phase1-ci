@@ -40,7 +40,7 @@ def mfs_main(argv: list[str] | None = None) -> int:
     sub.add_parser("history")
     c = sub.add_parser("compact"); c.add_argument("--pending-only", action="store_true"); c.add_argument("--apply", action="store_true"); c.add_argument("--now", action="store_true")
     c.add_argument("--dry-run", action="store_true", help="Explicitly preview only (default when --apply is absent)")
-    s = sub.add_parser("create-snapshot"); s.add_argument("label"); s.add_argument("--kind", default="manual"); s.add_argument("--cleanup-after", type=int)
+    s = sub.add_parser("create-snapshot"); s.add_argument("label"); s.add_argument("--kind", default="manual"); s.add_argument("--cleanup-after", type=int); s.add_argument("--pinned", action="store_true", help="Create a Pinned snapshot protected from cleanup scheduling")
     sc = sub.add_parser("schedule-cleanup"); sc.add_argument("id"); sc.add_argument("--after", type=int, default=0)
     mp = sub.add_parser("maintenance"); mp.add_argument("--now", action="store_true"); mp.add_argument("--apply", action="store_true")
     raw_argv = list(sys.argv[1:] if argv is None else argv)
@@ -57,7 +57,7 @@ def mfs_main(argv: list[str] | None = None) -> int:
             with manager.registry.locked() as reg: result = reg["events"]
         elif args.cmd == "compact":
             result = manager.compact(pending_only=args.pending_only, dry_run=not args.apply or args.dry_run, force_now=args.now)
-        elif args.cmd == "create-snapshot": result = manager.create_snapshot(args.label, args.kind, cleanup_after=args.cleanup_after)
+        elif args.cmd == "create-snapshot": result = manager.create_snapshot(args.label, args.kind, cleanup_after=args.cleanup_after, pinned=args.pinned)
         elif args.cmd == "schedule-cleanup": result = manager.schedule_cleanup(args.id, args.after)
         elif args.cmd == "maintenance": result = manager.run_maintenance(force_now=args.now, apply=args.apply)
         else: raise RuntimeError("Unhandled command")

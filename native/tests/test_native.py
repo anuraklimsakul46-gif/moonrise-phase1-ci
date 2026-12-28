@@ -59,6 +59,18 @@ class MFSNativeTests(unittest.TestCase):
         current = self.manager._reconcile()
         self.assertTrue(any(s["status"] == "Pending Cleanup" for s in current.values()))
 
+    def test_pinned_creation_and_protection(self):
+        pinned = self.manager.create_snapshot("Pinned update", kind="update", pinned=True)
+        self.assertEqual(pinned["status"], "Pinned")
+        self.assertIsNone(pinned["cleanup_at"])
+        with self.assertRaises(ValueError):
+            self.manager.create_snapshot("Bad pinned schedule", pinned=True, cleanup_after=10)
+        with self.assertRaises(PermissionError):
+            self.manager.schedule_cleanup(pinned["zfs_name"], after_seconds=0)
+        result = self.manager.compact(pending_only=True, dry_run=False, force_now=True)
+        self.assertNotIn(pinned["zfs_name"], result["snapshots"])
+        self.assertEqual(self.manager.snapshot_info(pinned["zfs_name"])["status"], "Pinned")
+
     def test_zfs_safety_rejects_unsafe_identifiers_and_wrong_dataset(self):
         backend = ZFSBackend("mrpool/moonrise")
         with self.assertRaises(ValueError):

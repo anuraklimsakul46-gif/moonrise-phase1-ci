@@ -1,0 +1,138 @@
+name: phase2-zfs
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: phase2-zfs
+  cancel-in-progress: false
+
+env:
+  WORK_ROOT: /tmp/moonrise-phase2
+
+jobs:
+  zfs-integration:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Preflight code checks on Linux ARM64 runner
+        run: |
+          set -euo pipefail
+          uname -a
+          (ls -l /dev/kvm && echo "KVM present") || echo "No /dev/kvm (expected: QEMU TCG mode)"
+          df -hT
+          free -h
+          python3 -m py_compile vm/scripts/serial_bridge.py vm/scripts/qemu_remote.py vm/scripts/phase2-zfs-test.py vm/scripts/phase2_remote_orchestrate.py
+          for f in vm/scripts/*.sh; do
+            echo "syntax check: $f"
+            sh -n "$f"
+            bash -n "$f"
+          done
+          (cd native && python3 -m unittest discover -s tests -v)
+          python3 tools/validate_repository.py
+
+      - name: Install QEMU and aarch64 UEFI firmware on remote runner
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y qemu-system-arm qemu-efi-aarch64 qemu-utils
+          qemu-system-aarch64 --version | head -1
+          ls -la /usr/share/qemu-efi-aarch64/
+
+      - name: Download and verify official FreeBSD 15.2 ARM64 ZFS image
+        run: |
+          set -euo pipefail
+          mkdir -p "$WORK_ROOT/cache" "$WORK_ROOT/run"
+          IMAGE_FORMAT=qcow2 TARGET_ARCH=arm64 FREEBSD_RELEASE=15.2 sh vm/scripts/download-base.sh "$WORK_ROOT/cache"
+          cp --sparse=always "$WORK_ROOT/cache/FreeBSD-15.2-arm64-zfs.qcow2" "$WORK_ROOT/mr-phase2.qcow2"
+          sha256sum "$WORK_ROOT/cache"/* | tee "$WORK_ROOT/run/host-image-sha256.txt"
+          ls -lh "$WORK_ROOT/cache" "$WORK_ROOT/mr-phase2.qcow2"
+
+      - name: Start QEMU and bootstrap root SSH via serial console
+        run: |
+          set -euo pipefail
+          mkdir -p "$WORK_ROOT/run"
+          ssh-keygen -q -t ed25519 -N '' -f "$WORK_ROOT/run/id_ed25519"
+          python3 vm/scripts/qemu_remote.py start \
+            --image "$WORK_ROOT/mr-phase2.qcow2" \
+            --run-dir "$WORK_ROOT/run" \
+            --ram-mb 4096 --smp 4 --cpu cortex-a72 \
+            --ssh-port 10022 --serial-port 4444 --control-port 4445 --vnc-display 5
+          python3 vm/scripts/qemu_remote.py bootstrap \
+            --run-dir "$WORK_ROOT/run" \
+            --pubkey "$WORK_ROOT/run/id_ed25519.pub" \
+            --privkey "$WORK_ROOT/run/id_ed25519" \
+            --ssh-port 10022 --control-port 4445 --timeout 1500
+
+      - name: Run Phase 2 real OpenZFS and MRPackage tests
+        id: orch
+        run: |
+          set +e
+          python3 vm/scripts/phase2_remote_orchestrate.py \
+            "$GITHUB_WORKSPACE" "$WORK_ROOT/run" "$WORK_ROOT/out" 10022
+          rc=$?
+          echo "rc=$rc" >> "$GITHUB_OUTPUT"
+          echo "Orchestrator exit code: $rc"
+          exit 0
+
+      - name: Capture QMP console screenshot
+        if: always()
+        run: |
+          if [ -S "$WORK_ROOT/run/qmp.sock" ]; then
+            python3 vm/scripts/qemu_remote.py qmp-screenshot \
+              --qmp "$WORK_ROOT/run/qmp.sock" \
+              --ppm "$WORK_ROOT/run/console.ppm" \
+              --png "$WORK_ROOT/run/console-qmp.png" || true
+          fi
+
+      - name: Preserve evidence to branch and clean up runner processes
+        if: always()
+        run: |
+          set -u
+          EVID="$GITHUB_WORKSPACE/phase2-evidence"
+          mkdir -p "$EVID/run" "$EVID/out"
+          for f in serial.log qemu-stderr.log qemu-command.json boot-start-epoch boot-to-login-seconds serial-preflight.txt host-image-sha256.txt console-qmp.png; do
+            [ -f "$WORK_ROOT/run/$f" ] && cp -p "$WORK_ROOT/run/$f" "$EVID/run/$f"
+          done
+          [ -d "$WORK_ROOT/out" ] && cp -rp "$WORK_ROOT/out/." "$EVID/out/"
+          ls -lhR "$EVID"
+          echo "=== summary.json ==="
+          cat "$WORK_ROOT/out/guest-results/summary.json" 2>/dev/null || echo "guest summary missing"
+          echo "=== orchestrator-summary.json ==="
+          cat "$WORK_ROOT/out/orchestrator-summary.json" 2>/dev/null || echo "orchestrator summary missing"
+
+          # Kill bridge and QEMU if still alive after shutdown step.
+          for pf in "$WORK_ROOT/run/qemu.pid" "$WORK_ROOT/run/bridge.pid"; do
+            if [ -f "$pf" ]; then kill -TERM "$(cat "$pf")" 2>/dev/null || true; fi
+          done
+
+          # Publish raw evidence on a dedicated branch (no artifact storage quota usage).
+          TMP_REPO=$(mktemp -d)
+          git clone --depth 1 "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$TMP_REPO/repo"
+          cd "$TMP_REPO/repo"
+          git checkout --orphan "evidence/phase2-${GITHUB_RUN_ID}"
+          git rm -rf . >/dev/null 2>&1 || true
+          mkdir -p phase2-evidence
+          cp -rp "$EVID/." phase2-evidence/
+          git config user.name "Moonrise CI Evidence"
+          git config user.email "ci-evidence@users.noreply.github.com"
+          git add phase2-evidence
+          git commit -m "Phase 2 evidence for run ${GITHUB_RUN_ID}" || true
+          git push origin "HEAD:refs/heads/evidence/phase2-${GITHUB_RUN_ID}" --force
+          echo "Evidence pushed to branch evidence/phase2-${GITHUB_RUN_ID}"
+
+      - name: Enforce Phase 2 acceptance
+        if: always()
+        run: |
+          set -euo pipefail
+          rc="${{ steps.orch.outputs.rc }}"
+          echo "Recorded orchestrator rc: $rc"
+          test "$rc" = "0"
+          test -f "$WORK_ROOT/out/guest-results/summary.json"
+          grep -q '"all_passed": true' "$WORK_ROOT/out/guest-results/summary.json"
+          echo "Phase 2 acceptance gate PASSED."

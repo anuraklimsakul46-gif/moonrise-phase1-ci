@@ -251,16 +251,19 @@ class MFSManager:
             raise KeyError(f"Snapshot not found or ambiguous: {identifier}")
         return matches[0]
 
-    def create_snapshot(self, label: str, kind: str = "manual", unique_gb: float | None = None, cleanup_after: int | None = None) -> dict[str, Any]:
+    def create_snapshot(self, label: str, kind: str = "manual", unique_gb: float | None = None, cleanup_after: int | None = None, pinned: bool = False) -> dict[str, Any]:
+        if pinned and cleanup_after is not None:
+            raise ValueError("Pinned snapshots cannot have a cleanup_after schedule.")
         stamp = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
         short = f"{slug(kind)}-{stamp}"
         zname = f"{self.dataset}@{short}"
         self.backend.create_snapshot(zname)
         actual = next(s for s in self.backend.list_snapshots() if s["zfs_name"] == zname)
+        status = "Pinned" if pinned else ("Pending Cleanup" if cleanup_after is not None else "Active")
         with self.registry.locked() as reg:
-            reg["snapshots"][zname] = {"snapshot_id": zname, "label": label, "kind": kind, "status": "Pending Cleanup" if cleanup_after is not None else "Active",
+            reg["snapshots"][zname] = {"snapshot_id": zname, "label": label, "kind": kind, "status": status,
                 "unique_gb": unique_gb if unique_gb is not None else round(actual["used_bytes"] / 1_000_000_000, 1),
-                "created_at": utc_now_iso(), "cleanup_at": int(time.time()) + cleanup_after if cleanup_after is not None else None}
+                "created_at": utc_now_iso(), "cleanup_at": None if pinned else (int(time.time()) + cleanup_after if cleanup_after is not None else None)}
         return self.snapshot_info(zname)
 
     def schedule_cleanup(self, identifier: str, after_seconds: int = 0) -> dict[str, Any]:
