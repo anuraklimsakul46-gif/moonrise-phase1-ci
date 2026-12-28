@@ -50,6 +50,19 @@
 
 ---
 
+## 免費無綁卡 ARM64 建置環境可行性探測（2026-12-28）
+
+為回答使用者「不花錢、不綁卡、不碰 8 GB MacBook」的前提下是否有可用環境，實際在 GitHub Actions `ubuntu-24.04-arm` 免費標準 runner 上跑了一次性環境探測（Run ID `52292428935`，結論 `success`；原始紀錄見 `docs/evidence/phase1/arm64-runner-capacity-probe-raw.log`）：
+
+- CPU／記憶體：4 vCPU aarch64（Cobalt 系 ARM64），RAM 15 GiB（可用約 13–14 GiB）＋ Swap 3.0 GiB。
+- 磁碟（實測，非文件宣稱值）：`/dev/root` 為 150G NVMe 上的 ext4，`/` 總容量 145G、已用 39G、**可用 106G**（官方文件表格寫的 14 GB SSD 是保守最小保證，實機可用遠大於此）。
+- 權限與套件：有 passwordless `sudo`；Ubuntu noble arm64 官方套件庫可安裝 `qemu-system-arm`（`1:8.2.2+ds-0ubuntu1.20`）、`qemu-efi-aarch64`（`2024.02-2ubuntu0.10`）、`qemu-utils`。
+- 官方映像來源與下載速度：`https://download.freebsd.org/releases/VM-IMAGES/15.2-RELEASE/aarch64/Latest/FreeBSD-15.2-RELEASE-arm64-aarch64-zfs.raw.xz` 回應 `200 OK`、`Content-Length: 595939448`（約 568 MiB，最後修改時間 2026-12-11）；15 秒試下載了約 135 MB，穩定速率約 **9–10 MB/s**，估計完整下載約 1～1.5 分鐘。
+- 已知限制：runner 無 `/dev/kvm`（QEMU 需用同架構 TCG 模擬，速度待實測）；單一 job 最長 6 小時且跑完即銷毀；Actions artifact 在 GitHub Free 有 500 MB 配額疑義，因此跨 job 或交付大型映像應改用 **GitHub Releases**（官方文件：單檔 <2 GiB、單一 release 總容量與頻寬無上限），必要時切分成多個 <2 GiB 分段。
+- 以上探測全部在 GitHub 遠端機器執行，使用者 Mac 僅寫入 workflow YAML 與 API 呼叫；探測用臨時 workflow 已從 `main` 移除（歷史 commit 可稽核）。
+
+---
+
 ## 階段二：真 OpenZFS 整合測試
 
-未開始（等待遠端 disposable FreeBSD VM 建置環境授權與提供）。預計在獨立檔案型 vdev pool `mrtestpool`、dataset `mrtestpool/moonrise` 執行，不碰 root pool `zroot`。
+未開始（等待使用者選擇採用免費 GitHub Actions ARM64 分段方案，或其他遠端環境）。預計在獨立檔案型 vdev pool `mrtestpool`、dataset `mrtestpool/moonrise` 執行，不碰 root pool `zroot`。
