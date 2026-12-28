@@ -21,6 +21,7 @@ from pathlib import Path
 import selectors
 import shlex
 import shutil
+import signal
 import socket
 import struct
 import subprocess
@@ -462,13 +463,14 @@ def run_build(ctx: Ctx) -> dict:
         ), timeout=180)
         build_summary['added_zvol_swap'] = 'zroot/moonrise-swap (2G)'
 
-    # Expand GPT freebsd-zfs partition and zroot pool.
+    # Transfer project FIRST so guest scripts exist inside guest filesystem.
+    ctx.transfer_project()
+    # Expand GPT freebsd-zfs partition and zroot pool (idempotent if FreeBSD autoexpanded already).
     ctx.ssh('expand-root-gpt-zpool', 'sh /root/moonrise-src/vm/scripts/guest-expand-root.sh', timeout=600, stream=False)
     _, pool_after = ctx.ssh('zpool-after-expand', 'zpool list; df -h /; zfs list', timeout=120)
     build_summary['pool_after_expand_raw'] = pool_after
 
-    # 4. Transfer project and provision inside disposable FreeBSD guest.
-    ctx.transfer_project()
+    # 4. Provision inside disposable FreeBSD guest.
     t_prov0 = time.time()
     ctx.ssh('provision-target-phase34', (
         f'MOONRISE_PROVISION=YES MFS_DATASET=zroot/moonrise '

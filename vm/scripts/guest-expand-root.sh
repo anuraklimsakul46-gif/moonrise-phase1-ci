@@ -21,11 +21,29 @@ gpart show vtbd0
 PART_LINE=$(gpart show vtbd0 | awk '$4=="freebsd-zfs"{print $1, $2, $3; exit}')
 [ -n "$PART_LINE" ] || { echo "Could not locate freebsd-zfs partition on vtbd0" >&2; exit 4; }
 START=$(echo "$PART_LINE" | awk '{print $1}')
+PART_SECT=$(echo "$PART_LINE" | awk '{print $2}')
 IDX=$(echo "$PART_LINE" | awk '{print $3}')
 
 gpart recover vtbd0 || true
 TOTAL=$(gpart show vtbd0 | awk '$1=="=>"{for(i=1;i<=NF;i++) if($i=="GPT"){print $(i-2); exit}}')
 [ -n "$TOTAL" ] || { echo "Could not parse total GPT sectors" >&2; exit 5; }
+
+# FreeBSD VM image's first-boot autoexpand may already have filled the disk partition and pool.
+UNALLOC_AFTER=$((TOTAL - START - PART_SECT))
+if [ "$UNALLOC_AFTER" -le 8192 ]; then
+  echo "freebsd-zfs partition already reaches end of enlarged disk (unallocated_after=$UNALLOC_AFTER sectors); ensuring pool online."
+  zpool set autoexpand=on "$POOL" || true
+  zpool online -e "$POOL" "/dev/vtbd0p$IDX" || true
+  zpool list "$POOL"
+  df -h /
+  FREE_BYTES=$(zpool list -H -p -o free "$POOL")
+  if [ "$FREE_BYTES" -lt 4000000000 ]; then
+    echo "Pool free space too low: $FREE_BYTES bytes" >&2
+    exit 7
+  fi
+  echo "EXPAND_OK (already autoexpanded; pool free=$FREE_BYTES bytes)"
+  exit 0
+fi
 
 # Handle layouts where a swap partition sits immediately after freebsd-zfs.
 SWAP_INFO=$(gpart show vtbd0 | awk '$4=="freebsd-swap"{print $3, $2, $1; exit}')
