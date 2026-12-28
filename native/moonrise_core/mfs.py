@@ -199,7 +199,7 @@ class MFSManager:
                     self.backend.create_snapshot(zname)
                 except ValueError:
                     pass
-                reg["snapshots"][zname] = {"snapshot_id": sid, "label": kind, "kind": kind, "status": status, "unique_gb": unique_gb,
+                reg["snapshots"][zname] = {"snapshot_id": sid, "label": kind, "kind": kind, "status": status, "display_unique_gb": unique_gb,
                                            "display_referenced_gb": ref_gb, "created_at": created, "cleanup_at": cleanup_at}
             for actual in self.backend.list_snapshots():
                 if actual["zfs_name"] not in reg["snapshots"]:
@@ -221,8 +221,9 @@ class MFSManager:
                     **meta, "id": meta.get("snapshot_id", name), "zfs_name": name, "label": meta.get("label", name.split("@", 1)[1]),
                     "kind": meta.get("kind", "external"), "status": meta.get("status", "Active"),
                     "created_at": meta.get("created_at") or datetime.fromtimestamp(a["created_unix"], timezone.utc).isoformat(),
-                    "referenced_gb": meta.get("display_referenced_gb", round(a["referenced_bytes"] / 1_000_000_000, 1)),
-                    "unique_gb": meta.get("unique_gb", round(a["used_bytes"] / 1_000_000_000, 1)),
+                    "referenced_gb": meta.get("display_referenced_gb", round(a["referenced_bytes"] / 1_000_000_000, 3)),
+                    "unique_gb": meta["display_unique_gb"] if "display_unique_gb" in meta else round(a["used_bytes"] / 1_000_000_000, 3),
+                    "unique_bytes": a["used_bytes"],
                     "cleanup_at": meta.get("cleanup_at"),
                 }
             return result
@@ -265,10 +266,14 @@ class MFSManager:
         self.backend.create_snapshot(zname)
         actual = next(s for s in self.backend.list_snapshots() if s["zfs_name"] == zname)
         status = "Pinned" if pinned else ("Pending Cleanup" if cleanup_after is not None else "Active")
+        if not isinstance(label, str) or not label.strip() or len(label) > 120 or any(ord(c) < 32 for c in label):
+            raise ValueError("Snapshot label must be 1-120 printable characters.")
+        entry = {"snapshot_id": zname, "label": label.strip(), "kind": kind, "status": status,
+                 "created_at": utc_now_iso(), "cleanup_at": None if pinned else (int(time.time()) + cleanup_after if cleanup_after is not None else None)}
+        if unique_gb is not None:
+            entry["display_unique_gb"] = unique_gb
         with self.registry.locked() as reg:
-            reg["snapshots"][zname] = {"snapshot_id": zname, "label": label, "kind": kind, "status": status,
-                "unique_gb": unique_gb if unique_gb is not None else round(actual["used_bytes"] / 1_000_000_000, 1),
-                "created_at": utc_now_iso(), "cleanup_at": None if pinned else (int(time.time()) + cleanup_after if cleanup_after is not None else None)}
+            reg["snapshots"][zname] = entry
         return self.snapshot_info(zname)
 
     def schedule_cleanup(self, identifier: str, after_seconds: int = 0) -> dict[str, Any]:
@@ -278,8 +283,10 @@ class MFSManager:
         if snap["status"] == "Pinned":
             raise PermissionError(f"Refusing to schedule Pinned snapshot for cleanup: {snap['zfs_name']}")
         with self.registry.locked() as reg:
-            reg["snapshots"][snap["zfs_name"]] = {"snapshot_id": snap["id"], "label": snap["label"], "kind": snap["kind"], "status": "Pending Cleanup",
-                "unique_gb": snap["unique_gb"], "created_at": snap["created_at"], "cleanup_at": int(time.time()) + after_seconds}
+            meta = dict(reg["snapshots"].get(snap["zfs_name"], {}))
+            meta.update({"snapshot_id": snap["id"], "label": snap["label"], "kind": snap["kind"], "status": "Pending Cleanup",
+                         "created_at": snap["created_at"], "cleanup_at": int(time.time()) + after_seconds})
+            reg["snapshots"][snap["zfs_name"]] = meta
         return self.snapshot_info(snap["zfs_name"])
 
     def run_maintenance(self, now: int | None = None, apply: bool = True, force_now: bool = False) -> dict[str, Any]:
@@ -295,6 +302,7 @@ class MFSManager:
                     reg["events"].append({"at": datetime.fromtimestamp(now, timezone.utc).isoformat(), "snapshot": snap["zfs_name"],
                                           "reclaimed_gb": snap["unique_gb"], "applied": True})
         return {"applied": apply, "completed": bool(due), "count": len(due), "reclaimed_gb": reclaimed,
+                "reclaimed_unique_bytes": sum(int(s.get("unique_bytes", 0)) for s in due),
                 "snapshots": [s["zfs_name"] for s in due]}
 
     def compact(self, pending_only: bool = False, dry_run: bool = True, force_now: bool = False) -> dict[str, Any]:

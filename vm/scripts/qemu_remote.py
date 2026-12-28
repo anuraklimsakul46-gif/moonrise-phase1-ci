@@ -143,15 +143,20 @@ def cmd_start(args: argparse.Namespace) -> None:
         "-m", str(args.ram_mb),
         "-bios", uefi,
         "-drive", f"if=none,file={img},format=qcow2,id=hd0,cache=writeback",
-        "-device", "virtio-blk-device,drive=hd0",
-        "-device", "virtio-net-device,netdev=net0",
+        "-device", "virtio-blk-pci,drive=hd0",
+        "-device", "virtio-net-pci,netdev=net0",
         "-netdev", f"user,id=net0,hostfwd=tcp:127.0.0.1:{args.ssh_port}-:22",
         "-device", "virtio-gpu-pci",
+        "-device", "virtio-keyboard-pci",
+        "-device", "virtio-mouse-pci",
         "-display", "none",
         "-vnc", f"127.0.0.1:{args.vnc_display}",
         "-qmp", f"unix:{run_dir}/qmp.sock,server=on,wait=off",
         "-serial", f"tcp:127.0.0.1:{args.serial_port},server=on,wait=off",
     ]
+    if getattr(args, "snapshot", False):
+        # Insert -snapshot right before drive definition (global QEMU flag).
+        qemu_cmd.insert(1, "-snapshot")
     (run_dir / "qemu-command.json").write_text(json.dumps(qemu_cmd, indent=2), encoding="utf-8")
     t0 = time.time()
     proc = subprocess.Popen(qemu_cmd, stdout=qemu_log, stderr=subprocess.STDOUT, start_new_session=True, close_fds=True)
@@ -325,6 +330,7 @@ def main() -> None:
     s.add_argument("--vnc-display", type=int, default=5)
     s.add_argument("--qemu-bin", default="qemu-system-aarch64")
     s.add_argument("--firmware", default=None)
+    s.add_argument("--snapshot", action="store_true", help="Boot with QEMU temporary overlay (-snapshot), leaving image file unchanged")
     s.set_defaults(func=cmd_start)
 
     b = sub.add_parser("bootstrap")

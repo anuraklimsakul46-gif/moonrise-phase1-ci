@@ -3,6 +3,7 @@ import { advanceBackgroundMaintenance, createLocalSnapshot, findSnapshot, physic
 import { VirtualFileSystem, basename } from './vfs';
 import { appendOperationIntents, SystemStore } from './persistence';
 import { uninstallPackage } from './packages';
+import type { NativeAdapter } from './nativeAdapter';
 
 const ok = (stdout = ''): CommandResult => ({ stdout: stdout ? stdout + (stdout.endsWith('\n') ? '' : '\n') : '', stderr: '', exitCode: 0 });
 const fail = (stderr: string, exitCode = 1): CommandResult => ({ stdout: '', stderr: stderr.endsWith('\n') ? stderr : stderr + '\n', exitCode });
@@ -22,10 +23,39 @@ export function tokenize(input: string): string[] {
   return tokens;
 }
 
+const LOCAL_BRIDGE_COMMANDS = new Set(['ls', 'cat', 'pwd', 'whoami', 'uname', 'freebsd-version', 'date', 'hostname', 'df', 'du', 'uptime', 'vmstat', 'ps', 'id', 'zpool', 'zfs', 'pkg', 'sysctl']);
+
 export class TerminalEngine {
-  constructor(private readonly store: SystemStore) {}
+  constructor(private readonly store: SystemStore, private readonly nativeAdapter: NativeAdapter | null = null) {}
 
   private commit(state: SystemState): void { this.store.replace(state); }
+
+  /** Async execution path: routes mfs and allowlisted read-only commands to the native daemon in native-zfs mode. */
+  async executeAsync(input: string): Promise<CommandResult> {
+    if (!this.nativeAdapter) return this.execute(input);
+    let args: string[];
+    try { args = tokenize(input.trim()); } catch { return this.execute(input); }
+    const cmd = args[0];
+    if (cmd === 'mfs') {
+      const result = await this.nativeAdapter.mfsCommand(args.slice(1));
+      try {
+        const nextMfs = await this.nativeAdapter.refreshMfs(this.store.state.mfs);
+        this.store.update(s => { s.mfs = nextMfs; s.lastExitCode = result.exitCode; });
+      } catch { this.store.update(s => { s.lastExitCode = result.exitCode; }); }
+      return result;
+    }
+    if (cmd && LOCAL_BRIDGE_COMMANDS.has(cmd) && !input.includes('>') && !input.includes('|')) {
+      try {
+        const res = await this.nativeAdapter.execLocal(args);
+        const result: CommandResult = { stdout: res.stdout, stderr: res.stderr, exitCode: res.exitCode };
+        this.store.update(s => { s.lastExitCode = result.exitCode; });
+        return result;
+      } catch (error) {
+        return fail(`bridge: ${(error as Error).message}`, 1);
+      }
+    }
+    return this.execute(input);
+  }
   private withVFS(fn: (vfs: VirtualFileSystem, state: SystemState) => CommandResult): CommandResult {
     const state = structuredClone(this.store.state), vfs = new VirtualFileSystem(state.filesystem, state.cwd);
     const result = fn(vfs, state);

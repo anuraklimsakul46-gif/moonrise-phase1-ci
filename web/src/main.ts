@@ -5,6 +5,7 @@ import { VirtualFileSystem, basename } from './core/vfs';
 import { PACKAGE_CATALOG, createCatalogPackage, installResolvedPackage, packageFilename, serializePackage, uninstallPackage } from './core/packages';
 import { appendOperationIntents, SystemStore } from './core/persistence';
 import { parseStateExport, serializeStateExport } from './core/stateTransfer';
+import { NativeAdapter } from './core/nativeAdapter';
 import { TerminalEngine } from './core/terminal';
 import { esc, ico, icons, logoSVG, releaseText } from './ui/helpers';
 
@@ -31,7 +32,9 @@ desktop.innerHTML = `
 document.body.appendChild(desktop);
 
 const store = await SystemStore.create();
-const terminal = new TerminalEngine(store);
+const nativeAdapter = await NativeAdapter.detect();
+if (nativeAdapter) await nativeAdapter.loadHostInfo();
+const terminal = new TerminalEngine(store, nativeAdapter);
 const windows = new Map<string, WinRecord>();
 let z = 10, focused: WinRecord | undefined, storeCat = 'All', filePath = '/', cleanerView = 'overview', cleanerFreed = 0;
 let termHistory: string[] = [], termIndex = 0;
@@ -49,12 +52,21 @@ function refreshDynamic(): void {
 store.subscribe(() => refreshDynamic());
 
 function settingsSpecs(): string {
-  return `<div class="about-top"><div class="kimi-logo">${logoSVG}</div><div><h1>Moonrise</h1><p>Version 1.0.2 (Build 24B61)</p><p class="byline">Designed and developed by Moonshot AI</p></div></div><div class="specs"><div class="srow"><span>Device</span><span>Moonrise Reference Station 14</span></div><div class="srow"><span>Chip</span><span>MC2 10-core (8P + 2E)</span></div><div class="srow"><span>Memory</span><span>32 GB</span></div><div class="srow"><span>Startup Disk</span><span>Moonrise HD (MFS)</span></div><div class="srow"><span>Kernel</span><span>24.1.0 · release</span></div><div class="srow"><span>Architecture</span><span>arm64</span></div><div class="srow"><span>Kimi Services</span><span>Connected <span class="pill">Active</span></span></div><div class="srow"><span>Serial</span><span>MSR26CNK7Q48</span></div></div><button class="btn" data-action="update">Software Update…</button><button class="btn" data-open="notes">Release Notes</button>`;
+  const modeRow = `<div class="srow"><span>Runtime Mode</span><span>${nativeAdapter ? 'native-zfs（真 OpenZFS）' : 'web-simulated（瀏覽器模擬）'} <span class="pill">${nativeAdapter ? 'MFS Bridge' : 'Local'}</span></span></div>`;
+  const mem = nativeAdapter && nativeAdapter.hostInfo.ramGB ? `${nativeAdapter.hostInfo.ramGB.toFixed(1)} GB (VM 實測)` : '32 GB';
+  const osLine = nativeAdapter && nativeAdapter.hostInfo.release ? `FreeBSD ${nativeAdapter.hostInfo.release} · arm64` : '24.1.0 · release';
+  return `<div class="about-top"><div class="kimi-logo">${logoSVG}</div><div><h1>Moonrise</h1><p>Version 1.0.2 (Build 24B61)</p><p class="byline">Designed and developed by Moonshot AI</p></div></div><div class="specs"><div class="srow"><span>Device</span><span>Moonrise Reference Station 14</span></div><div class="srow"><span>Chip</span><span>ARM64 (Apple Silicon / aarch64)</span></div><div class="srow"><span>Memory</span><span>${mem}</span></div><div class="srow"><span>Startup Disk</span><span>Moonrise HD (MFS)</span></div><div class="srow"><span>System</span><span>${osLine}</span></div><div class="srow"><span>Architecture</span><span>arm64</span></div>${modeRow}<div class="srow"><span>Kimi Services</span><span>${nativeAdapter ? 'Local daemon bridge' : 'Connected'} <span class="pill">Active</span></span></div><div class="srow"><span>Serial</span><span>MSR26CNK7Q48</span></div></div><button class="btn" data-action="update">Software Update…</button><button class="btn" data-open="notes">Release Notes</button>`;
 }
 function settingsStorage(mfs: SystemState['mfs']): string {
-  return `<h2>Storage</h2><p style="margin-top:-8px;color:#677073">Moonrise HD · MFS Encrypted · Container ${mfs.container}</p><div class="specs"><div class="srow"><span>Capacity</span><span>1 TB</span></div><div class="srow"><span>Available</span><span>${mfs.availableGB.toFixed(1)} GB</span></div><div class="srow"><span>Referenced by snapshots</span><span>${referencedSnapshotGB(mfs).toFixed(1)} GB</span></div><div class="srow"><span>Estimated physical</span><span>${physicalSnapshotGB(mfs).toFixed(1)} GB (shared blocks counted once)</span></div></div>${mfs.snapshots.some(s=>s.cleanupAt) ? `<p style="font-size:11px;color:#7b623d">Scheduled maintenance: ${Math.max(0, Math.ceil(((mfs.snapshots.find(s=>s.cleanupAt)?.cleanupAt || Date.now()) - Date.now())/1000))} seconds remaining (runs automatically).</p>` : `<p style="font-size:11px;color:#47766c">Background snapshot maintenance is complete or not scheduled.</p>`}<h3>Local Snapshots</h3><div class="snap-list"><div class="snap-head"><span>Name / Snapshot ID</span><span>Created</span><span>Size</span><span>Status</span></div>${mfs.snapshots.map(s => { const t = formatTimestamp(s.createdAt); return `<div class="snap-item" data-snapshot="${esc(s.id)}"><code>${esc(s.id)}</code><span>${esc(t.date)}<br>${esc(t.time)}</span><span>${s.referencedGB.toFixed(1)} GB</span><span class="state-tag ${s.status === 'Active' ? '' : 'warn'}">${esc(s.status)}</span></div>`; }).join('')}</div><p style="color:#677073;font-size:11px;line-height:1.5">Referenced size is an estimate. Physical usage is lower when snapshots share unchanged blocks; reclaiming a snapshot only frees its unique extents.</p><button class="btn" data-open="terminal">Open Terminal</button><button class="btn" data-open="cleaner">系統管家</button><div style="margin-top:4px"><button class="btn" data-action="create-snapshot">＋ 建立快照</button><button class="btn" data-action="export-state-json">匯出狀態 JSON</button><button class="btn" data-action="import-state-json">匯入狀態 JSON</button></div>`;
+  const isNative = Boolean(nativeAdapter), pool = nativeAdapter?.poolInfo;
+  const capLabel = pool && pool.sizeGB > 0 ? `${pool.sizeGB.toFixed(2)} GB（zpool 實測）` : (isNative ? 'zpool 實測載入中' : '1 TB');
+  const jsonButtons = isNative ? `<button class="btn" data-action="compact-preview">預覽 Pending 回收（dry-run）</button>` : `<button class="btn" data-action="export-state-json">匯出狀態 JSON</button><button class="btn" data-action="import-state-json">匯入狀態 JSON</button>`;
+  return `<h2>Storage</h2><p style="margin-top:-8px;color:${isNative ? '#2c6b52' : '#677073'};font-weight:${isNative ? '600' : '400'}">${isNative ? 'native-zfs · 真實 OpenZFS 後端（MFS daemon）' : 'web-simulated · 瀏覽器模擬'} · Dataset ${esc(mfs.container)}</p><div class="specs"><div class="srow"><span>Capacity</span><span>${capLabel}</span></div><div class="srow"><span>Available</span><span>${mfs.availableGB.toFixed(3)} GB</span></div><div class="srow"><span>Referenced by snapshots</span><span>${referencedSnapshotGB(mfs).toFixed(3)} GB</span></div><div class="srow"><span>Estimated physical</span><span>${isNative ? '以 zpool 實測 free／used 為準' : `${physicalSnapshotGB(mfs).toFixed(1)} GB (shared blocks counted once)`}</span></div></div>${mfs.snapshots.some(s=>s.cleanupAt) ? `<p style="font-size:11px;color:#7b623d">Scheduled maintenance: ${Math.max(0, Math.ceil(((mfs.snapshots.find(s=>s.cleanupAt)?.cleanupAt || Date.now()) - Date.now())/1000))} seconds remaining (runs automatically by supervised daemon service).</p>` : `<p style="font-size:11px;color:#47766c">Background snapshot maintenance is running / no due pending item shown.</p>`}<h3>Local Snapshots</h3><div class="snap-list"><div class="snap-head"><span>Name / Snapshot ID</span><span>Created</span><span>Size</span><span>Status</span></div>${mfs.snapshots.map(s => { const t = formatTimestamp(s.createdAt); return `<div class="snap-item" data-snapshot="${esc(s.id)}"><code>${esc(s.id)}</code><span>${esc(t.date)}<br>${esc(t.time)}</span><span>${s.referencedGB.toFixed(isNative ? 3 : 1)} GB</span><span class="state-tag ${s.status === 'Active' ? '' : 'warn'}">${esc(s.status)}</span></div>`; }).join('')}</div><p style="color:#677073;font-size:11px;line-height:1.5">${isNative ? '直接來自 /v1/mfs/status；HTTP compact 僅能 dry-run 預覽，實際到期回收由受監督的背景維護服務執行。' : 'Referenced size is an estimate. Physical usage is lower when snapshots share unchanged blocks.'}</p><button class="btn" data-open="terminal">Open Terminal</button><button class="btn" data-open="cleaner">系統管家</button><div style="margin-top:4px"><button class="btn" data-action="create-snapshot">＋ 建立快照</button>${jsonButtons}</div>`;
 }
 function settingsTransfer(mfs: SystemState['mfs'], fileCount: number, pkgCount: number, intentCount: number): string {
+  if (nativeAdapter) {
+    return `<h2>匯出／匯入狀態（JSON）— native-zfs 模式</h2><p style="font-size:13px;line-height:1.7;color:#3d4c50">目前桌面連接的是 <b>VM 內真實 OpenZFS（native-zfs）</b>。為避免把瀏覽器模擬資料混入真 ZFS，此模式下 JSON 狀態匯入／匯出已停用。</p><p style="font-size:12.5px;line-height:1.7;color:#4a5558">若要建立或排程清理真實快照，請使用 <b>Storage → ＋ 建立快照</b> 或終端機的 <code>mfs</code> 指令；若要玩 JSON 匯出／匯入與重放計畫，請開單機離線 HTML 或 GitHub Pages（<code>web-simulated</code> 模式），再用 <code>tools/import_state_plan.py</code> 產生安全 staging 匯入計畫。</p>`;
+  }
   return `<h2>匯出／匯入狀態（JSON）</h2><p style="font-size:12.5px;line-height:1.65;color:#4a5558">把目前這個桌面裡的虛擬檔案、套件清單、快照與操作記錄存成一個 JSON 檔。下載到 Mac 後可永久保存，或拿到另一個瀏覽器匯入還原。</p><div class="specs"><div class="srow"><span>目前模式</span><span>web-simulated（瀏覽器模擬）</span></div><div class="srow"><span>虛擬檔案</span><span>${fileCount} 個節點（逐檔附 SHA-256）</span></div><div class="srow"><span>已裝套件</span><span>${pkgCount} 個（期望清單）</span></div><div class="srow"><span>快照</span><span>${mfs.snapshots.length} 個（內建 3 個種子快照重放時略過）</span></div><div class="srow"><span>操作意圖日誌</span><span>${intentCount} 筆</span></div></div><p style="font-size:12px;line-height:1.7;color:#4a5558;margin-top:14px"><b>未來同步回真 KimiOS（FreeBSD + mfs）時：</b><br>1. 虛擬路徑（包含 <code>/etc/passwd</code>、<code>/System/…</code>）只會寫進 MFS dataset 的 staging 目錄，<b>絕對不會覆蓋真系統檔</b>。<br>2. 套件格式已標明 <code>${'web-json-sha256-mrpackage'}</code>（<code>nativeCompatible: false</code>）。網頁的 .mrpkg 是 JSON＋SHA-256，跟原生 ZIP＋HMAC-SHA256 格式不同；真系統要安裝正式套件仍需原生 .mrpkg。<br>3. 快照的 GB 數字只是模擬參考值；未來真機重放用「操作意圖」，compact 也只先 dry-run。</p><div><button class="btn primary" data-action="export-state-json">匯出狀態 JSON（下載檔案）</button><button class="btn" data-action="copy-state-json">複製 JSON 到剪貼簿</button></div><div><button class="btn" data-action="import-state-json">匯入狀態 JSON…</button></div><p style="font-size:11px;color:#677073;line-height:1.6">小提醒：瀏覽器若把 JSON 開成新分頁，請改用「複製 JSON 到剪貼簿」後貼到文字編輯器存成 .json。所有資料只存在你自己的瀏覽器（IndexedDB），網頁不會把檔案上傳到 GitHub。</p>`;
 }
 function refreshSettings(w: WinRecord): void {
@@ -83,6 +95,7 @@ function openWindow(app: AppId, id: string = app, title?: string, body?: string)
   if (title && body) el.innerHTML = windowHTML(title, body);
   if (app === 'about') el.innerHTML = windowHTML('About Moonrise', `<div class="body"><aside class="sidebar"><div class="sidehead">System</div><button class="sbtn active" data-side="general">${icons.general}General</button><button class="sbtn" data-side="account">${icons.account}Kimi Account</button><button class="sbtn" data-side="storage">${icons.storage}Storage</button><button class="sbtn" data-side="transfer">${icons.update}匯出／匯入 JSON</button><button class="sbtn" data-side="update">${icons.update}Software Update</button></aside><section class="main" id="setContent">${settingsSpecs()}</section></div>`);
   if (app === 'terminal') el.innerHTML = windowHTML('holly@moonrise — -zsh — 80×24', `<div class="terminal"><div class="termout">Last login: Mon Dec 28 18:47:09 on ttys001\nMoonrise shell 5.9.1 · Copyright © 2026 Moonshot AI\n</div><div class="tline"><span class="tprompt">holly@moonrise ~ %</span><input class="tinput" aria-label="Terminal command" autocomplete="off" spellcheck="false"></div></div>`);
+  if (app === 'terminal' && nativeAdapter) (el.querySelector('.termout') as HTMLElement).textContent += `Connected to Moonrise native daemon (native-zfs). mfs talks to real OpenZFS; read-only system commands run as local non-root user via bridge.\n`;
   if (app === 'store') el.innerHTML = windowHTML('App Store — Moonshot AI', `<div class="store"><div class="storehead"><div class="brandline"><div class="mini-k">K</div><div><h2>Moonrise App Store</h2><p>Curated applications · Verified developer signatures</p></div><span class="onlinebadge" id="storeNet">Online · Package service ready</span></div><div class="cats">${['All', 'Productivity', 'Developer', 'Creativity', 'Utilities'].map(c => `<button class="cat ${c === storeCat ? 'active' : ''}" data-cat="${c}">${c}</button>`).join('')}</div><button class="btn" style="margin:0" data-action="import-package">Import Package…</button></div></div><div class="apps" id="storeApps"></div></div>`);
   if (app === 'files') el.innerHTML = windowHTML('Files', `<div class="body"><aside class="sidebar"><div class="sidehead">Locations</div>${[['/','Moonrise HD'],['/Applications','Applications'],['/Users/holly/Desktop','Desktop']].map(([p, n]) => `<button class="sbtn" data-file-path="${p}">${icons.folder}${n}</button>`).join('')}</aside><section class="files-main"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px"><span style="font-size:11px;color:#667">Virtual filesystem · changes persist</span><span><button class="btn" style="margin-top:0" data-action="new-folder">＋ Folder</button><button class="btn" style="margin-top:0" data-action="new-file">＋ Text File</button></span></div><div class="crumb" id="crumb"></div><div class="files" id="fileGrid"></div><div class="preview" id="filePreview"></div></section></div>`);
   if (app === 'notes') el.innerHTML = windowHTML('Release Notes — Text Editor', `<div class="body"><section class="editor"><div class="etools">Plain Text　<button data-action="saveNotes">Save</button></div><textarea aria-label="Release notes">${releaseText}</textarea></section></div>`);
@@ -188,8 +201,17 @@ function renderFiles(w: WinRecord): void {
 function renderCleaner(w: WinRecord): void {
   const host = w.el.querySelector('#cleanerMain') as HTMLElement | null; if (!host) return;
   const mfs = store.state.mfs;
+  if (nativeAdapter && cleanerView === 'overview') {
+    const pending = mfs.snapshots.filter(s => s.status === 'Pending Cleanup');
+    const purgeable = pending.reduce((sum, s) => sum + s.uniqueGB, 0);
+    const poolGB = nativeAdapter.poolInfo?.sizeGB || 0;
+    host.innerHTML = `<div class="cleaner-title">概覽 · native-zfs（真 OpenZFS）</div><div class="cards2"><div class="ccard"><div class="ctitle">MFS 快照即時狀態</div><div class="metric4"><div class="metric"><label>快照總數</label><strong>${mfs.snapshots.length}</strong></div><div class="metric"><label>Pending</label><strong class="amber">${pending.length}</strong></div><div class="metric"><label>Pool 可用 GB</label><strong>${mfs.availableGB.toFixed(2)}</strong></div><div class="metric"><label>Unique 估計 GB</label><strong>${purgeable.toFixed(3)}</strong></div></div><div class="netstats"><span>資料來源</span><span>http://127.0.0.1:8765/v1/mfs/status（每 3 秒同步）</span></div></div><div class="ccard"><div class="ctitle">裝置資訊</div><div class="specs"><div class="srow"><span>系統</span><span>FreeBSD ${esc(nativeAdapter.hostInfo.release || '')} · ARM64</span></div><div class="srow"><span>記憶體</span><span>${nativeAdapter.hostInfo.ramGB ? nativeAdapter.hostInfo.ramGB.toFixed(2) + ' GB（實測）' : 'VM'}</span></div><div class="srow"><span>Dataset</span><span>${esc(mfs.container)}</span></div></div></div><div class="ccard"><div class="ctitle">空間清理</div><div style="font-size:12px;line-height:1.6">系統管家不會繞過快照政策刪除快照。下方按鈕只呼叫 daemon 做 <b>dry-run 預覽</b>，實際到期回收由受監督背景服務處理。</div><button class="btn primary" data-action="compact-preview">預覽 Pending 回收（dry-run）</button></div><div class="ccard"><div class="ctitle">磁碟空間　◉ Moonrise HD</div><div class="freebig">${mfs.availableGB.toFixed(3)} GB</div><div style="font-size:11.5px;color:#677073">${poolGB ? `zpool 總容量約 ${poolGB.toFixed(2)} GB` : 'zpool 實測空間'}</div><div class="diskbar"><i style="width:${poolGB ? Math.min(99, Math.max(0, (poolGB - mfs.availableGB) / poolGB * 100)) : 20}%"></i></div></div></div>`;
+    return;
+  }
   if (cleanerView === 'overview') {
     host.innerHTML = `<div class="cleaner-title">概覽</div><div class="cards2"><div class="ccard"><div class="ctitle">裝置狀態</div><div class="metric4"><div class="metric"><label>▣ CPU</label><strong>56%</strong><div class="bar"><i style="width:56%"></i></div></div><div class="metric"><label>▤ 記憶體</label><strong class="amber">83%</strong><div class="bar"><i style="width:83%;background:#a9571c"></i></div></div><div class="metric"><label>▣ GPU</label><strong>20%</strong><div class="bar"><i style="width:20%"></i></div></div><div class="metric"><label>♨ CPU 溫度</label><strong>57°C</strong><div class="bar"><i style="width:57%"></i></div></div></div><div class="netstats"><span>◇ Wi‑Fi<br>◈ 磁碟</span><span>上傳　9.30 KB/s<br>讀取　104 MB/s</span><span>下載　19.6 KB/s<br>寫入　1.69 MB/s</span></div></div><div class="ccard"><div class="ctitle">裝置資訊</div><div class="specs"><div class="srow"><span>名稱</span><span>Holly的Moonrise Station</span></div><div class="srow"><span>處理器</span><span>MC2 · 10 核心 · 10 執行緒</span></div><div class="srow"><span>記憶體</span><span>32.00 GB</span></div><div class="srow"><span>系統</span><span>Moonrise 1.0.2 · ARM64</span></div></div></div><div class="ccard"><div class="ctitle">空間清理</div><div class="freebox">605.77 MB</div><div style="font-size:11px;color:#677073">Moonrise HD · 本機掃描結果</div><div class="cleanlink"><button data-clean-view="deep">查看並清理　›</button></div></div><div class="ccard"><div class="ctitle">磁碟空間　◉ Moonrise HD</div><div class="freebig">${mfs.availableGB.toFixed(2)} GB</div><div style="font-size:11.5px;color:#677073">總容量 994.14 GB · 快照狀態即時同步</div><div class="diskbar"><i style="width:${Math.min(99, (994.14 - mfs.availableGB) / 994.14 * 100)}%"></i></div><p style="font-size:11px;color:#666">Local snapshots: ${mfs.snapshots.length} · Unique reclaimable: ${mfs.snapshots.filter(s => s.status === 'Pending Cleanup').reduce((sum, s) => sum + s.uniqueGB, 0).toFixed(1)} GB</p></div></div>`;
+  } else if (cleanerView === 'deep' && nativeAdapter) {
+    host.innerHTML = `<div class="cleaner-title">深度清理（native-zfs 安全政策）</div><div class="ccard clean-list"><p style="font-size:12.5px;line-height:1.7">HTTP bridge 已停用破壞性 compact（<code>apply=false</code> 強制 dry-run）。請按下方按鈕預覽到期 Pending 快照；真正到期清理會由背景維護服務自動完成。Pinned 與 Active 快照永不受影響。</p><button class="btn primary" data-action="compact-preview">預覽可回收項目（不刪除）</button></div>`;
   } else if (cleanerView === 'deep') {
     host.innerHTML = `<div class="cleaner-title">深度清理</div><div class="ccard clean-list"><div class="srow"><span>✓</span><span>系統更新暫存與快取（不包含快照）</span><span>1.94 GB</span></div><p style="color:#6c7375;font-size:11px">MFS 快照由系統快照服務管理，系統管家不會刪除它們。</p><button class="btn primary" data-action="cleaner-clean">${cleanerFreed ? '再次檢查' : '清理一般快取 1.94 GB'}</button></div>`;
   } else host.innerHTML = `<div class="cleaner-title">${esc(w.el.querySelector(`.cleaner-side [data-clean-view="${cleanerView}"]`)?.textContent?.trim() || '系統工具')}</div><div class="ccard"><p>此模組使用目前系統狀態運作。Pending Cleanup 與普通應用程式快取是兩套不同的清理流程。</p></div>`;
@@ -205,17 +227,20 @@ async function searchWeb(q: string): Promise<void> {
   } catch { box.innerHTML = `<h2>Network unavailable</h2><p>Orbit could not reach the live search service.</p>`; }
 }
 
-function onTerminalKey(e: KeyboardEvent, windowEl: HTMLElement): void {
+async function onTerminalKey(e: KeyboardEvent, windowEl: HTMLElement): Promise<void> {
   const input = e.target as HTMLInputElement, out = windowEl.querySelector('.termout') as HTMLElement;
   if (e.key === 'ArrowUp') { e.preventDefault(); if (termIndex > 0) input.value = termHistory[--termIndex] || ''; return; }
   if (e.key === 'ArrowDown') { e.preventDefault(); if (termIndex < termHistory.length) input.value = termHistory[++termIndex] || ''; return; }
-  if (e.key !== 'Enter') return;
+  if (e.key !== 'Enter' || input.dataset.busy === '1') return;
   const raw = input.value.trim();
   if (raw === 'clear') { out.textContent = ''; input.value = ''; return; }
-  const result = terminal.execute(raw);
-  termHistory.push(raw); termIndex = termHistory.length;
-  out.innerHTML += `<div><span class="tprompt">holly@moonrise ~ %</span> ${esc(raw)}</div>${result.stdout ? `<div>${esc(result.stdout).replace(/\n/g, '<br>')}</div>` : ''}${result.stderr ? `<div class="term-stderr">${esc(result.stderr).replace(/\n/g, '<br>')}</div>` : ''}${result.exitCode !== 0 ? `<div class="ansi-muted" style="color:#91a3a4">[exit ${result.exitCode}]</div>` : ''}`;
-  out.parentElement!.scrollTop = out.parentElement!.scrollHeight; input.value = '';
+  input.dataset.busy = '1'; input.disabled = true;
+  try {
+    const result = await terminal.executeAsync(raw);
+    termHistory.push(raw); termIndex = termHistory.length;
+    out.innerHTML += `<div><span class="tprompt">holly@moonrise ~ %</span> ${esc(raw)}</div>${result.stdout ? `<div>${esc(result.stdout).replace(/\n/g, '<br>')}</div>` : ''}${result.stderr ? `<div class="term-stderr">${esc(result.stderr).replace(/\n/g, '<br>')}</div>` : ''}${result.exitCode !== 0 ? `<div class="ansi-muted" style="color:#91a3a4">[exit ${result.exitCode}]</div>` : ''}`;
+    out.parentElement!.scrollTop = out.parentElement!.scrollHeight; input.value = '';
+  } finally { delete input.dataset.busy; input.disabled = false; input.focus(); }
 }
 
 let stateFileInput: HTMLInputElement | null = null;
@@ -247,6 +272,7 @@ async function exportStateJsonDownload(): Promise<string> {
   return text;
 }
 async function importStateJsonText(text: string, confirmFn: (message: string) => boolean = message => window.confirm(message)): Promise<boolean> {
+  if (nativeAdapter) { toast('native-zfs 模式', 'VM 快照由真 OpenZFS 管理，已停用模擬 JSON 匯入以避免混用兩種模式。'); return false; }
   try {
     const parsed = await parseStateExport(text), s = parsed.summary;
     const accepted = confirmFn(`確認匯入這份 Moonrise 狀態嗎？\n\n來源：${s.productLabel}（${s.mode}）\n匯出時間：${s.exportedAt}\n檔案：${s.fileCount} 個（另有 ${s.directoryCount} 個目錄）\n套件：${s.packageCount} 個\n快照：${s.snapshotCount} 個\n操作意圖記錄：${s.intentCount} 筆\n\n按「確定」後會取代目前瀏覽器裡的模擬狀態並寫入 IndexedDB。`);
@@ -297,10 +323,26 @@ document.addEventListener('click', async e => {
     if (action === 'update') toast('Software Update', 'Moonrise 1.0.2 is up to date.');
     if (action === 'saveNotes') { try { const area = actionEl.closest('.editor')?.querySelector('textarea'); const vfs = new VirtualFileSystem(store.state.filesystem); vfs.writeFile('/Users/holly/Desktop/Release Notes.txt', area?.value || ''); store.update(s => { s.filesystem = vfs.toJSON(); }); toast('Text Editor', 'Saved to Desktop/Release Notes.txt'); } catch (err) { toast('Save failed', (err as Error).message); } }
     if (action === 'browserHome') { void searchWeb('operating system'); }
-    if (action === 'cleaner-clean') { cleanerFreed += 1.94; actionEl.textContent = '一般快取清理完成 · 快照未變'; toast('系統管家', '已清理 1.94 GB 一般快取；MFS 快照由快照服務另行管理。'); }
+    if (action === 'cleaner-clean') {
+      if (nativeAdapter) {
+        try { const res = await nativeAdapter.compactPreview(); toast('系統管家（dry-run）', `預覽：${res.count} 個到期項目、約 ${res.reclaimed_gb.toFixed(3)} GB；未透過 HTTP 刪除任何快照。`); }
+        catch (err) { toast('預覽失敗', (err as Error).message); }
+      } else { cleanerFreed += 1.94; actionEl.textContent = '一般快取清理完成 · 快照未變'; toast('系統管家', '已清理 1.94 GB 一般快取；MFS 快照由快照服務另行管理。'); }
+    }
     if (action === 'reset-demo' && confirm('Reset virtual packages, files and snapshot state to initial defaults?')) { localStorage.clear(); indexedDB.deleteDatabase('moonrise-os'); toast('System Reset', 'Reset scheduled. The desktop will reload.'); setTimeout(() => location.reload(), 600); }
     if (action === 'import-package') packageFileInput.click();
-    if (action === 'export-state-json') { await exportStateJsonDownload(); }
+    if (action === 'export-state-json') { if (nativeAdapter) toast('native-zfs 模式', '真 ZFS 快照由 mfs 原生管理，JSON 模擬匯出已停用。'); else await exportStateJsonDownload(); }
+    if (action === 'compact-preview') {
+      if (!nativeAdapter) toast('web-simulated 模式', '此預覽按鈕僅在 native-zfs 模式連接真 daemon。');
+      else {
+        try {
+          const res = await nativeAdapter.compactPreview();
+          toast('Compact dry-run（未刪除）', `到期 Pending：${res.count} 個，估計可回收 ${res.reclaimed_gb.toFixed(3)} GB。實際回收由背景服務執行。`);
+          const mfs = await nativeAdapter.refreshMfs(store.state.mfs);
+          store.update(s => { s.mfs = mfs; });
+        } catch (err) { toast('預覽失敗', (err as Error).message); }
+      }
+    }
     if (action === 'copy-state-json') {
       try {
         const text = await serializeStateExport(store.state);
@@ -313,8 +355,16 @@ document.addEventListener('click', async e => {
       stateFileInput.click();
     }
     if (action === 'create-snapshot') {
-      const label = prompt('快照名稱（未來會以操作意圖重放到真 mfs）：', `Manual Snapshot ${new Date().toLocaleTimeString('zh-TW', { hour12: false })}`);
-      if (label !== null) {
+      const label = prompt(nativeAdapter ? '真實 ZFS 快照名稱（在 zroot/moonrise 上建立）：' : '快照名稱（未來會以操作意圖重放到真 mfs）：', `Manual Snapshot ${new Date().toLocaleTimeString('zh-TW', { hour12: false })}`);
+      if (label !== null && nativeAdapter) {
+        const pin = confirm('要設為 Pinned（鎖定、不被自動清理）嗎？\n「確定」＝Pinned；「取消」＝一般 Active 快照。');
+        try {
+          const created = await nativeAdapter.createSnapshot({ label, pinned: pin });
+          const mfs = await nativeAdapter.refreshMfs(store.state.mfs);
+          store.update(s => { s.mfs = mfs; });
+          toast('真實快照已建立', `${created.zfs_name}（${created.status}，native-zfs）`);
+        } catch (err) { toast('建立真實快照失敗', (err as Error).message); }
+      } else if (label !== null) {
         const pin = confirm('要設為 Pinned（鎖定、不被自動清理）嗎？\n「確定」＝Pinned；「取消」＝一般 Active 快照。');
         try {
           const now = Date.now();
@@ -355,13 +405,30 @@ function openMenu(type: string, button: HTMLElement): void {
 addEventListener('keydown', e => { if ((e.target as HTMLElement).matches('input,textarea')) return; if (e.key.toLowerCase() === 'f') { if (document.fullscreenElement) void document.exitFullscreen(); else void document.documentElement.requestFullscreen?.(); } if (e.key === 'Escape') closeMenus(); });
 function tickClock(): void { const d = new Date(), ds = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], ms = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']; (document.getElementById('clock') as HTMLElement).textContent = `${ds[d.getDay()]} ${d.getDate()} ${ms[d.getMonth()]}  ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; }
 tickClock(); setInterval(tickClock, 30000);
+if (nativeAdapter) {
+  try { const mfs = await nativeAdapter.refreshMfs(store.state.mfs); store.update(s => { s.mfs = mfs; }); } catch { /* poll below retries */ }
+}
 setInterval(() => {
+  if (nativeAdapter) {
+    void nativeAdapter.refreshMfs(store.state.mfs).then(mfs => store.update(s => { s.mfs = mfs; })).catch(() => {});
+    return;
+  }
   const result = advanceBackgroundMaintenance(store.state.mfs);
   if (result.completed) { store.update(s => { s.mfs = result.state; }); toast('MFS Background Maintenance', `Pending snapshot cleanup completed; ${result.reclaimedGB.toFixed(1)} GB of unique space became available.`); }
 }, 3000);
 
 // Used by automated browser tests and debugging, not exposed as a visible button.
-(window as unknown as Record<string, unknown>).__moonrise = { store, terminal, openWindow, cleanupNow: () => terminal.runNow(), findSnapshot: (id: string) => findSnapshot(store.state.mfs, id), exportStateJson: () => serializeStateExport(store.state), parseStateExportText: (text: string) => parseStateExport(text), importStateJson: (text: string, skipConfirm = false) => skipConfirm ? importStateJsonText(text, () => true) : importStateJsonText(text), downloadStateJson: () => exportStateJsonDownload() };
+(window as unknown as Record<string, unknown>).__moonrise = {
+  store, terminal, openWindow,
+  mode: nativeAdapter ? 'native-zfs' : 'web-simulated',
+  nativeAdapter,
+  cleanupNow: () => terminal.runNow(),
+  findSnapshot: (id: string) => findSnapshot(store.state.mfs, id),
+  exportStateJson: () => serializeStateExport(store.state),
+  parseStateExportText: (text: string) => parseStateExport(text),
+  importStateJson: (text: string, skipConfirm = false) => skipConfirm ? importStateJsonText(text, () => true) : importStateJsonText(text),
+  downloadStateJson: () => exportStateJsonDownload(),
+};
 
 openWindow('about');
 openWindow('terminal');

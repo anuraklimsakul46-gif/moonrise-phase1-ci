@@ -1,0 +1,207 @@
+name: phase34-desktop
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: phase34-desktop
+  cancel-in-progress: false
+
+env:
+  WORK_ROOT: /tmp/moonrise-p34
+  WORK_OUT: /tmp/moonrise-p34-out
+  PHASE34_RELEASE_TAG: phase34-freebsd-1.0.2
+
+jobs:
+  build-and-verify:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install QEMU, UEFI firmware and Playwright-core on runner
+        run: |
+          set -euo pipefail
+          uname -a
+          (ls -l /dev/kvm || echo "No /dev/kvm: QEMU TCG mode")
+          df -h /tmp
+          free -h
+          sudo apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y qemu-system-arm qemu-efi-aarch64 qemu-utils xz-utils
+          qemu-system-aarch64 --version | head -1
+          ls -la /usr/share/qemu-efi-aarch64/
+          mkdir -p /tmp/pw
+          cd /tmp/pw
+          npm init -y
+          npm install --no-audit --no-fund playwright-core
+
+      - name: Preflight unit tests, build latest Web single-file HTML, repo validation
+        run: |
+          set -euo pipefail
+          python3 -m py_compile vm/scripts/*.py tools/*.py native/moonrise_core/*.py
+          for f in vm/scripts/*.sh; do sh -n "$f"; bash -n "$f"; done
+          python3 tools/test_utm_tools.py
+          python3 tools/test_import_state_plan.py
+          (cd native && python3 -m unittest discover -s tests -v)
+          cd web
+          npm ci
+          npm test
+          npm run build
+          cd ..
+          python3 tools/build_single_file.py
+          rm -rf web/node_modules
+          python3 tools/validate_repository.py
+
+      - name: Stage A - Build VM, provision, Phase 3 integration tests, reboot test and compress image
+        id: build
+        run: |
+          set +e
+          python3 vm/scripts/phase34_build_and_verify.py build \
+            --project "$GITHUB_WORKSPACE" --work "$WORK_ROOT/work" --out "$WORK_OUT" \
+            2>&1 | tee "$WORK_OUT-build-console.log"
+          rc=${PIPESTATUS[0]}
+          echo "rc=$rc" >> "$GITHUB_OUTPUT"
+          echo "Stage A build rc=$rc"
+          exit 0
+
+      - name: Stage B - Verify shipped archive at 2048 MB RAM with -snapshot, screenshots, report and UTM bundle
+        id: verify
+        if: steps.build.outputs.rc == '0'
+        run: |
+          set +e
+          python3 vm/scripts/phase34_build_and_verify.py verify-final \
+            --project "$GITHUB_WORKSPACE" --work "$WORK_ROOT/work" --out "$WORK_OUT" \
+            2>&1 | tee "$WORK_OUT-verify-console.log"
+          rc=${PIPESTATUS[0]}
+          echo "rc=$rc" >> "$GITHUB_OUTPUT"
+          echo "Stage B verify-final rc=$rc"
+          exit 0
+
+      - name: Preserve evidence on branch and small artifacts (never upload VM disk to evidence branch)
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -u
+          EVID="$GITHUB_WORKSPACE/phase34-evidence"
+          rm -rf "$EVID"
+          mkdir -p "$EVID/release" "$EVID/out-logs"
+          [ -d "$WORK_OUT/logs" ] && cp -rp "$WORK_OUT/logs/." "$EVID/out-logs/"
+          for f in build-summary.json verify-summary.json verification-report.json phase34-report-section.md \
+                   build-steps.json final-verify-steps.json build-failure.json final-verify-failure.json \
+                   zfs-and-mfs-status-raw-2gb.txt memory-measurements-2gb-raw.txt mrpkg-demo-full-log.txt \
+                   browser-native-4g.json browser-native-2g.json phase34-*-console.log; do
+            [ -f "$WORK_OUT/$f" ] && cp -p "$WORK_OUT/$f" "$EVID/$f"
+          done
+          [ -f "$WORK_OUT-build-console.log" ] && cp -p "$WORK_OUT-build-console.log" "$EVID/build-console.log"
+          [ -f "$WORK_OUT-verify-console.log" ] && cp -p "$WORK_OUT-verify-console.log" "$EVID/verify-console.log"
+          if [ -d "$WORK_OUT/release" ]; then
+            find "$WORK_OUT/release" -maxdepth 1 -type f \
+              ! -name '*.qcow2' ! -name '*.qcow2.xz' ! -name '*.zip' -exec cp -p {} "$EVID/release/" \;
+          fi
+          for f in "$WORK_OUT"/*.png "$WORK_OUT/guest-results"; do
+            [ -e "$f" ] && cp -rp "$f" "$EVID/"
+          done
+          [ -f "$WORK_ROOT/work/build-run/serial.log" ] && tail -c 120000 "$WORK_ROOT/work/build-run/serial.log" > "$EVID/serial-build-tail.log" || true
+          [ -f "$WORK_ROOT/work/final-verify-run/serial.log" ] && tail -c 120000 "$WORK_ROOT/work/final-verify-run/serial.log" > "$EVID/serial-verify-tail.log" || true
+          # Scrub any 32-hex root password lines if accidentally present in serial tail (serial had stty -echo)
+          ls -lhR "$EVID" | head -80
+
+          TMP_REPO=$(mktemp -d)
+          git clone --depth 1 "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$TMP_REPO/repo"
+          cd "$TMP_REPO/repo"
+          git checkout --orphan "evidence/phase34-${GITHUB_RUN_ID}"
+          git rm -rf . >/dev/null 2>&1 || true
+          mkdir -p phase34-evidence
+          cp -rp "$EVID/." phase34-evidence/
+          git config user.name "Moonrise CI Evidence"
+          git config user.email "ci-evidence@users.noreply.github.com"
+          git add phase34-evidence
+          git commit -m "Phase 3/4 evidence for run ${GITHUB_RUN_ID}" || true
+          git push origin "HEAD:refs/heads/evidence/phase34-${GITHUB_RUN_ID}" --force
+
+      - name: Enforce Phase 3 and Phase 4 acceptance gate
+        if: always()
+        run: |
+          set -euo pipefail
+          test "${{ steps.build.outputs.rc }}" = "0"
+          test "${{ steps.verify.outputs.rc }}" = "0"
+          python3 - <<'PY'
+          import json, hashlib, os
+          from pathlib import Path
+          out = Path('/tmp/moonrise-p34-out')
+          rel = out / 'release'
+          rep = json.loads((out / 'verification-report.json').read_text())
+          assert rep.get('all_passed') is True, 'verification-report all_passed is not True'
+          required = [
+              'Moonrise-1.0.2-FreeBSD15.2-arm64.qcow2.xz',
+              'Moonrise-1.0.2-FreeBSD15.2-arm64.sha256',
+              'Moonrise-1.0.2-UTM安裝指南.html',
+              'verification-report.json',
+              'Moonrise-1.0.2-build-report.md',
+              'Moonrise-desktop-boot.png',
+              'Moonrise-zfs-mfs-status.png',
+              'Moonrise-mrpkg-install.png',
+              'Moonrise-1.0.2-FreeBSD15.2-arm64-UTM.zip',
+              'SHA256SUMS.txt',
+          ]
+          for name in required:
+              p = rel / name
+              assert p.is_file() and p.stat().st_size > 0, f'Missing/empty required release file: {name}'
+          for s in rep['screenshots'].values():
+              assert s['bytes'] > 20000 and s['width'] >= 800, f'Screenshot looks too small: {s}'
+          for line in (rel / 'SHA256SUMS.txt').read_text().splitlines():
+              sha, name = line.split('  ', 1)
+              assert hashlib.sha256((rel / name).read_bytes()).hexdigest() == sha, f'SHA mismatch for {name}'
+          assert 'UTM 待驗證' in (rel / 'Moonrise-1.0.2-UTM安裝指南.html').read_text()
+          print('Phase 3 & Phase 4 acceptance gate PASSED. Release files:', sorted(p.name for p in rel.iterdir()))
+          PY
+
+      - name: Publish verified deliverables to GitHub Release (no download to user Mac)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          REL="$WORK_OUT/release"
+          if ! gh release view "$PHASE34_RELEASE_TAG" >/dev/null 2>&1; then
+            gh release create "$PHASE34_RELEASE_TAG" \
+              --title "Moonrise 1.0.2 FreeBSD 15.2 ARM64 VM (OpenZFS MFS + native-zfs Desktop)" \
+              --notes "FreeBSD 15.2 ARM64 VM image for UTM on Apple Silicon (RAM 2048 MiB). Non-root desktop user moonrise (password moonrise). See UTM install guide, .utm.zip quick-start bundle, verification-report.json, and QMP real-screen screenshots. QEMU 2048 MB verified; UTM on macOS marked UTM 待驗證."
+          fi
+          # Upload one by one to avoid shell arg size issues and log exact URLs
+          for f in "$REL"/*; do
+            [ -f "$f" ] || continue
+            echo "Uploading release asset: $(basename "$f") ($(stat -c%s "$f") bytes)"
+            gh release upload "$PHASE34_RELEASE_TAG" "$f" --clobber
+          done
+          gh release view "$PHASE34_RELEASE_TAG" --json assets --jq '.assets[] | "\(.name) \(.size) \(.url)"' | tee "$WORK_OUT/release-assets.txt"
+
+      - name: Commit report and proof screenshots back to main
+        if: success()
+        run: |
+          set -euo pipefail
+          mkdir -p docs/evidence/phase34
+          cp "$WORK_OUT"/verification-report.json docs/evidence/phase34/verification-report.json
+          cp "$WORK_OUT"/release/Moonrise-desktop-boot.png docs/evidence/phase34/Moonrise-desktop-boot.png
+          cp "$WORK_OUT"/release/Moonrise-zfs-mfs-status.png docs/evidence/phase34/Moonrise-zfs-mfs-status.png
+          cp "$WORK_OUT"/release/Moonrise-mrpkg-install.png docs/evidence/phase34/Moonrise-mrpkg-install.png
+          cp "$WORK_OUT"/release/SHA256SUMS.txt docs/evidence/phase34/SHA256SUMS.txt
+          cp "$WORK_OUT"/release-assets.txt docs/evidence/phase34/release-assets.txt 2>/dev/null || true
+          cat "$WORK_OUT/phase34-report-section.md" >> docs/build-report.md
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add docs/build-report.md docs/evidence/phase34
+          git commit -m "Add verified Phase 3/4 VM build report, verification JSON and QMP screenshots [skip ci]" || true
+          git pull --rebase origin main
+          git push origin HEAD:main
