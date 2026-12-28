@@ -169,6 +169,17 @@ def cmd_start(args: argparse.Namespace) -> None:
     (run_dir / "bridge.pid").write_text(str(bproc.pid), encoding="utf-8")
     print(f"Serial bridge started pid={bproc.pid}")
 
+    time.sleep(4)
+    if proc.poll() is not None:
+        qerr = (run_dir / "qemu-stderr.log").read_text(errors="replace")
+        print("QEMU exited immediately with code", proc.returncode, "\nSTDERR:\n", qerr, file=sys.stderr)
+        raise SystemExit(f"QEMU exited immediately (rc={proc.returncode}): {qerr}")
+    if bproc.poll() is not None:
+        berr = (run_dir / "serial-bridge.log").read_text(errors="replace")
+        qerr = (run_dir / "qemu-stderr.log").read_text(errors="replace")
+        raise SystemExit(f"Serial bridge exited immediately: {berr}\nQEMU stderr:\n{qerr}")
+    print("QEMU and serial bridge both alive after 4s check.")
+
 
 def cmd_bootstrap(args: argparse.Namespace) -> None:
     refuse_macos()
@@ -183,7 +194,18 @@ def cmd_bootstrap(args: argparse.Namespace) -> None:
             client.read_until(r"login:\s*$", timeout=min(90, max(5, deadline - time.time())))
             break
         except (TimeoutError, OSError) as exc:
-            print(f"Waiting for guest login prompt... ({type(exc).__name__})")
+            # Fail fast if QEMU or bridge has died.
+            for pf in ("qemu.pid", "bridge.pid"):
+                pfile = run_dir / pf
+                if pfile.exists():
+                    try:
+                        os.kill(int(pfile.read_text().strip()), 0)
+                    except ProcessLookupError:
+                        qerr = (run_dir / "qemu-stderr.log").read_text(errors="replace") if (run_dir / "qemu-stderr.log").exists() else ""
+                        berr = (run_dir / "serial-bridge.log").read_text(errors="replace") if (run_dir / "serial-bridge.log").exists() else ""
+                        stail = (run_dir / "serial.log").read_text(errors="replace")[-3000:] if (run_dir / "serial.log").exists() else ""
+                        raise SystemExit(f"{pf} process is dead.\nQEMU stderr:\n{qerr}\nBridge stderr:\n{berr}\nSerial tail:\n{stail}")
+            print(f"Waiting for guest login prompt... ({type(exc).__name__})", flush=True)
             if client:
                 client.close()
             client = None

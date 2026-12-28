@@ -92,11 +92,21 @@ jobs:
 
       - name: Preserve evidence to branch and clean up runner processes
         if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           set -u
+          echo "=== qemu-stderr.log ==="
+          tail -c 4000 "$WORK_ROOT/run/qemu-stderr.log" 2>/dev/null || true
+          echo "=== serial.log (first 4000 + last 8000 chars) ==="
+          if [ -f "$WORK_ROOT/run/serial.log" ]; then
+            head -c 4000 "$WORK_ROOT/run/serial.log"
+            echo "--- serial tail ---"
+            tail -c 8000 "$WORK_ROOT/run/serial.log"
+          fi
           EVID="$GITHUB_WORKSPACE/phase2-evidence"
           mkdir -p "$EVID/run" "$EVID/out"
-          for f in serial.log qemu-stderr.log qemu-command.json boot-start-epoch boot-to-login-seconds serial-preflight.txt host-image-sha256.txt console-qmp.png; do
+          for f in serial.log serial-bridge.log qemu-stderr.log qemu-command.json boot-start-epoch boot-to-login-seconds serial-preflight.txt host-image-sha256.txt console-qmp.png; do
             [ -f "$WORK_ROOT/run/$f" ] && cp -p "$WORK_ROOT/run/$f" "$EVID/run/$f"
           done
           [ -d "$WORK_ROOT/out" ] && cp -rp "$WORK_ROOT/out/." "$EVID/out/"

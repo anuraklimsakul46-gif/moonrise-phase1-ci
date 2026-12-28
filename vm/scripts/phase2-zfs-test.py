@@ -146,9 +146,9 @@ def main() -> int:
         apps_root_before = Path("/Applications").exists()
         summary["root_applications_existed_before"] = apps_root_before
 
-        log_line("\n--- Creating sparse file-backed vdev (6 GiB) and mrtestpool ---")
+        log_line("\n--- Creating sparse file-backed vdev (2 GiB) and mrtestpool ---")
         with VSDEV_PATH.open("wb") as f:
-            f.truncate(6 * 1024**3)
+            f.truncate(2 * 1024**3)
         run(["ls", "-lh", str(VSDEV_PATH)])
         e = run(["zpool", "create", "-O", "mountpoint=/var/tmp/mrtestpool", POOL, str(VSDEV_PATH)], timeout=180)
         if e["rc"] != 0:
