@@ -217,47 +217,34 @@ def cmd_bootstrap(args: argparse.Namespace) -> None:
     (run_dir / "boot-to-login-seconds").write_text(f"{boot_seconds:.3f}\n", encoding="utf-8")
     print(f"Guest reached login prompt after {boot_seconds:.1f}s (TCG)")
 
-    # Try root first, fall back to freebsd + su if needed.
+    # Official FreeBSD VM image allows root console login without a password on serial,
+    # and root's default login shell is tcsh -> switch to /bin/sh for POSIX semantics.
     logged_in_root = False
-    for user, pw in (("root", "root"), ("freebsd", "freebsd")):
-        client.send(f"{user}\n")
-        client.read_until(r"Password:", timeout=30)
-        client.send(pw + "\n")
-        try:
-            out = client.read_until(r"(?:#|\$)\s*$", timeout=30)
-            if "Login incorrect" in out:
-                continue
-            # Set deterministic prompt and disable tty echo so command output parsing is clean.
-            client.send("export PS1='MRSH# '\n")
-            client.read_until(r"MRSH#\s*$", timeout=10)
-            client.send("stty -echo\n")
-            client.read_until(r"MRSH#\s*$", timeout=10)
-            rc, who = client.run_cmd("id -u")
-            if user == "root" and rc == 0:
-                logged_in_root = True
-                break
-            if user == "freebsd":
-                client.send("su -\n")
-                try:
-                    client.read_until(r"Password:", timeout=10)
-                    client.send("root\n")
-                    client.read_until(r"MRSH#\s*$", timeout=15)
-                    client.send("export PS1='MRSH# ' && stty -echo\n")
-                    client.read_until(r"MRSH#\s*$", timeout=10)
-                    rc, who2 = client.run_cmd("id -u")
-                    if rc == 0:
-                        logged_in_root = True
-                        break
-                except TimeoutError:
-                    continue
-        except TimeoutError:
-            continue
+    try:
+        client.send("root\n")
+        first = client.read_until(r"Password:|(?:#|\$)\s*$", timeout=90)
+        if first.rstrip().endswith("Password:"):
+            client.send("root\n")
+            client.read_until(r"(?:#|\$)\s*$", timeout=90)
+        # Switch from tcsh to POSIX sh and set deterministic prompt with echo disabled.
+        client.send("exec /bin/sh\n")
+        client.read_until(r"(?:#|\$)\s*$", timeout=20)
+        client.send("export PS1='MRSH# '\n")
+        client.read_until(r"MRSH#", timeout=10)
+        client.send("stty -echo\n")
+        client.read_until(r"MRSH#", timeout=10)
+        rc, who = client.run_cmd("id -u", timeout=30)
+        lines = [line.strip() for line in who.splitlines()]
+        if rc == 0 and "0" in lines:
+            logged_in_root = True
+    except TimeoutError as exc:
+        print("Root direct serial login exception:", exc)
 
     if not logged_in_root:
         client.close()
-        raise SystemExit("Could not obtain root shell via serial console.")
+        raise SystemExit("Could not obtain root POSIX shell via serial console.")
 
-    print("Root shell established on serial console.")
+    print("Root POSIX shell established on serial console.")
     rc, info = client.run_cmd("uname -a; freebsd-version; zpool list; zfs list; df -h; ifconfig", timeout=120)
     (run_dir / "serial-preflight.txt").write_text(info, encoding="utf-8")
     print(info)
@@ -265,24 +252,22 @@ def cmd_bootstrap(args: argparse.Namespace) -> None:
     # Ensure DHCP network is up.
     client.run_cmd("IFACE=$(ifconfig -l | tr ' ' '\\n' | grep -E '^(vtnet|em|igb|ue)' | head -1); [ -z \"$IFACE\" ] || (ifconfig \"$IFACE\" | grep -q 'inet ' || dhclient \"$IFACE\")", timeout=120)
 
-    pub_b64 = base64.b64encode(pub_key.encode()).decode()
-    setup_cmd = (
-        "mkdir -p /root/.ssh && chmod 700 /root/.ssh && "
-        f"echo {pub_b64} | base64 -d >> /root/.ssh/authorized_keys && "
-        "sort -u /root/.ssh/authorized_keys -o /root/.ssh/authorized_keys && chmod 600 /root/.ssh/authorized_keys && "
-        "(id freebsd >/dev/null 2>&1 && mkdir -p /home/freebsd/.ssh && chmod 700 /home/freebsd/.ssh && "
-        f"echo {pub_b64} | base64 -d >> /home/freebsd/.ssh/authorized_keys && "
-        "chown -R freebsd:freebsd /home/freebsd/.ssh && chmod 600 /home/freebsd/.ssh/authorized_keys || true) && "
-        "sed -i '' 's/^[#[:space:]]*PermitRootLogin.*/PermitRootLogin prohibit-password/' /etc/ssh/sshd_config && "
-        "(grep -q '^PermitRootLogin' /etc/ssh/sshd_config || echo 'PermitRootLogin prohibit-password' >> /etc/ssh/sshd_config) && "
-        "sysrc sshd_enable=YES && service sshd restart"
-    )
-    rc, out = client.run_cmd(setup_cmd, timeout=120)
-    print("sshd setup rc:", rc)
-    print(out)
+    if "'" in pub_key:
+        client.close()
+        raise SystemExit("Unexpected quote in public key.")
+    setup_cmds = [
+        f"mkdir -p /root/.ssh && chmod 700 /root/.ssh && (printf '%s\\n' '{pub_key}' >> /root/.ssh/authorized_keys) && chmod 600 /root/.ssh/authorized_keys",
+        "sed -i '' 's/^[#[:space:]]*PermitRootLogin.*/PermitRootLogin prohibit-password/' /etc/ssh/sshd_config",
+        "(grep -q '^PermitRootLogin' /etc/ssh/sshd_config || echo 'PermitRootLogin prohibit-password' >> /etc/ssh/sshd_config)",
+        "sysrc sshd_enable=YES && service sshd restart",
+    ]
+    for sc in setup_cmds:
+        rc, out = client.run_cmd(sc, timeout=120)
+        print(f"setup rc={rc}: {sc[:60]}...\n{out[-600:]}")
+        if rc != 0:
+            client.close()
+            raise SystemExit(f"sshd setup command failed rc={rc}: {sc}")
     client.close()
-    if rc != 0:
-        raise SystemExit(f"sshd setup failed with rc={rc}")
 
     # Verify SSH key connectivity from host.
     ssh_base = [
