@@ -272,7 +272,8 @@ class Ctx:
                 _, out = ser.run_cmd(
                     'for f in /var/log/moonrise/daemon.log /var/log/moonrise/web.log /var/log/moonrise/session.log '
                     '/var/log/Xorg.0.log /home/moonrise/.local/share/xorg/Xorg.0.log /home/moonrise/openbox.log '
-                    '/var/log/moonrise/chromium.log; do echo "=== $f ==="; tail -n 80 "$f" 2>/dev/null; done',
+                    '/home/moonrise/chromium.log /var/log/moonrise/sshd-effective-config.txt; do echo "=== $f ==="; tail -n 80 "$f" 2>/dev/null; done; '
+                    'ps -axo user,pid,comm,args | grep -E "Xorg|xinit|openbox|chromium" | grep -v grep || true',
                     timeout=90,
                 )
                 (self.out / f'diag-{tag}.txt').write_text(out, encoding='utf-8')
@@ -849,7 +850,14 @@ def run_verify_final(ctx: Ctx) -> dict:
     # On disposable overlay ONLY, temporarily allow key-only root SSH for CI automation convenience.
     ser, _ = ctx.serial_root_session(password=root_pw, login_timeout=60)
     try:
-        ser.run_cmd("sed -i '' 's/^PermitRootLogin no/PermitRootLogin prohibit-password/' /etc/ssh/sshd_config && service sshd restart || service sshd start", timeout=60)
+        rc_sshd_ov, out_sshd_ov = ser.run_cmd(
+            "rm -f /etc/ssh/sshd_config.d/00-moonrise-hardening.conf && "
+            "sed -i '' 's/^PermitRootLogin no/PermitRootLogin prohibit-password/' /etc/ssh/sshd_config && "
+            "service sshd restart || service sshd start",
+            timeout=60,
+        )
+        if rc_sshd_ov != 0:
+            raise RuntimeError(f'Overlay-only sshd key auth enable failed rc={rc_sshd_ov}: {out_sshd_ov[-1000:]}')
     finally:
         ser.close()
     ctx.ssh_user = 'root'
@@ -872,7 +880,7 @@ def run_verify_final(ctx: Ctx) -> dict:
         time.sleep(10)
     verify_summary['timings']['boot_power_on_to_nonroot_chrome_and_native_api_seconds_2gb_tcg'] = round(time.time() - t0_epoch, 1)
     if not desktop_up:
-        ctx.ssh('collect-failed-desktop-logs', 'tail -n 80 /var/log/moonrise/chromium.log /var/log/moonrise/session.log /home/moonrise/openbox.log /var/log/moonrise/daemon.log 2>&1 || true', check=False, timeout=90)
+        ctx.ssh('collect-failed-desktop-logs', 'tail -n 80 /home/moonrise/chromium.log /var/log/moonrise/session.log /home/moonrise/openbox.log /home/moonrise/.local/share/xorg/Xorg.0.log /var/log/moonrise/daemon.log 2>&1 || true', check=False, timeout=90)
         raise RuntimeError(f'Desktop or native API did not come up cleanly at 2048 MB within timeout: {poll_note}')
 
     # 1. Non-root proof at 2 GB

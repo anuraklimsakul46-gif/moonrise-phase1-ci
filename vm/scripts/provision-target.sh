@@ -143,7 +143,7 @@ while true; do
     --remote-debugging-address=127.0.0.1 --remote-debugging-port=9222 \
     --user-data-dir=/home/moonrise/.config/chromium-moonrise \
     --window-position=0,0 --window-size=1280,800 --start-maximized \
-    http://127.0.0.1:8080/ >> /var/log/moonrise/chromium.log 2>&1 || true
+    http://127.0.0.1:8080/ >> /home/moonrise/chromium.log 2>&1 || true
   sleep 3
 done
 EOF
@@ -174,6 +174,7 @@ cat > /usr/local/etc/rc.d/moonrise <<'EOF'
 . /etc/rc.subr
 name="moonrise"
 rcvar="moonrise_enable"
+load_rc_config $name
 : ${moonrise_enable:=NO}
 start_cmd="moonrise_start"
 stop_cmd="moonrise_stop"
@@ -261,6 +262,7 @@ cat > /usr/local/etc/rc.d/moonrise_desktop <<'EOF'
 . /etc/rc.subr
 name="moonrise_desktop"
 rcvar="moonrise_desktop_enable"
+load_rc_config $name
 : ${moonrise_desktop_enable:=NO}
 start_cmd="moonrise_desktop_start"
 stop_cmd="moonrise_desktop_stop"
@@ -270,7 +272,8 @@ moonrise_desktop_start() {
   # Release ttyv0 from getty so X owns the graphical console cleanly (serial ttyu0 untouched).
   sed -i '' -E '/^ttyv0[[:space:]]/ s/[[:space:]]on([[:space:]]|$)/ off/' /etc/ttys
   kill -HUP 1 2>/dev/null || true
-  for node in /dev/dri/card0 /dev/dri/renderD128 /dev/input/event*; do
+  mkdir -p /tmp/.X11-unix /var/log/moonrise && chmod 1777 /tmp/.X11-unix
+  for node in /dev/dri/card0 /dev/dri/renderD128 /dev/input/event* /dev/ttyv1; do
     [ -e "$node" ] && chown moonrise:moonrise "$node" 2>/dev/null || true
   done
   env PYTHONPATH=/usr/local/lib/moonrise /usr/local/bin/python3 -m moonrise_core.supervisor --daemonize --user moonrise \
@@ -316,7 +319,11 @@ sed -i '' 's/^[#[:space:]]*PasswordAuthentication.*/PasswordAuthentication yes/'
 mkdir -p /etc/ssh/sshd_config.d
 printf 'PermitRootLogin no\n' > /etc/ssh/sshd_config.d/00-moonrise-hardening.conf
 /usr/sbin/sshd -t
-echo "Effective sshd PermitRootLogin value: $(/usr/sbin/sshd -T | awk '/^permitrootlogin/{print $2}')"
+/usr/sbin/sshd -T > /var/log/moonrise/sshd-effective-config.txt 2>&1 || true
+echo "Effective sshd PermitRootLogin lines: $(grep -i 'permitroot' /var/log/moonrise/sshd-effective-config.txt || true)"
+grep -q '^Include .*sshd_config.d' /etc/ssh/sshd_config || sed -i '' '1i\
+Include /etc/ssh/sshd_config.d/*
+' /etc/ssh/sshd_config
 service sshd restart || service sshd start
 
 # Ensure Python modules import cleanly from installed location and HTTP compact is policy-locked.

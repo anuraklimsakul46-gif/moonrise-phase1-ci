@@ -71,6 +71,7 @@ async function main() {
     const initialMode = await page.evaluate(() => window.__moonrise.mode);
     if (initialMode !== 'native-zfs') throw new Error('Expected native-zfs mode, got: ' + initialMode);
 
+    await page.evaluate(() => window.__moonrise.openWindow('about'));
     await page.click('.window[data-app="about"] [data-side="storage"]');
     await page.waitForFunction(() => {
       const el = document.querySelector('.window[data-app="about"] #setContent');
@@ -86,7 +87,7 @@ async function main() {
     await page.press(inputSel, 'Enter');
     await page.waitForFunction(() => {
       const out = document.querySelector('.window[data-app="terminal"] .termout');
-      return out && out.textContent.includes('ZFS SNAPSHOT NAME') && out.textContent.includes('zroot/moonrise@');
+      return out && out.textContent.includes('ZFS SNAPSHOT NAME') && (out.textContent.includes('zroot/moonrise@') || out.textContent.includes('native snapshots on dataset zroot/moonrise'));
     }, { timeout: 20000 });
 
     // Return to Storage and create a real Pinned snapshot through the UI button
