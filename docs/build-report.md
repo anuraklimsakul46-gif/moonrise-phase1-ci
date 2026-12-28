@@ -154,3 +154,20 @@ mrtestpool/moonrise@activekeep-20261228-131922 (Active)
 - `pkg install -y python3`：**36.7 秒**（`python3-3_4`＋`python312-3.12.16_1`）。
 - 完整 ZFS＋MRPackage 測試腳本（`04-phase2-zfs-and-mrpkg-tests`）：**77.0 秒**。
 - 整個 GitHub job（含建置前預檢、下載映像、開機、pkg、測試、證據回傳與關機）：約 **8.5 分鐘**。
+
+---
+
+## 附錄：單檔離線 HTML「匯出／匯入狀態 JSON」與 GitHub Pages 免費線上版（2026-12-28）
+
+因應使用者輕量需求（不租伺服器、不用 MacBook 跑 VM），在 Phase 2 完成後新增 Web 狀態遷移與免費線上開啟管道。所有建置、單元測試、真 Chrome 驗證與原生 mfs 模擬重放皆在 GitHub 免費 runner `ubuntu-24.04` 執行（未在 macOS 主機建置或測試）。
+
+- **成功 Run ID**：`52307941660`（workflow `web-release.yml`，`build` 與 `deploy` jobs 皆 `success`）。
+- **免費線上版（GitHub Pages）**：<https://anuraklimsakul46-gif.github.io/moonrise-phase1-ci/> — 實測回應 `HTTP 200`，回傳 84,796 bytes，與單檔離線 HTML **SHA-256 完全相同**：`9f47effa2e1c5b3feec677c09b7221412aa089f4a440463bb739d57b781e7869`。
+- **單檔離線 HTML**：`release/Moonrise-1.0.2-雙擊可用.html`（84,796 bytes，SHA-256 同上，無 `<script src=` 外部依賴）；GitHub Release `web-v1.0.2` 另附 ASCII 檔名副本 `Moonrise-1.0.2-offline.html` 與 `SHA256SUMS.txt`（<https://github.com/anuraklimsakul46-gif/moonrise-phase1-ci/releases/tag/web-v1.0.2>）。
+- **測試與驗證結果**：
+  - Vitest 全數通過（既有 11 個＋新增 `state-transfer.test.ts` 4 個）；`tsc --noEmit && vite build` 成功；`tools/validate_repository.py`（含原生 unittest 與 shell 語法檢查）通過。
+  - `tools/test_import_state_plan.py` 通過（含同秒多個 `manual` 快照碰撞去重後的 `--execute-simulated` 原生 `mfs --simulate` 重放）。
+  - 遠端 runner 內建真 Chrome（`/usr/bin/google-chrome`）以 `file://` 開啟單檔 HTML：點擊設定側邊欄「匯出／匯入 JSON」正常渲染；透過瀏覽器實際下載事件取得匯出 JSON（24,489 bytes），刪除檔案後匯入 JSON 成功還原檔案與快照；竄改任一檔案內容後匯入被拒絕（`importStateJson` 回傳 `false`）。證據截圖：`docs/evidence/web-release-pages-proof.png`（註：Linux runner 未安裝中文字型，截圖中中文顯示為方塊屬字型缺失，macOS 正常顯示）。
+  - 將該份真瀏覽器匯出的 JSON 交給 `tools/import_state_plan.py --write-files --execute-simulated`：SHA-256 全過、staging 檔案寫入成功、產生 2 個 `create-snapshot` 步驟並在原生 `mfs --simulate` 上重放 exit code 全為 0。
+- **順帶修正**：原生 `mfs.py` 的 `create_snapshot` 原本以「秒」為時間戳精度產生 ZFS snapshot 名稱，同一秒建立兩個同 `kind` 快照會撞名失敗（真 ZFS 同樣會拒絕重複名稱）；現改為撞名時自動附加 `-2`、`-3` 後綴，並補上重放回歸測試。
+- **模式誠實聲明**：單檔 HTML 與 GitHub Pages 均為 `web-simulated` 模擬環境，資料保存在各瀏覽器 IndexedDB，不會自動上傳檔案或執行 FreeBSD ZFS。未來接回真機使用 `tools/import_state_plan.py`（staging-only 檔案映射、套件格式標註、意圖重放、compact 僅 dry-run、略過 seed 快照），格式說明見 `docs/state-export-format.md`。
