@@ -1,0 +1,17 @@
+Phase 2 overall result: FAILED {
+  "1_create_snapshot_visible_in_zfs": true,
+  "2a_schedule_cleanup_sets_pending_after_0": true,
+  "2b_pinned_schedule_rejected": false,
+  "2c_outside_dataset_schedule_rejected": false,
+  "3a_preview_does_not_delete_snapshots": true,
+  "3b_compact_without_pending_only_rejected": false,
+  "4_apply_deletes_only_due_pending_and_keeps_pinned_active_future": true,
+  "5_real_pool_free_space_increased": false,
+  "6a_key_generation_mode_0600": true,
+  "6b_missing_dependency_rejected_no_partial_install": true,
+  "6c_wrong_key_rejected": true,
+  "6d_tampering_rejected_before_writes": true,
+  "6e_install_and_dependency_removal_protection": true,
+  "6f_clean_removal_order_and_isolation": true,
+  "root_pool_zroot_untouched_present": true
+}

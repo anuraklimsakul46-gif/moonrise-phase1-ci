@@ -1,0 +1,56 @@
+{
+  "test_rc": 1,
+  "guest_steps": [
+    {
+      "label": "00-baseline-info",
+      "rc": 0,
+      "duration_s": 1.27,
+      "log_file": "step-00-00-baseline-info.log",
+      "command": "uname -a; freebsd-version; zpool list; zfs list; ifconfig; df -h; date -u"
+    },
+    {
+      "label": "01-pkg-abi-and-search",
+      "rc": 0,
+      "duration_s": 118.54,
+      "log_file": "step-01-01-pkg-abi-and-search.log",
+      "command": "pkg config abi; ls -l /etc/pkg /usr/local/etc/pkg/repos 2>/dev/null || true; pkg update -f"
+    },
+    {
+      "label": "02-pkg-search-phase4-names",
+      "rc": 0,
+      "duration_s": 13.92,
+      "log_file": "step-02-02-pkg-search-phase4-names.log",
+      "command": "echo '--- python3 ---'; pkg search -q 'python3$' | head -20; echo '--- xorg-server ---'; pkg search -q '^xorg-server$'; echo '--- xinit ---'; pkg search -q '^xinit$'; echo '--- openbox ---'; pkg search -q '^openbox$'; echo '--- chromium ---'; pkg search -q '^chromium'; echo '--- lightweight shells (xfce4/xfdesktop/fvwm/labwc) ---'; pkg search -q '^(xfce4|fvwm|labwc|icewm)'"
+    },
+    {
+      "label": "03-pkg-install-python3",
+      "rc": 0,
+      "duration_s": 35.36,
+      "log_file": "step-03-03-pkg-install-python3.log",
+      "command": "START=$(date +%s); pkg install -y python3; RC=$?; END=$(date +%s); echo \"pkg install python3 rc=$RC elapsed_seconds=$((END-START))\"; ls -l /usr/local/bin/python3* || true; which python3; python3 --version; pkg info python3 | head -15; exit $RC"
+    },
+    {
+      "label": "04-phase2-zfs-and-mrpkg-tests",
+      "rc": 1,
+      "duration_s": 76.41,
+      "log_file": "step-04-04-phase2-zfs-and-mrpkg-tests.log",
+      "command": "PYTHONPATH=/root/moonrise/native python3 -u /root/moonrise/vm/scripts/phase2-zfs-test.py"
+    },
+    {
+      "label": "05-post-test-guest-health",
+      "rc": 0,
+      "duration_s": 1.16,
+      "log_file": "step-05-05-post-test-guest-health.log",
+      "command": "zpool list; zfs list; ls -la /var/tmp/mrtestpool* 2>/dev/null || echo 'test pool vdev cleaned'; df -h"
+    },
+    {
+      "label": "06-shutdown-guest",
+      "rc": 0,
+      "duration_s": 0.87,
+      "log_file": "step-06-06-shutdown-guest.log",
+      "command": "shutdown -p now"
+    }
+  ],
+  "qemu_exited_cleanly": true,
+  "boot_to_login_seconds": "106.244"
+}

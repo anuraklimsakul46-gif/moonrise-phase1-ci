@@ -1,0 +1,25 @@
+[2026-12-28T13:05:24Z] === GUEST STEP: 00-baseline-info ===
+$ uname -a; freebsd-version; zpool list; zfs list; ifconfig; df -h; date -u
+[2026-12-28T13:05:25Z] === END STEP 00-baseline-info: rc=0, duration=1.27s ===
+[2026-12-28T13:05:25Z] === GUEST STEP: 01-pkg-abi-and-search ===
+$ pkg config abi; ls -l /etc/pkg /usr/local/etc/pkg/repos 2>/dev/null || true; pkg update -f
+[2026-12-28T13:07:24Z] === END STEP 01-pkg-abi-and-search: rc=0, duration=118.54s ===
+[2026-12-28T13:07:24Z] === GUEST STEP: 02-pkg-search-phase4-names ===
+$ echo '--- python3 ---'; pkg search -q 'python3$' | head -20; echo '--- xorg-server ---'; pkg search -q '^xorg-server$'; echo '--- xinit ---'; pkg search -q '^xinit$'; echo '--- openbox ---'; pkg search -q '^openbox$'; echo '--- chromium ---'; pkg search -q '^chromium'; echo '--- lightweight shells (xfce4/xfdesktop/fvwm/labwc) ---'; pkg search -q '^(xfce4|fvwm|labwc|icewm)'
+[2026-12-28T13:07:38Z] === END STEP 02-pkg-search-phase4-names: rc=0, duration=13.92s ===
+[2026-12-28T13:07:38Z] === GUEST STEP: 03-pkg-install-python3 ===
+$ START=$(date +%s); pkg install -y python3; RC=$?; END=$(date +%s); echo "pkg install python3 rc=$RC elapsed_seconds=$((END-START))"; ls -l /usr/local/bin/python3* || true; which python3; python3 --version; pkg info python3 | head -15; exit $RC
+[2026-12-28T13:08:13Z] === END STEP 03-pkg-install-python3: rc=0, duration=35.36s ===
+[2026-12-28T13:08:13Z] === Transferring project tarball into guest /root/moonrise ===
+[2026-12-28T13:08:14Z] Transfer done: tar rc=0, ssh untar rc=0, elapsed=1.1s
+[2026-12-28T13:08:14Z] === GUEST STEP: 04-phase2-zfs-and-mrpkg-tests ===
+$ PYTHONPATH=/root/moonrise/native python3 -u /root/moonrise/vm/scripts/phase2-zfs-test.py
+[2026-12-28T13:09:31Z] === END STEP 04-phase2-zfs-and-mrpkg-tests: rc=1, duration=76.41s ===
+[2026-12-28T13:09:32Z] scp results rc=0: 
+[2026-12-28T13:09:32Z] === GUEST STEP: 05-post-test-guest-health ===
+$ zpool list; zfs list; ls -la /var/tmp/mrtestpool* 2>/dev/null || echo 'test pool vdev cleaned'; df -h
+[2026-12-28T13:09:33Z] === END STEP 05-post-test-guest-health: rc=0, duration=1.16s ===
+[2026-12-28T13:09:33Z] === GUEST STEP: 06-shutdown-guest ===
+$ shutdown -p now
+[2026-12-28T13:09:34Z] === END STEP 06-shutdown-guest: rc=0, duration=0.87s ===
+[2026-12-28T13:09:54Z] QEMU exited after guest shutdown: True

@@ -1,0 +1,67 @@
+--- python3 ---
+--- xorg-server ---
+--- xinit ---
+--- openbox ---
+--- chromium ---
+chromium-159.0.8154.58
+chromium-bsu-0.9.16.1_4
+--- lightweight shells (xfce4/xfdesktop/fvwm/labwc) ---
+fvwm-2.7.0_1
+fvwm-themes-0.7.0_7
+fvwm3-1.1.5_9
+icewm-4.0.0
+icewm-extra-themes-1.2
+labwc-0.20.3
+xfce4-appfinder-4.20.0
+xfce4-appmenu-plugin-0.7.6_5
+xfce4-bsdcpufreq-plugin-0.3.1_4
+xfce4-calculator-plugin-0.8.0
+xfce4-clipman-plugin-1.7.0
+xfce4-conf-4.20.0
+xfce4-cpugraph-plugin-1.3.0
+xfce4-dashboard-1.1.0
+xfce4-datetime-plugin-0.8.3_5
+xfce4-desktop-4.20.2
+xfce4-dev-tools-4.20.0
+xfce4-dict-plugin-0.8.10
+xfce4-diskperf-plugin-2.8.0
+xfce4-docklike-plugin-0.5.1_1
+xfce4-eyes-plugin-4.7.0
+xfce4-fsguard-plugin-1.2.0
+xfce4-generic-slider-1.1.0,1
+xfce4-genmon-plugin-4.3.0
+xfce4-goodies-4.20
+xfce4-mailwatch-plugin-1.4.0
+xfce4-mixer-4.20.0
+xfce4-mixer-full-4.20.0
+xfce4-mount-plugin-1.2.0
+xfce4-mpc-plugin-0.6.0
+xfce4-netload-plugin-1.5.0
+xfce4-notes-plugin-1.12.0
+xfce4-notifyd-0.9.7
+xfce4-panel-4.20.8
+xfce4-panel-profiles-1.1.1_1
+xfce4-places-plugin-1.9.0
+xfce4-power-manager-4.20.1
+xfce4-pulseaudio-plugin-0.5.1
+xfce4-screensaver-4.20.2
+xfce4-screenshooter-plugin-1.11.3
+xfce4-session-4.20.4
+xfce4-settings-4.20.5
+xfce4-smartbookmark-plugin-0.6.0
+xfce4-stopwatch-plugin-0.6.0
+xfce4-systemload-plugin-1.4.0
+xfce4-taskmanager-1.6.0
+xfce4-terminal-1.2.0_2
+xfce4-time-out-plugin-1.2.0
+xfce4-timer-plugin-1.8.0
+xfce4-tumbler-4.20.2
+xfce4-verve-plugin-2.1.0
+xfce4-volumed-pulse-0.3.0
+xfce4-wavelan-plugin-0.7.0
+xfce4-weather-plugin-0.12.0_1
+xfce4-whiskermenu-plugin-2.10.1
+xfce4-windowck-plugin-0.6.1
+xfce4-wm-4.20.0
+xfce4-wm-themes-4.10.0_2
+xfce4-xkb-plugin-0.9.0

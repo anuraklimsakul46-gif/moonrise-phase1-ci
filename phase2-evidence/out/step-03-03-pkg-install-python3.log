@@ -1,0 +1,80 @@
+Updating FreeBSD-ports repository catalogue...
+FreeBSD-ports repository is up to date.
+Updating FreeBSD-ports-kmods repository catalogue...
+FreeBSD-ports-kmods repository is up to date.
+Updating FreeBSD-base repository catalogue...
+FreeBSD-base repository is up to date.
+All repositories are up to date.
+The following 8 package(s) will be affected (of 0 checked):
+
+New packages to be INSTALLED:
+	expat: 2.10.0_1 [FreeBSD-ports] (required by python312)
+	gettext-runtime: 1.0_2 [FreeBSD-ports] (required by python312)
+	indexinfo: 0.3.1_1 [FreeBSD-ports] (required by gettext-runtime, libffi, readline)
+	libffi: 3.8.0_1 [FreeBSD-ports] (required by python312)
+	mpdecimal: 4.0.1 [FreeBSD-ports] (required by python312)
+	python3: 3_4 [FreeBSD-ports]
+	python312: 3.12.16_1 [FreeBSD-ports] (required by python3)
+	readline: 8.3.6_1 [FreeBSD-ports] (required by python312)
+
+Number of packages to be installed: 8
+
+The process will require 226 MiB more space.
+37 MiB to be downloaded.
+[1/8] Fetching python312-3.12.16_1: .......... done
+[2/8] Fetching python3-3_4: . done
+[3/8] Fetching readline-8.3.6_1: .......... done
+[4/8] Fetching indexinfo-0.3.1_1: . done
+[5/8] Fetching mpdecimal-4.0.1: .......... done
+[6/8] Fetching expat-2.10.0_1: .......... done
+[7/8] Fetching libffi-3.8.0_1: ....... done
+[8/8] Fetching gettext-runtime-1.0_2: .......... done
+Checking integrity... done (0 conflicting)
+[1/8] Installing expat-2.10.0_1...
+[1/8] Extracting expat-2.10.0_1: .......... done
+[2/8] Installing indexinfo-0.3.1_1...
+[2/8] Extracting indexinfo-0.3.1_1: .... done
+[3/8] Installing gettext-runtime-1.0_2...
+[3/8] Extracting gettext-runtime-1.0_2: .......... done
+[4/8] Installing libffi-3.8.0_1...
+[4/8] Extracting libffi-3.8.0_1: .......... done
+[5/8] Installing mpdecimal-4.0.1...
+[5/8] Extracting mpdecimal-4.0.1: .......... done
+[6/8] Installing readline-8.3.6_1...
+[6/8] Extracting readline-8.3.6_1: .......... done
+[7/8] Installing python312-3.12.16_1...
+[7/8] Extracting python312-3.12.16_1: .......... done
+[8/8] Installing python3-3_4...
+[8/8] Extracting python3-3_4: ....... done
+=====
+Message from python312-3.12.16_1:
+
+--
+Note that some standard Python modules are provided as separate ports
+as they require additional dependencies. They are available as:
+
+py312-gdbm       databases/py-gdbm@py312
+py312-sqlite3    databases/py-sqlite3@py312
+py312-tkinter    x11-toolkits/py-tkinter@py312
+pkg install python3 rc=0 elapsed_seconds=34
+lrwxr-xr-x  1 root wheel   10 Dec 11 05:33 /usr/local/bin/python3 -> python3.12
+lrwxr-xr-x  1 root wheel   17 Dec 11 05:33 /usr/local/bin/python3-config -> python3.12-config
+-r-xr-xr-x  1 root wheel 3696 Dec 10 02:27 /usr/local/bin/python3.12
+-r-xr-xr-x  1 root wheel 3134 Dec 10 02:28 /usr/local/bin/python3.12-config
+/usr/local/bin/python3
+Python 3.12.16
+python3-3_4
+Name           : python3
+Version        : 3_4
+Installed on   : Mon Dec 28 13:08:12 2026 UTC
+Origin         : lang/python3
+Architecture   : FreeBSD:15:*
+Prefix         : /usr/local
+Categories     : lang python
+Licenses       : 
+Maintainer     : python@FreeBSD.org
+WWW            : https://www.python.org/
+Comment        : Meta-port for the Python interpreter 3.x
+Annotations    :
+	build_timestamp: 2026-12-11T05:33:40+0000
+	built_by       : poudriere-git-3.4.8-30-geb4cd4ca

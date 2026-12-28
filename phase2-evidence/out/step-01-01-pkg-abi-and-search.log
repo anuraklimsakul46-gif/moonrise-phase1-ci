@@ -1,0 +1,26 @@
+FreeBSD:15:aarch64
+/etc/pkg:
+total 5
+-rw-r--r--  1 root wheel 1034 Dec 11 11:01 FreeBSD.conf
+
+/usr/local/etc/pkg/repos:
+total 5
+-rw-r--r--  1 root wheel 31 Dec 11 11:01 FreeBSD.conf
+Updating FreeBSD-ports repository catalogue...
+Fetching meta.conf: . done
+Fetching data: .......... done
+Processing entries: .......... done
+FreeBSD-ports repository update completed. 37245 packages processed.
+Updating FreeBSD-ports-kmods repository catalogue...
+Fetching meta.conf: . done
+Fetching data: ..... done
+Processing entries: .......... done
+FreeBSD-ports-kmods repository update completed. 254 packages processed.
+Updating FreeBSD-base repository catalogue...
+Fetching meta.conf: . done
+Fetching data: .......... done
+Processing entries: .......... done
+FreeBSD-base repository update completed. 501 packages processed.
+Fetching filesite: .......... done
+Compressing files: .......... done
+All repositories are up to date.
