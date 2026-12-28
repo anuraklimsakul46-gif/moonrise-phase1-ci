@@ -247,6 +247,11 @@ class MFSManager:
 
     def snapshot_info(self, identifier: str) -> dict[str, Any]:
         snaps = self._reconcile()
+        # Prefer exact zfs_name / snapshot_id match first so a collision suffix "-2" sibling
+        # never makes an exact full name look ambiguous.
+        exact = [s for k, s in snaps.items() if identifier == k or identifier == s.get("id") or identifier == s.get("zfs_name")]
+        if len(exact) == 1:
+            return exact[0]
         matches = [s for k, s in snaps.items() if identifier in (k, s.get("id")) or k.endswith(identifier) or str(s.get("id", "")).endswith(identifier) or (len(identifier) >= 4 and (identifier in k or f".{identifier}." in str(s.get("id", ""))))]
         if len(matches) != 1:
             raise KeyError(f"Snapshot not found or ambiguous: {identifier}")

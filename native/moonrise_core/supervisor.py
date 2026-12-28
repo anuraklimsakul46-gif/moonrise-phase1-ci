@@ -63,8 +63,10 @@ class ChildSupervisor:
             popen_kwargs = {}
             if self.user:
                 pw = pwd.getpwnam(self.user)
-                extra_groups = [g.gr_gid for g in grp.getgrall() if self.user in g.gr_mem]
-                popen_kwargs = {"user": pw.pw_uid, "group": pw.pw_gid, "extra_groups": extra_groups, "cwd": pw.pw_dir}
+                popen_kwargs = {"cwd": pw.pw_dir}
+                if pw.pw_uid != os.geteuid():
+                    extra_groups = [g.gr_gid for g in grp.getgrall() if self.user in g.gr_mem]
+                    popen_kwargs.update({"user": pw.pw_uid, "group": pw.pw_gid, "extra_groups": extra_groups})
             while not self.stop_requested:
                 child = subprocess.Popen(
                     self.child_argv, stdin=subprocess.DEVNULL,

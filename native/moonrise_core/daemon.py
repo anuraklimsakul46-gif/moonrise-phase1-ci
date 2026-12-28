@@ -62,11 +62,16 @@ def run_allowlisted_command(argv: object, username: str | None, timeout: float =
     if not exe_path:
         raise ValueError(f"Command binary not found on this system: {clean[0]}")
     full_argv = [exe_path] + clean[1:]
-    extra_groups = [g.gr_gid for g in grp.getgrall() if username in g.gr_mem]
+    popen_kwargs: dict = {}
+    if pw.pw_uid != os.geteuid():
+        if os.geteuid() != 0:
+            raise PermissionError("Switching terminal bridge user requires daemon to run as root.")
+        extra_groups = [g.gr_gid for g in grp.getgrall() if username in g.gr_mem]
+        popen_kwargs = {"user": pw.pw_uid, "group": pw.pw_gid, "extra_groups": extra_groups}
     cwd = pw.pw_dir if os.path.isdir(pw.pw_dir) else "/"
     proc = subprocess.Popen(
         full_argv, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-        cwd=cwd, user=pw.pw_uid, group=pw.pw_gid, extra_groups=extra_groups, start_new_session=True,
+        cwd=cwd, start_new_session=True, **popen_kwargs,
     )
     timed_out = False
     try:

@@ -95,9 +95,9 @@ class Phase3DaemonTests(unittest.TestCase):
         self.assertFalse(compact["applied"])
         self.assertTrue(any(s["zfs_name"] == zname for s in self.backend.list_snapshots()))
 
-        # Non-pinned schedule works
+        # Non-pinned schedule works even when a same-second sibling has the "-2" suffix
         code, sched = http_call(port, "POST", "/v1/mfs/schedule-cleanup", {"id": zname, "after": 60}, self.token)
-        self.assertEqual(code, 200)
+        self.assertEqual(code, 200, sched)
         self.assertEqual(sched["status"], "Pending Cleanup")
 
     def test_background_maintenance_cleans_due_only_without_ui_requests(self):
