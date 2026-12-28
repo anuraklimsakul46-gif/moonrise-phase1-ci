@@ -1,0 +1,15 @@
+=== Before expand: zpool list ===
+NAME    SIZE  ALLOC   FREE  CKPOINT  EXPANDSZ   FRAG    CAP  DEDUP    HEALTH  ALTROOT
+zroot  18.5G  2.44G  16.1G        -         -      -    13%  1.00x    ONLINE  -
+=>      34  41942966  vtbd0  GPT  (20G)
+        34     66584      1  efi  (33M)
+     66618   2097152      2  freebsd-swap  (1.0G)
+   2163770  39779230      3  freebsd-zfs  (19G)
+
+vtbd0 recovering is not needed
+freebsd-zfs partition already reaches end of enlarged disk (unallocated_after=-34 sectors); ensuring pool online.
+NAME    SIZE  ALLOC   FREE  CKPOINT  EXPANDSZ   FRAG    CAP  DEDUP    HEALTH  ALTROOT
+zroot  18.5G  2.44G  16.1G        -         -      -    13%  1.00x    ONLINE  -
+Filesystem            Size    Used   Avail Capacity  Mounted on
+zroot/ROOT/default     18G    2.4G     15G    14%    /
+EXPAND_OK (already autoexpanded; pool free=17240645632 bytes)

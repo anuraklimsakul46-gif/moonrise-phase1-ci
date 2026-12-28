@@ -1,0 +1,20 @@
+NAME    SIZE  ALLOC   FREE  CKPOINT  EXPANDSZ   FRAG    CAP  DEDUP    HEALTH  ALTROOT
+zroot  18.5G  2.44G  16.1G        -         -      -    13%  1.00x    ONLINE  -
+Filesystem            Size    Used   Avail Capacity  Mounted on
+zroot/ROOT/default     18G    2.4G     15G    14%    /
+NAME                 USED  AVAIL  REFER  MOUNTPOINT
+zroot               2.44G  15.5G   424K  none
+zroot/ROOT          2.44G  15.5G   424K  none
+zroot/ROOT/default  2.43G  15.5G  2.43G  /
+zroot/home           420K  15.5G   420K  /home
+zroot/tmp            140K  15.5G   140K  /tmp
+zroot/usr           1.64M  15.5G   424K  /usr
+zroot/usr/obj        420K  15.5G   420K  /usr/obj
+zroot/usr/ports      420K  15.5G   420K  /usr/ports
+zroot/usr/src        420K  15.5G   420K  /usr/src
+zroot/var           2.25M  15.5G   424K  /var
+zroot/var/audit      428K  15.5G   428K  /var/audit
+zroot/var/crash      424K  15.5G   424K  /var/crash
+zroot/var/log        180K  15.5G   180K  /var/log
+zroot/var/mail       420K  15.5G   420K  /var/mail
+zroot/var/tmp        424K  15.5G   424K  /var/tmp

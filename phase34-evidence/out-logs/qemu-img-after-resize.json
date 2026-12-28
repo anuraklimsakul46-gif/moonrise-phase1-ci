@@ -1,0 +1,36 @@
+$ qemu-img info ...
+{
+    "children": [
+        {
+            "name": "file",
+            "info": {
+                "children": [
+                ],
+                "virtual-size": 2505114112,
+                "filename": "/tmp/moonrise-p34/work/moonrise-build.qcow2",
+                "format": "file",
+                "actual-size": 2277003264,
+                "format-specific": {
+                    "type": "file",
+                    "data": {
+                    }
+                },
+                "dirty-flag": false
+            }
+        }
+    ],
+    "virtual-size": 21474836480,
+    "filename": "/tmp/moonrise-p34/work/moonrise-build.qcow2",
+    "cluster-size": 65536,
+    "format": "qcow2",
+    "actual-size": 2277003264,
+    "format-specific": {
+        "type": "qcow2",
+        "data": {
+            "compat": "0.10",
+            "compression-type": "zlib",
+            "refcount-bits": 16
+        }
+    },
+    "dirty-flag": false
+}
