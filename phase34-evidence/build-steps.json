@@ -1,0 +1,26 @@
+[
+  {
+    "label": "guest-baseline-info",
+    "rc": 0,
+    "duration_s": 3.27,
+    "timeout_hit": false,
+    "log_file": "001-guest-baseline-info.log",
+    "command": "uname -a; freebsd-version; zpool list; zfs list; gpart show vtbd0; swapinfo || true; df -h"
+  },
+  {
+    "label": "check-swap",
+    "rc": 0,
+    "duration_s": 2.78,
+    "timeout_hit": false,
+    "log_file": "002-check-swap.log",
+    "command": "swapinfo -m 2>/dev/null || swapinfo 2>/dev/null || true"
+  },
+  {
+    "label": "expand-root-gpt-zpool",
+    "rc": 127,
+    "duration_s": 2.77,
+    "timeout_hit": false,
+    "log_file": "003-expand-root-gpt-zpool.log",
+    "command": "sh /root/moonrise-src/vm/scripts/guest-expand-root.sh"
+  }
+]

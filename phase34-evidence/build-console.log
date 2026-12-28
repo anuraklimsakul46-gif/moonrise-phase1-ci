@@ -1,0 +1,39 @@
+[HOST $] uname ... (2 args)
+[HOST $] nproc ... (1 args)
+[HOST $] free ... (2 args)
+[HOST $] df ... (3 args)
+[HOST $] qemu-system-aarch64 ... (2 args)
+[HOST $] sh ... (3 args)
+[HOST $] cp ... (4 args)
+[HOST $] qemu-img ... (4 args)
+[HOST $] qemu-img ... (6 args)
+[HOST $] qemu-img ... (4 args)
+[HOST $] /usr/bin/python3 ... (21 args)
+[HOST $] /usr/bin/python3 ... (15 args)
+[GUEST guest-baseline-info] rc=0 (3.27s) log=001-guest-baseline-info.log
+[GUEST check-swap] rc=0 (2.78s) log=002-check-swap.log
+[GUEST expand-root-gpt-zpool] rc=127 (2.77s) log=003-expand-root-gpt-zpool.log
+PHASE34 build FAILED: Guest step expand-root-gpt-zpool failed rc=127; tail:
+sh: cannot open /root/moonrise-src/vm/scripts/guest-expand-root.sh: No such file or directory
+
+Traceback (most recent call last):
+  File "/home/runner/work/moonrise-phase1-ci/moonrise-phase1-ci/vm/scripts/phase34_build_and_verify.py", line 1262, in main
+    summary = run_build(ctx)
+              ^^^^^^^^^^^^^^
+  File "/home/runner/work/moonrise-phase1-ci/moonrise-phase1-ci/vm/scripts/phase34_build_and_verify.py", line 466, in run_build
+    ctx.ssh('expand-root-gpt-zpool', 'sh /root/moonrise-src/vm/scripts/guest-expand-root.sh', timeout=600, stream=False)
+  File "/home/runner/work/moonrise-phase1-ci/moonrise-phase1-ci/vm/scripts/phase34_build_and_verify.py", line 166, in ssh
+    raise RuntimeError(f'Guest step {label} failed rc={rc}; tail:\n{text[-5000:]}')
+RuntimeError: Guest step expand-root-gpt-zpool failed rc=127; tail:
+sh: cannot open /root/moonrise-src/vm/scripts/guest-expand-root.sh: No such file or directory
+
+Traceback (most recent call last):
+  File "/home/runner/work/moonrise-phase1-ci/moonrise-phase1-ci/vm/scripts/phase34_build_and_verify.py", line 1284, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/runner/work/moonrise-phase1-ci/moonrise-phase1-ci/vm/scripts/phase34_build_and_verify.py", line 1280, in main
+    ctx.stop_leftover_qemu()
+  File "/home/runner/work/moonrise-phase1-ci/moonrise-phase1-ci/vm/scripts/phase34_build_and_verify.py", line 288, in stop_leftover_qemu
+    os.kill(int(pf.read_text().strip()), signal.SIGTERM)
+                                         ^^^^^^
+NameError: name 'signal' is not defined. Did you forget to import 'signal'?

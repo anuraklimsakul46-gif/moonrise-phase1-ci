@@ -1,0 +1,41 @@
+FreeBSD freebsd 15.2-RELEASE FreeBSD 15.2-RELEASE releng/15.2-n286809-188a89823921 GENERIC arm64
+15.2-RELEASE
+NAME    SIZE  ALLOC   FREE  CKPOINT  EXPANDSZ   FRAG    CAP  DEDUP    HEALTH  ALTROOT
+zroot  18.5G  2.44G  16.1G        -         -      -    13%  1.00x    ONLINE  -
+NAME                 USED  AVAIL  REFER  MOUNTPOINT
+zroot               2.44G  15.5G   424K  none
+zroot/ROOT          2.43G  15.5G   424K  none
+zroot/ROOT/default  2.43G  15.5G  2.43G  /
+zroot/home           420K  15.5G   420K  /home
+zroot/tmp            124K  15.5G   124K  /tmp
+zroot/usr           1.64M  15.5G   424K  /usr
+zroot/usr/obj        420K  15.5G   420K  /usr/obj
+zroot/usr/ports      420K  15.5G   420K  /usr/ports
+zroot/usr/src        420K  15.5G   420K  /usr/src
+zroot/var           2.25M  15.5G   424K  /var
+zroot/var/audit      428K  15.5G   428K  /var/audit
+zroot/var/crash      424K  15.5G   424K  /var/crash
+zroot/var/log        180K  15.5G   180K  /var/log
+zroot/var/mail       420K  15.5G   420K  /var/mail
+zroot/var/tmp        424K  15.5G   424K  /var/tmp
+=>      34  41942966  vtbd0  GPT  (20G)
+        34     66584      1  efi  (33M)
+     66618   2097152      2  freebsd-swap  (1.0G)
+   2163770  39779230      3  freebsd-zfs  (19G)
+
+Device          1K-blocks     Used    Avail Capacity
+/dev/gpt/swapfs   1048576        0  1048576     0%
+Filesystem            Size    Used   Avail Capacity  Mounted on
+zroot/ROOT/default     18G    2.4G     15G    14%    /
+devfs                 1.0K      0B    1.0K     0%    /dev
+/dev/gpt/efiboot0      32M    840K     31M     3%    /boot/efi
+zroot/usr/obj          15G    420K     15G     0%    /usr/obj
+zroot/usr/src          15G    420K     15G     0%    /usr/src
+zroot/var/audit        15G    428K     15G     0%    /var/audit
+zroot/var/mail         15G    420K     15G     0%    /var/mail
+zroot/var/tmp          15G    424K     15G     0%    /var/tmp
+zroot/home             15G    420K     15G     0%    /home
+zroot/var/crash        15G    424K     15G     0%    /var/crash
+zroot/tmp              15G    124K     15G     0%    /tmp
+zroot/usr/ports        15G    420K     15G     0%    /usr/ports
+zroot/var/log          15G    180K     15G     0%    /var/log

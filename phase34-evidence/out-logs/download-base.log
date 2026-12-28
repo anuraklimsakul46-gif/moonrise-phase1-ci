@@ -1,0 +1,32 @@
+$ sh /home/runner/work/moonrise-phase1-ci/moonrise-phase1-ci/vm/scripts/download-base.sh ...
+Downloading official FreeBSD image: https://download.freebsd.org/releases/VM-IMAGES/15.2-RELEASE/aarch64/Latest/FreeBSD-15.2-RELEASE-arm64-aarch64-zfs.qcow2.xz
+Archive SHA-256 verified: 757bcdf99c581ac022abc3b8a19ca58df68bbea4cdc64edf9cee6522edceff64  FreeBSD-15.2-RELEASE-arm64-aarch64-zfs.qcow2.xz
+Verified decompressed artifact: /tmp/moonrise-p34/work/cache/FreeBSD-15.2-arm64-zfs.qcow2 (SHA-256 e451a7b7e3030826bfa0248b5b0b42ac37767ab46356fe629c579b35eb6a50ab)
+image: /tmp/moonrise-p34/work/cache/FreeBSD-15.2-arm64-zfs.qcow2
+file format: qcow2
+virtual size: 6.03 GiB (6476595200 bytes)
+disk size: 2.16 GiB
+cluster_size: 65536
+Format specific information:
+    compat: 0.10
+    compression type: zlib
+    refcount bits: 16
+Child node '/file':
+    filename: /tmp/moonrise-p34/work/cache/FreeBSD-15.2-arm64-zfs.qcow2
+    protocol type: file
+    file length: 2.33 GiB (2505113600 bytes)
+    disk size: 2.16 GiB
+
+--- stderr ---
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
+ 15  569M   15 90.4M    0     0   153M      0  0:00:03 --:--:--  0:00:03  153M
+ 97  569M   97  553M    0     0   348M      0  0:00:01  0:00:01 --:--:--  348M
+100  569M  100  569M    0     0   351M      0  0:00:01  0:00:01 --:--:--  351M
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
+100  1538  100  1538    0     0  49592      0 --:--:-- --:--:-- --:--:-- 51266
