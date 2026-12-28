@@ -174,7 +174,7 @@ cat > /usr/local/etc/rc.d/moonrise <<'EOF'
 . /etc/rc.subr
 name="moonrise"
 rcvar="moonrise_enable"
-moonrise_enable=${moonrise_enable:-"NO"}
+: ${moonrise_enable:=NO}
 start_cmd="moonrise_start"
 stop_cmd="moonrise_stop"
 status_cmd="moonrise_status"
@@ -261,7 +261,7 @@ cat > /usr/local/etc/rc.d/moonrise_desktop <<'EOF'
 . /etc/rc.subr
 name="moonrise_desktop"
 rcvar="moonrise_desktop_enable"
-moonrise_desktop_enable=${moonrise_desktop_enable:-"NO"}
+: ${moonrise_desktop_enable:=NO}
 start_cmd="moonrise_desktop_start"
 stop_cmd="moonrise_desktop_stop"
 status_cmd="moonrise_desktop_status"
@@ -313,6 +313,11 @@ sysrc sshd_enable="YES"
 sed -i '' 's/^[#[:space:]]*PermitRootLogin.*/PermitRootLogin no/' /etc/ssh/sshd_config || true
 grep -q '^PermitRootLogin' /etc/ssh/sshd_config || echo 'PermitRootLogin no' >> /etc/ssh/sshd_config
 sed -i '' 's/^[#[:space:]]*PasswordAuthentication.*/PasswordAuthentication yes/' /etc/ssh/sshd_config || true
+mkdir -p /etc/ssh/sshd_config.d
+printf 'PermitRootLogin no\n' > /etc/ssh/sshd_config.d/00-moonrise-hardening.conf
+/usr/sbin/sshd -t
+echo "Effective sshd PermitRootLogin value: $(/usr/sbin/sshd -T | awk '/^permitrootlogin/{print $2}')"
+service sshd restart || service sshd start
 
 # Ensure Python modules import cleanly from installed location and HTTP compact is policy-locked.
 PYTHONPATH=/usr/local/lib/moonrise MFS_DATASET="$DATASET" python3 -c 'import moonrise_core.daemon, moonrise_core.webhost, moonrise_core.supervisor, moonrise_core.mfs; print("native modules import OK")'
@@ -320,4 +325,7 @@ PYTHONPATH=/usr/local/lib/moonrise MFS_DATASET="$DATASET" python3 -c 'import moo
 
 echo "Provision complete (native-zfs daemon + supervised web + non-root moonrise session). Starting services..."
 service moonrise start
+service moonrise status
 service moonrise_desktop start
+sleep 2
+service moonrise_desktop status
