@@ -91,6 +91,16 @@ jobs:
             }
 
             const saved = fs.readFileSync(outJson, 'utf8');
+            console.log('export info:', JSON.stringify({ downloadMethod, savedBytes: Buffer.byteLength(saved), format: JSON.parse(saved).format }));
+            const parseDiag = await page.evaluate(async text => {
+              try {
+                const parsed = await window.__moonrise.parseStateExportText(text);
+                return { parseOk: true, summary: parsed.summary };
+              } catch (err) {
+                return { parseOk: false, message: err.message, stack: err.stack };
+              }
+            }, saved);
+            console.log('parse diagnostic:', JSON.stringify(parseDiag));
             const restored = await page.evaluate(async text => {
               const m = window.__moonrise;
               m.terminal.execute('rm /Users/holly/Desktop/offline-check.txt');
