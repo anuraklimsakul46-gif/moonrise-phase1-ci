@@ -63,6 +63,26 @@
 
 ---
 
-## 階段二：真 OpenZFS 整合測試
+## 階段二：真 OpenZFS 整合測試（進行中／依實測更新）
 
-未開始（等待使用者選擇採用免費 GitHub Actions ARM64 分段方案，或其他遠端環境）。預計在獨立檔案型 vdev pool `mrtestpool`、dataset `mrtestpool/moonrise` 執行，不碰 root pool `zroot`。
+### 已實測確認的 FreeBSD 15.2 ARM64 VM 與 QEMU 行為（在 GitHub 免費 ARM64 runner 上）
+
+- 官方映像採用 `FreeBSD-15.2-RELEASE-arm64-aarch64-zfs.qcow2.xz`（官方預建 qcow2）：
+  - 壓縮檔 `Content-Length` = 596,952,348 bytes（約 569 MiB）；官方 `CHECKSUM.SHA256` 記載 SHA-256 = `757bcdf99c581ac022abc3b8a19ca58df68bbea4cdc64edf9cee6522edceff64`，實測下載核對通過。
+  - 解壓後 qcow2（SHA-256 `e451a7b7e3030826bfa0248b5b0b42ac37767ab46356fe629c579b35eb6a50ab`）的 `qemu-img info` **虛擬容量為 6.03 GiB（6,476,595,200 bytes）**、實際磁碟占用約 2.16 GiB（guest 內 `vtbd0` 回報 6176MB / 12,649,600 sectors）。先前郵件提及的「21 GB」與本映像不符，以實測 6.03 GiB 為準。
+- QEMU 8.2.2（`-M virt -accel tcg,thread=multi -cpu cortex-a72 -smp 4 -m 4096 -bios /usr/share/qemu-efi-aarch64/QEMU_EFI.fd`，無 `/dev/kvm` 的 TCG 模式）：
+  - **首次開機到 `login:` 實測耗時 104.7 秒**（Run `52298974985`），證明 ARM64 原生同架構 TCG 速度可用，比跨架構模擬快得多。
+  - `-device virtio-blk-device` 在 `virt` 機器上掛在 virtio-mmio 匯流排，磁碟識別為 **`vtbd0`**，root 掛載自 `zfs:zroot/ROOT/default`；網卡 `virtio-net-device` 識別為 **`vtnet0`**，DHCP 正常取得 `10.0.2.15`；`-device virtio-gpu-pci` 被 `virtio_gpu` 驅動載入（`vtgpu0`）。
+  - **序列埠 console 登入行為**：`login:` 後輸入 `root` **不需要密碼直接登入**（`ROOT LOGIN (root) ON ttyu0`）；root 預設 shell 為 **tcsh**（提示字元 `root@freebsd:~ #`），且登入時 `resizewin` 會發送終端查詢並等候數秒逾時。自動化腳本因此改為 `exec /bin/sh` 切換至 POSIX shell 後再設 `PS1` 與 `stty -echo`。
+- 開發過程中的 runner 腳本錯誤紀錄（與 FreeBSD 本身無關，已修正）：`serial_bridge.py` 曾誤用不存在的 `selectors.EVENT_ACCEPT` 常數導致 bridge 提前結束，現已改為 `selectors.EVENT_READ` 並加上 loopback 自檢；GitHub Actions 預設環境變數不包含 `GITHUB_TOKEN`，workflow 已明確注入 `${{ github.token }}`。
+
+### 本階段新增或修正的程式項目（附單元測試）
+
+- `mfs`／`MFSManager` 新增 `--pinned` 選項（建立 `status="Pinned"` 且 `cleanup_at=None` 的快照；禁止同時指定 `--cleanup-after`），讓真實 ZFS 上能透過正規 CLI 建立 Pinned 快照以驗證保護規則；新增單元測試 `test_pinned_creation_and_protection`（原生測試從 8 個增至 **9 個**，已在 Linux x86_64/ARM64 CI 通過）。
+- `download-base.sh` 新增 `IMAGE_FORMAT=qcow2|raw`（預設 `qcow2` 直接使用官方 qcow2.xz，省去轉檔）；修正原腳本把「壓縮檔的 SHA-256」寫進「解壓後 raw 檔名」的 sidecar 錯誤，現在分別為壓縮檔與解壓後產物產生正確對應的 `.sha256` 檔。
+
+- **sshd 初始狀態與 host key（實測）**：官方 15.2 ZFS VM 映像預設 `sshd_enable="NO"`，且 `/etc/ssh` 尚無 host key 檔案；直接執行 `sysrc sshd_enable=YES && service sshd restart` 會報 `No host key files found` 並回傳 rc=1。正確順序為先 `ssh-keygen -A` 產生 host keys，再啟動 `service sshd start`（`provision-target.sh` 後續也應確保 sshd host keys 已產生）。
+- **root pool 空間限制（對階段四極重要）**：官方 `zroot` pool 在 guest 內實測總大小 **4.50 GiB**（ALLOC 2.44G、FREE 2.06G，根檔案系統 `Avail` 約 **1.92 GiB**）。因此階段四若要安裝 Xorg／Openbox／瀏覽器等圖形套件，必須先擴大虛擬磁碟並擴展 GPT/ZFS pool 空間，否則根池空間不足。
+- 序列埠自動化補充：FreeBSD tty 在輸入逐字元時即回顯（`stty -echo` 在同列執行前仍會回顯該列），因此提示字元字串（如 `MRSH#`）會誤配對到輸入回顯；改用含 `$?` 的 marker（echo 內容含 `$?` 字面值、實際輸出才是數字）同步後，所有指令回傳碼皆準確取得。
+
+（後續實測結果與原始證據連結將在測試完成後補上。）

@@ -226,13 +226,11 @@ def cmd_bootstrap(args: argparse.Namespace) -> None:
         if first.rstrip().endswith("Password:"):
             client.send("root\n")
             client.read_until(r"(?:#|\$)\s*$", timeout=90)
-        # Switch from tcsh to POSIX sh and set deterministic prompt with echo disabled.
+        # Switch from tcsh to POSIX sh and disable tty echo; sync via marker (never prompt text).
         client.send("exec /bin/sh\n")
-        client.read_until(r"(?:#|\$)\s*$", timeout=20)
-        client.send("export PS1='MRSH# '\n")
-        client.read_until(r"MRSH#", timeout=10)
+        time.sleep(2)
         client.send("stty -echo\n")
-        client.read_until(r"MRSH#", timeout=10)
+        client.send("export PS1='MRSH# '\n")
         rc, who = client.run_cmd("id -u", timeout=30)
         lines = [line.strip() for line in who.splitlines()]
         if rc == 0 and "0" in lines:
@@ -259,7 +257,8 @@ def cmd_bootstrap(args: argparse.Namespace) -> None:
         f"mkdir -p /root/.ssh && chmod 700 /root/.ssh && (printf '%s\\n' '{pub_key}' >> /root/.ssh/authorized_keys) && chmod 600 /root/.ssh/authorized_keys",
         "sed -i '' 's/^[#[:space:]]*PermitRootLogin.*/PermitRootLogin prohibit-password/' /etc/ssh/sshd_config",
         "(grep -q '^PermitRootLogin' /etc/ssh/sshd_config || echo 'PermitRootLogin prohibit-password' >> /etc/ssh/sshd_config)",
-        "sysrc sshd_enable=YES && service sshd restart",
+        "/usr/bin/ssh-keygen -A",
+        "sysrc sshd_enable=YES && (service sshd start || service sshd restart)",
     ]
     for sc in setup_cmds:
         rc, out = client.run_cmd(sc, timeout=120)
