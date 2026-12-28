@@ -1,0 +1,32 @@
+{
+  "stage": "build",
+  "all_passed": false,
+  "host_environment": {
+    "uname": "Linux runnervm0bzw9 7.0.0-1020-azure #21~24.04.2-Ubuntu SMP PREEMPT Tue Nov 10 01:19:17 UTC 2026 aarch64 aarch64 aarch64 GNU/Linux",
+    "nproc": "4",
+    "free_h": "total        used        free      shared  buff/cache   available\nMem:            15Gi       1.3Gi        12Gi        47Mi       2.5Gi        14Gi\nSwap:          3.0Gi          0B       3.0Gi",
+    "df_h": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/root       145G   40G  106G  28% /",
+    "qemu_version": [
+      "QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.20)",
+      "Copyright (c) 2003-2023 Fabrice Bellard and the QEMU Project developers"
+    ],
+    "kvm_present": false,
+    "accelerator": "tcg,thread=multi (software emulation on ARM64 runner)",
+    "python_version": "3.12.3 (main, Nov 25 2026, 18:13:16) [GCC 13.3.0]"
+  },
+  "timings": {
+    "base_boot_to_ssh_seconds_tcg": 115.47,
+    "base_boot_to_login_prompt_seconds_tcg": "104.419"
+  },
+  "image_sources": {
+    "official_url": "https://download.freebsd.org/releases/VM-IMAGES/15.2-RELEASE/aarch64/Latest/FreeBSD-15.2-RELEASE-arm64-aarch64-zfs.qcow2.xz",
+    "official_qcow2_xz_sha256_actual": "757bcdf99c581ac022abc3b8a19ca58df68bbea4cdc64edf9cee6522edceff64",
+    "official_qcow2_xz_sha256_phase2_reference": "757bcdf99c581ac022abc3b8a19ca58df68bbea4cdc64edf9cee6522edceff64",
+    "official_archive_sha256_verified_by_download_script": true,
+    "official_archive_sha256_matches_phase2": true,
+    "decompressed_base_qcow2_sha256": "e451a7b7e3030826bfa0248b5b0b42ac37767ab46356fe629c579b35eb6a50ab",
+    "decompressed_base_qcow2_bytes": 2505113600,
+    "virtual_size_before_resize": 6476595200,
+    "virtual_size_after_resize": 21474836480
+  }
+}
