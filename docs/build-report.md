@@ -85,4 +85,15 @@
 - **root pool 空間限制（對階段四極重要）**：官方 `zroot` pool 在 guest 內實測總大小 **4.50 GiB**（ALLOC 2.44G、FREE 2.06G，根檔案系統 `Avail` 約 **1.92 GiB**）。因此階段四若要安裝 Xorg／Openbox／瀏覽器等圖形套件，必須先擴大虛擬磁碟並擴展 GPT/ZFS pool 空間，否則根池空間不足。
 - 序列埠自動化補充：FreeBSD tty 在輸入逐字元時即回顯（`stty -echo` 在同列執行前仍會回顯該列），因此提示字元字串（如 `MRSH#`）會誤配對到輸入回顯；改用含 `$?` 的 marker（echo 內容含 `$?` 字面值、實際輸出才是數字）同步後，所有指令回傳碼皆準確取得。
 
+### 首輪端到端實測（Run `52300475141`）抓到的重要真機問題與發現
+
+1. **真 bug：`mfs` CLI 錯誤時仍回傳 exit code 0。**
+   原始 transcript 顯示：`mfs schedule-cleanup` 對 Pinned 快照正確印出 `mfs: permission policy rejected operation: Refusing to schedule Pinned snapshot...`、對外部 dataset 印出找不到快照、`mfs compact`（缺 `--pending-only`）印出 `compact requires pending_only=True`——這三個指令 stderr 與拒絕行為都正確，但 subprocess 收到的 **rc 全是 0**。原因在 `native/moonrise_core/cli.py` 末尾寫成 `mfs_main()` 而非 `sys.exit(mfs_main())`，Python `-m` 執行模式忽略了回傳整數。已修正為 `raise SystemExit(mfs_main())` 並新增 subprocess 單元測試驗證退出碼（2 代表政策拒絕、1 代表一般錯誤）。
+2. **OpenZFS 共享區塊 vs 獨佔區塊的真實驗證**：首輪建立 D1/D2 後又建立了會保留的 Future-Pending（F1）與 Active（A1），最後才刪除 live 檔案 `doomed*.bin`——結果 `doomed*.bin` 的區塊仍被保留的 F1/A1 快照參照，`compact --apply` 雖正確刪除了 D1/D2 快照（`zfs list` 證實只剩保留組），但池 `alloc` 沒有下降（218,684,416 → 218,800,128 bytes，微幅差異來自其他活動），這完全符合 OpenZFS 語意，絕非模擬的「刪快照就固定加 6.4 GB」。後續修正測試順序：先建保留組快照，再分別寫入獨立檔案→建 D1→從 live 刪除→建 D2→從 live 刪除，使 D1/D2 真正獨佔 64 MiB 區塊，並輪詢 OpenZFS `freeing` 屬性確認非同步回收完成。
+3. **`.mrpkg` 真機結果（Run 5 已全部通過）**：金鑰檔 `0600`、錯金鑰拒絕（`Package signature or developer key is invalid`）、竄改拒絕（`Payload digest mismatch: Contents/Info.txt`）、未裝依賴先裝 App 拒絕（`Missing dependency: engine`）、安裝成功、依賴保護拒絕移除（`Package is required by: editor`）、按順序移除後目錄消失且未污染系統 `/Applications`。
+4. **FreeBSD 15.2 ARM64 pkg 實測**：
+   - `pkg config abi` = `FreeBSD:15:aarch64`；啟用三個 repository：`FreeBSD-ports`、`FreeBSD-ports-kmods`、`FreeBSD-base`。
+   - `pkg update -f` 在 TCG 下耗時約 118.5 秒；`pkg install -y python3` **耗時約 34–35.4 秒**（安裝 meta `python3-3_4`＋`python312-3.12.16_1` 等共 8 個套件，佔 226 MiB、下載 37 MiB），自動建立 `/usr/local/bin/python3 -> python3.12` symlink，版本 Python 3.12.16。
+   - `chromium` 套件在 ARM64 官方庫確實存在（`chromium-159.0.8154.58`）；輕量視窗管理器可選 `fvwm3-1.1.5_9`、`icewm-4.0.0`、`labwc-0.20.3`、`xfce4-wm` 等。先前用 `$` 錨點查 `pkg search` 無結果是因匹配字串包含版本尾碼，改用 `-e` 或去掉 `$` 即可。
+
 （後續實測結果與原始證據連結將在測試完成後補上。）

@@ -71,6 +71,20 @@ class MFSNativeTests(unittest.TestCase):
         self.assertNotIn(pinned["zfs_name"], result["snapshots"])
         self.assertEqual(self.manager.snapshot_info(pinned["zfs_name"])["status"], "Pinned")
 
+    def test_cli_module_exit_codes_subprocess(self):
+        import os
+        import subprocess
+        import sys
+        native_root = str(Path(__file__).resolve().parents[1])
+        env = {**os.environ, "PYTHONPATH": native_root}
+        with tempfile.TemporaryDirectory() as td:
+            sim = str(Path(td) / "sim.json")
+            reg = str(Path(td) / "reg.json")
+            r1 = subprocess.run([sys.executable, "-m", "moonrise_core.cli", "--simulate", "--sim-state", sim, "--registry", reg, "compact"], env=env, capture_output=True, text=True)
+            self.assertEqual(r1.returncode, 2, r1.stderr)
+            r2 = subprocess.run([sys.executable, "-m", "moonrise_core.cli", "--simulate", "--sim-state", sim, "--registry", reg, "schedule-cleanup", "does-not-exist", "--after", "0"], env=env, capture_output=True, text=True)
+            self.assertEqual(r2.returncode, 1, r2.stderr)
+
     def test_zfs_safety_rejects_unsafe_identifiers_and_wrong_dataset(self):
         backend = ZFSBackend("mrpool/moonrise")
         with self.assertRaises(ValueError):

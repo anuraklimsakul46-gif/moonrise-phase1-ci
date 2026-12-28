@@ -94,14 +94,12 @@ def main() -> int:
 
     # 1. Guest baseline and network/pkg checks.
     guest("00-baseline-info", "uname -a; freebsd-version; zpool list; zfs list; ifconfig; df -h; date -u")
-    guest("01-pkg-abi-and-search", "pkg config abi; ls -l /etc/pkg /usr/local/etc/pkg/repos 2>/dev/null || true; pkg update -f", timeout=1800)
+    guest("01-pkg-abi-and-search", "pkg config abi; cat /usr/local/etc/pkg/repos/FreeBSD.conf 2>/dev/null || true; pkg update -f", timeout=1800)
     guest("02-pkg-search-phase4-names", (
-        "echo '--- python3 ---'; pkg search -q 'python3$' | head -20; "
-        "echo '--- xorg-server ---'; pkg search -q '^xorg-server$'; "
-        "echo '--- xinit ---'; pkg search -q '^xinit$'; "
-        "echo '--- openbox ---'; pkg search -q '^openbox$'; "
-        "echo '--- chromium ---'; pkg search -q '^chromium'; "
-        "echo '--- lightweight shells (xfce4/xfdesktop/fvwm/labwc) ---'; pkg search -q '^(xfce4|fvwm|labwc|icewm)'"
+        "echo '--- exact names (-e) ---'; "
+        "for p in python3 xorg-server xinit openbox chromium lightdm slim xfce4; do echo \"[$p]\"; pkg search -q -e \"$p\" || true; done; "
+        "echo '--- chromium prefix ---'; pkg search -q '^chromium-1'; "
+        "echo '--- lightweight shells (fvwm3/labwc/icewm) ---'; pkg search -q '^(fvwm3|labwc|icewm)'"
     ), timeout=600, allow_fail=True)
     guest("03-pkg-install-python3", (
         "START=$(date +%s); pkg install -y python3; RC=$?; END=$(date +%s); "
@@ -139,6 +137,18 @@ def main() -> int:
         shutil.rmtree(results_dest)
     r = subprocess.run(["scp", "-r", "-i", key, "-P", ssh_port, "-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=no", "-o", f"UserKnownHostsFile={kh}", "root@127.0.0.1:/root/phase2-results", str(results_dest)], capture_output=True, text=True, timeout=300)
     log(f"scp results rc={r.returncode}: {r.stderr.strip()}")
+
+    # Capture live framebuffer screenshot of console displaying ZFS list + mfs status before shutdown.
+    try:
+        qs = subprocess.run([
+            sys.executable, str(project / "vm/scripts/qemu_remote.py"), "qmp-screenshot",
+            "--qmp", str(run_dir / "qmp.sock"),
+            "--ppm", str(out_dir / "console.ppm"),
+            "--png", str(out_dir / "console-zfs-mfs-status.png"),
+        ], capture_output=True, text=True, timeout=30)
+        log(f"QMP screenshot rc={qs.returncode}: {qs.stdout.strip()} {qs.stderr.strip()}")
+    except Exception as exc:
+        log(f"QMP screenshot exception (non-fatal): {exc}")
 
     # 5. Post-test read-only verification on guest + graceful shutdown.
     guest("05-post-test-guest-health", "zpool list; zfs list; ls -la /var/tmp/mrtestpool* 2>/dev/null || echo 'test pool vdev cleaned'; df -h", allow_fail=True)

@@ -100,4 +100,4 @@ def mrpkg_main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
-    mfs_main()
+    raise SystemExit(mfs_main())

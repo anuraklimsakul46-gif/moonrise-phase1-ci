@@ -174,14 +174,8 @@ def main() -> int:
         pinned_z = pinned["zfs_name"]
         summary["pinned"] = pinned
 
-        # 64 MiB payload per due-pending snapshot, deleted from live FS later so it is exclusive to those snapshots.
-        write_rand_file(ds_dir / "doomed1.bin", 64)
-        e = run(["mfs", "--json", "create-snapshot", "Due Pending One", "--kind", "dueone", "--cleanup-after", "3600"], env_extra=path_env)
-        d1 = parse_json_out(e)
-        write_rand_file(ds_dir / "doomed2.bin", 64)
-        e = run(["mfs", "--json", "create-snapshot", "Due Pending Two", "--kind", "duetwo", "--cleanup-after", "0"], env_extra=path_env)
-        d2 = parse_json_out(e)
-
+        # Create snapshots that MUST SURVIVE (F1, A1) BEFORE writing doomed files,
+        # so their snapshots never reference the blocks exclusive to D1 and D2.
         write_rand_file(ds_dir / "future_pending.bin", 24)
         e = run(["mfs", "--json", "create-snapshot", "Future Pending Keep", "--kind", "futurep", "--cleanup-after", "1800"], env_extra=path_env)
         f1 = parse_json_out(e)
@@ -190,10 +184,20 @@ def main() -> int:
         e = run(["mfs", "--json", "create-snapshot", "Active Daily Keep", "--kind", "activekeep"], env_extra=path_env)
         a1 = parse_json_out(e)
 
-        # Remove doomed files from live dataset so D1/D2 uniquely hold those blocks.
+        # D1: write unique 64 MiB, snapshot, then remove from live FS immediately -> blocks exclusive to D1.
+        write_rand_file(ds_dir / "doomed1.bin", 64)
+        e = run(["mfs", "--json", "create-snapshot", "Due Pending One", "--kind", "dueone", "--cleanup-after", "3600"], env_extra=path_env)
+        d1 = parse_json_out(e)
         (ds_dir / "doomed1.bin").unlink()
+        os.sync()
+
+        # D2: write unique 64 MiB, snapshot, then remove from live FS immediately -> blocks exclusive to D2.
+        write_rand_file(ds_dir / "doomed2.bin", 64)
+        e = run(["mfs", "--json", "create-snapshot", "Due Pending Two", "--kind", "duetwo", "--cleanup-after", "0"], env_extra=path_env)
+        d2 = parse_json_out(e)
         (ds_dir / "doomed2.bin").unlink()
         os.sync()
+        time.sleep(1)
         run(["zfs", "list", "-o", "name,used,avail,refer"])
         znames_item1 = zfs_snap_names(DATASET)
         expected_created = {pinned_z, d1["zfs_name"], d2["zfs_name"], f1["zfs_name"], a1["zfs_name"]}
@@ -237,12 +241,19 @@ def main() -> int:
         log_line("\n=== ITEM 4 & 5: compact --pending-only --apply deletes only due Pending ===")
         e_apply = run(["mfs", "--json", "compact", "--pending-only", "--apply"], env_extra=path_env, label="Apply compact pending-only")
         apply_json = parse_json_out(e_apply)
-        os.sync()
-        time.sleep(3)
         snaps_after_apply = zfs_snap_names(DATASET)
         all_pool_snaps = zfs_snap_names(POOL)
+        # OpenZFS async_destroy frees blocks asynchronously; poll pool counters and `freeing` up to 45s.
+        pool_after_apply = pool_before_apply
+        for poll_i in range(23):
+            os.sync()
+            time.sleep(2)
+            pool_after_apply = zpool_free_alloc()
+            freeing_e = run(["zpool", "get", "-H", "-o", "value", "freeing", POOL], label="Check OpenZFS async free queue bytes")
+            freeing_val = freeing_e["stdout"].strip() if freeing_e["rc"] == 0 else "0"
+            if pool_after_apply["free_bytes"] > pool_before_apply["free_bytes"] and freeing_val in ("0", "-"):
+                break
         status_after_apply = parse_json_out(run(["mfs", "--json", "status"], env_extra=path_env, label="mfs status after apply"))
-        pool_after_apply = zpool_free_alloc()
         run(["zfs", "list", "-o", "name,used,refer,avail", "-r", POOL], label="zfs list after apply")
         run(["zpool", "list", "-H", "-p", "-o", "name,size,alloc,free"], label="Pool exact counters after apply")
 
