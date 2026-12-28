@@ -35,6 +35,29 @@ jobs:
           done
           (cd native && python3 -m unittest discover -s tests -v)
           python3 tools/validate_repository.py
+          python3 - <<'PY'
+          # Fast loopback self-test of serial_bridge.py before launching QEMU.
+          import socket, subprocess, sys, threading, time
+          srv = socket.socket()
+          srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+          srv.bind(("127.0.0.1", 14444)); srv.listen(1)
+          bridge = subprocess.Popen([sys.executable, "vm/scripts/serial_bridge.py", "--serial-port", "14444", "--control-port", "14445", "--log", "/tmp/bridge-selftest.log"])
+          s_conn, _ = srv.accept()
+          try:
+              time.sleep(0.5)
+              ctl = socket.create_connection(("127.0.0.1", 14445), timeout=5)
+              ctl.sendall(b"PING_TO_GUEST")
+              s_conn.settimeout(5)
+              assert s_conn.recv(64) == b"PING_TO_GUEST"
+              s_conn.sendall(b"PONG_FROM_GUEST")
+              ctl.settimeout(5)
+              assert ctl.recv(64) == b"PONG_FROM_GUEST"
+              ctl.close()
+              print("serial_bridge loopback self-test PASSED")
+          finally:
+              bridge.terminate(); bridge.wait(timeout=5)
+              s_conn.close(); srv.close()
+          PY
 
       - name: Install QEMU and aarch64 UEFI firmware on remote runner
         run: |

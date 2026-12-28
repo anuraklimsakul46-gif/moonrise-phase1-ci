@@ -49,7 +49,7 @@ def main() -> int:
 
     sel = selectors.DefaultSelector()
     sel.register(serial, selectors.EVENT_READ, "serial")
-    sel.register(srv, selectors.EVENT_ACCEPT, "srv")
+    sel.register(srv, selectors.EVENT_READ, "srv")
     clients: set[socket.socket] = set()
 
     with log_path.open("ab", buffering=0) as logf:
@@ -99,7 +99,11 @@ def main() -> int:
                         clients.discard(c)
                         c.close()
                     else:
-                        serial.sendall(data)
+                        serial.setblocking(True)
+                        try:
+                            serial.sendall(data)
+                        finally:
+                            serial.setblocking(False)
 
 
 if __name__ == "__main__":
