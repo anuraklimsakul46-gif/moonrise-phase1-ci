@@ -1,0 +1,88 @@
+$ /usr/bin/python3 /home/runner/work/moonrise-phase1-ci/moonrise-phase1-ci/vm/scripts/qemu_remote.py ...
+Waiting for guest login prompt... (TimeoutError)
+Guest reached login prompt after 111.3s (TCG)
+Root POSIX shell established on serial console.
+
+uname -a; freebsd-version; zpool list; zfs list; df -h; ifconfig; echo MRRC165624_$?
+MRSH# uname -a; freebsd-version; zpool list; zfs list; df -h; ifconfig; echo MRR C165624_$?
+FreeBSD freebsd 15.2-RELEASE FreeBSD 15.2-RELEASE releng/15.2-n286809-188a89823921 GENERIC arm64
+15.2-RELEASE
+NAME    SIZE  ALLOC   FREE  CKPOINT  EXPANDSZ   FRAG    CAP  DEDUP    HEALTH  ALTROOT
+zroot  18.5G  2.44G  16.1G        -         -      -    13%  1.00x    ONLINE  -
+NAME                 USED  AVAIL  REFER  MOUNTPOINT
+zroot               2.44G  15.5G   424K  none
+zroot/ROOT          2.43G  15.5G   424K  none
+zroot/ROOT/default  2.43G  15.5G  2.43G  /
+zroot/home           420K  15.5G   420K  /home
+zroot/tmp            140K  15.5G   140K  /tmp
+zroot/usr           1.64M  15.5G   424K  /usr
+zroot/usr/obj        420K  15.5G   420K  /usr/obj
+zroot/usr/ports      420K  15.5G   420K  /usr/ports
+zroot/usr/src        420K  15.5G   420K  /usr/src
+zroot/var           2.25M  15.5G   424K  /var
+zroot/var/audit      428K  15.5G   428K  /var/audit
+zroot/var/crash      424K  15.5G   424K  /var/crash
+zroot/var/log        180K  15.5G   180K  /var/log
+zroot/var/mail       420K  15.5G   420K  /var/mail
+zroot/var/tmp        424K  15.5G   424K  /var/tmp
+Filesystem            Size    Used   Avail Capacity  Mounted on
+zroot/ROOT/default     18G    2.4G     15G    14%    /
+devfs                 1.0K      0B    1.0K     0%    /dev
+/dev/gpt/efiboot0      32M    840K     31M     3%    /boot/efi
+zroot/usr/ports        15G    420K     15G     0%    /usr/ports
+zroot/var/tmp          15G    424K     15G     0%    /var/tmp
+zroot/var/crash        15G    424K     15G     0%    /var/crash
+zroot/usr/src          15G    420K     15G     0%    /usr/src
+zroot/usr/obj          15G    420K     15G     0%    /usr/obj
+zroot/home             15G    420K     15G     0%    /home
+zroot/var/mail         15G    420K     15G     0%    /var/mail
+zroot/tmp              15G    140K     15G     0%    /tmp
+zroot/var/audit        15G    428K     15G     0%    /var/audit
+zroot/var/log          15G    180K     15G     0%    /var/log
+vtnet0: flags=1008843<UP,BROADCAST,RUNNING,SIMPLEX,MULTICAST,LOWER_UP> metric 0 mtu 1500
+        options=880028<VLAN_MTU,JUMBO_MTU,LINKSTATE,HWSTATS>
+        ether 52:54:00:12:34:56
+        inet 10.0.2.15 netmask 0xffffff00 broadcast 10.0.2.255
+        inet6 fe80::5054:ff:fe12:3456%vtnet0 prefixlen 64 scopeid 0x1
+        inet6 fec0::5054:ff:fe12:3456 prefixlen 64 autoconf pltime 14400 vltime 86400
+        media: Ethernet autoselect (10Gbase-T <full-duplex>)
+        status: active
+        nd6 options=23<PERFORMNUD,ACCEPT_RTADV,AUTO_LINKLOCAL>
+lo0: flags=1008049<UP,LOOPBACK,RUNNING,MULTICAST,LOWER_UP> metric 0 mtu 16384
+        options=680003<RXCSUM,TXCSUM,LINKSTATE,RXCSUM_IPV6,TXCSUM_IPV6>
+        inet 127.0.0.1 netmask 0xff000000
+        inet6 ::1 prefixlen 128
+        inet6 fe80::1%lo0 prefixlen 64 scopeid 0x2
+        groups: lo
+        nd6 options=23<PERFORMNUD,ACCEPT_RTADV,AUTO_LINKLOCAL>
+MRRC165624_0
+setup rc=0: mkdir -p /root/.ssh && chmod 700 /root/.ssh && (printf '%s\n...
+
+mkdir -p /root/.ssh && chmod 700 /root/.ssh && (printf '%s\n' 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINIC6vknLC2Mv3r9cMEzHVr4QK4++HSOZSzhk4huSaQu runner@runnervm0bzw9' >> /root/.ssh/authorized_keys) && chmod 600 /root/.ssh/authorized_keys; echo MRRC166431_$?
+MRSH# mkdir -p /root/.ssh && chmod 700 /root/.ssh && (printf '%s\n' 'ssh-ed25519  AAAAC3NzaC1lZDI1NTE5AAAAINIC6vknLC2Mv3r9cMEzHVr4QK4++HSOZSzhk4huSaQu runner@run nervm0bzw9' >> /root/.ssh/authorized_keys) && chmod 600 /root/.ssh/authorized_ke ys; echo MRRC166431_$?
+MRRC166431_0
+setup rc=0: sed -i '' 's/^[#[:space:]]*PermitRootLogin.*/PermitRootLogin...
+
+sed -i '' 's/^[#[:space:]]*PermitRootLogin.*/PermitRootLogin prohibit-password/' /etc/ssh/sshd_config; echo MRRC166582_$?
+MRSH# sed -i '' 's/^[#[:space:]]*PermitRootLogin.*/PermitRootLogin prohibit-pass word/' /etc/ssh/sshd_config; echo MRRC166582_$?
+MRRC166582_0
+setup rc=0: (grep -q '^PermitRootLogin' /etc/ssh/sshd_config || echo 'Pe...
+
+MRSH# (grep -q '^PermitRootLogin' /etc/ssh/sshd_config || echo 'PermitRootLogin  prohibit-password' >> /etc/ssh/sshd_config); echo MRRC166655_$?
+MRRC166655_0
+setup rc=0: /usr/bin/ssh-keygen -A...
+
+/usr/bin/ssh-keygen -A; echo MRRC166730_$?
+MRSH# /usr/bin/ssh-keygen -A; echo MRRC166730_$?
+ssh-keygen: generating new host keys: RSA ECDSA ED25519 MLDSA44-ED25519 
+MRRC166730_0
+setup rc=0: sysrc sshd_enable=YES && (service sshd start || service sshd...
+
+sysrc sshd_enable=YES && (service sshd start || service sshd restart); echo MRRC167642_$?
+MRSH# sysrc sshd_enable=YES && (service sshd start || service sshd restart); ech o MRRC167642_$?
+sshd_enable: NO -> YES
+Performing sanity check on sshd configuration.
+Starting sshd.
+MRRC167642_0
+SSH key authentication verified: SSH_OK
+FreeBSD freebsd 15.2-RELEASE FreeBSD 15.2-RELEASE releng/15.2-n286809-188a89823921 GENERIC arm64

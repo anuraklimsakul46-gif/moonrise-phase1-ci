@@ -1,0 +1,4 @@
+$ /usr/bin/python3 /home/runner/work/moonrise-phase1-ci/moonrise-phase1-ci/vm/scripts/qemu_remote.py ...
+QEMU started pid=4486, boot clock started at 1798469049.912
+Serial bridge started pid=4487
+QEMU and serial bridge both alive after 4s check.

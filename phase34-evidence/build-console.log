@@ -1,0 +1,1393 @@
+[HOST $] uname ... (2 args)
+[HOST $] nproc ... (1 args)
+[HOST $] free ... (2 args)
+[HOST $] df ... (3 args)
+[HOST $] qemu-system-aarch64 ... (2 args)
+[HOST $] sh ... (3 args)
+[HOST $] cp ... (4 args)
+[HOST $] qemu-img ... (4 args)
+[HOST $] qemu-img ... (6 args)
+[HOST $] qemu-img ... (4 args)
+[HOST $] /usr/bin/python3 ... (21 args)
+[HOST $] /usr/bin/python3 ... (15 args)
+[GUEST guest-baseline-info] rc=0 (3.3s) log=001-guest-baseline-info.log
+[GUEST check-swap] rc=0 (2.79s) log=002-check-swap.log
+[GUEST prepare-src-dir] rc=0 (2.82s) log=003-prepare-src-dir.log
+Project tarball transferred to guest /root/moonrise-src
+[GUEST expand-root-gpt-zpool] rc=0 (4.23s) log=004-expand-root-gpt-zpool.log
+[GUEST zpool-after-expand] rc=0 (3.12s) log=005-zpool-after-expand.log
+=== pkg update and dry-run package name verification ===
+Updating FreeBSD-ports repository catalogue...
+Fetching meta.conf: . done
+Fetching data: .......... done
+Processing entries: .......... done
+FreeBSD-ports repository update completed. 37245 packages processed.
+Updating FreeBSD-ports-kmods repository catalogue...
+Fetching meta.conf: . done
+Fetching data: ..... done
+Processing entries: .......... done
+FreeBSD-ports-kmods repository update completed. 254 packages processed.
+Updating FreeBSD-base repository catalogue...
+Fetching meta.conf: . done
+Fetching data: .......... done
+Processing entries: .......... done
+FreeBSD-base repository update completed. 501 packages processed.
+Fetching filesite: .......... done
+Compressing files: .......... done
+All repositories are up to date.
+dry-run failed for package 'wqy-microhei':
+Updating FreeBSD-ports repository catalogue...
+FreeBSD-ports repository is up to date.
+Updating FreeBSD-ports-kmods repository catalogue...
+FreeBSD-ports-kmods repository is up to date.
+Updating FreeBSD-base repository catalogue...
+FreeBSD-base repository is up to date.
+All repositories are up to date.
+pkg: No packages available to install matching 'wqy-microhei' have been found in the repositories
+dry-run failed for package 'font-wqy-microhei':
+Updating FreeBSD-ports repository catalogue...
+FreeBSD-ports repository is up to date.
+Updating FreeBSD-ports-kmods repository catalogue...
+FreeBSD-ports-kmods repository is up to date.
+Updating FreeBSD-base repository catalogue...
+FreeBSD-base repository is up to date.
+All repositories are up to date.
+pkg: No packages available to install matching 'font-wqy-microhei' have been found in the repositories
+dry-run failed for package 'noto-sans-cjk':
+Updating FreeBSD-ports repository catalogue...
+FreeBSD-ports repository is up to date.
+Updating FreeBSD-ports-kmods repository catalogue...
+FreeBSD-ports-kmods repository is up to date.
+Updating FreeBSD-base repository catalogue...
+FreeBSD-base repository is up to date.
+All repositories are up to date.
+pkg: No packages available to install matching 'noto-sans-cjk' have been found in the repositories
+Resolved package set: python3 xorg-server xinit xterm openbox chromium curl xf86-input-libinput  xrandr mesa-dri
+Font package selected: (none available)
+Updating FreeBSD-ports repository catalogue...
+FreeBSD-ports repository is up to date.
+Updating FreeBSD-ports-kmods repository catalogue...
+FreeBSD-ports-kmods repository is up to date.
+Updating FreeBSD-base repository catalogue...
+FreeBSD-base repository is up to date.
+All repositories are up to date.
+The following 252 package(s) will be affected (of 0 checked):
+
+New packages to be INSTALLED:
+	Imath: 3.2.3_1 [FreeBSD-ports] (required by openexr)
+	abseil: 20250127.1_3 [FreeBSD-ports] (required by re2, webrtc-audio-processing)
+	adwaita-icon-theme: 47.0 [FreeBSD-ports] (required by gtk3)
+	adwaita-icon-theme-legacy: 46.2 [FreeBSD-ports] (required by adwaita-icon-theme)
+	alsa-lib: 1.2.16.1_1 [FreeBSD-ports] (required by alsa-plugins, chromium)
+	alsa-plugins: 1.2.12_2 [FreeBSD-ports] (required by chromium)
+	aom: 3.15.3_1 [FreeBSD-ports] (required by ffmpeg, libheif)
+	at-spi2-core: 2.60.4 [FreeBSD-ports] (required by chromium, gtk3)
+	avahi-app: 0.8_7 [FreeBSD-ports] (required by cups, pulseaudio)
+	bash: 5.3.20_1 [FreeBSD-ports] (required by srt)
+	binutils: 2.44_1,1 [FreeBSD-ports] (required by gcc14)
+	boost-libs: 1.92.0 [FreeBSD-ports] (required by Imath, py312-boost-libs)
+	brotli: 1.2.1_1,1 [FreeBSD-ports] (required by curl, freetype2, gnutls, libjxl)
+	cairo: 1.18.2_1,3 [FreeBSD-ports] (required by chromium, ffmpeg, gtk3, imlib2, librsvg2-rust, openbox, pango, py312-pycairo, py312-pygobject)
+	chromium: 159.0.8154.58 [FreeBSD-ports]
+	colord: 1.4.8_2 [FreeBSD-ports] (required by gtk3)
+	consolekit2: 2.0.0_2 [FreeBSD-ports] (required by pulseaudio)
+	cups: 2.4.20_2 [FreeBSD-ports] (required by chromium, gtk3)
+	curl: 8.24.0 [FreeBSD-ports]
+	dav1d: 1.5.5_1 [FreeBSD-ports] (required by chromium, ffmpeg, libheif, librsvg2-rust)
+	dbus: 1.16.4_1,1 [FreeBSD-ports] (required by at-spi2-core, avahi-app, chromium, colord, consolekit2, cups, dbus-glib, dconf, jackit, pipewire, polkit, pulseaudio, py312-dbus)
+	dbus-glib: 0.116_1 [FreeBSD-ports] (required by avahi-app, chromium)
+	dconf: 0.49.0 [FreeBSD-ports] (required by chromium)
+	desktop-file-utils: 0.28 [FreeBSD-ports] (required by chromium)
+	dotconf: 1.4.1_1 [FreeBSD-ports] (required by speech-dispatcher)
+	duktape-lib: 2.7.0_1 [FreeBSD-ports] (required by polkit)
+	ebur128: 0.1.10_16 [FreeBSD-ports] (required by pipewire)
+	encodings: 1.1.0,1 [FreeBSD-ports] (required by luit)
+	espeak-ng: 1.52.0_2 [FreeBSD-ports] (required by speech-dispatcher)
+	expat: 2.10.0_1 [FreeBSD-ports] (required by avahi-app, chromium, dbus, dbus-glib, fontconfig, jackit, mesa-dri, mesa-libs, polkit, python312, wayland)
+	ffmpeg: 9.0.2_2,1 [FreeBSD-ports] (required by libheif)
+	fftw3: 3.3.11 [FreeBSD-ports] (required by pulseaudio)
+	fftw3-float: 3.3.11 [FreeBSD-ports] (required by pipewire, pulseaudio)
+	flac: 1.5.0_1,1 [FreeBSD-ports] (required by chromium, libsndfile)
+	fontconfig: 2.17.1_1,1 [FreeBSD-ports] (required by cairo, chromium, ffmpeg, gtk3, libXft, libass, libbluray, librsvg2-rust, noto-sans, noto-sans-mono, noto-sans-symbols, noto-sans-symbols2, noto-serif, openbox, pango, xterm)
+	freetype2: 2.14.3_1 [FreeBSD-ports] (required by cairo, chromium, ffmpeg, fontconfig, gstreamer1-plugins, harfbuzz, harfbuzz-icu, imlib2, libXfont2, libXft, libass, libbluray, librsvg2-rust, mkfontscale, openbox, pango, xterm)
+	fribidi: 1.0.17_1 [FreeBSD-ports] (required by gtk3, libass, pango)
+	gcc14: 14.2.0_8 [FreeBSD-ports] (required by FreeBSD-acct, FreeBSD-atf, FreeBSD-atf-lib, FreeBSD-clibs-dev, FreeBSD-ctl, FreeBSD-devd, FreeBSD-libexecinfo, FreeBSD-libexecinfo-dev, FreeBSD-pmc, FreeBSD-utilities, FreeBSD-zfs, Imath, abseil, aom, binutils, boost-libs, cups, ebur128, espeak-ng, ffmpeg, flac, gettext-runtime, gmp, gnutls, graphite2, gstreamer1, icu, jackit, jsoncpp, lerc, libheif, libjxl, librsvg2-rust, libvpx, llvm19, mesa-dri, mesa-libs, mpdecimal, openblas, openexr, openh264, openjph, pipewire, pulseaudio, py312-boost-libs, py312-numpy, python312, re2, shaderc, shared-mime-info, srt, tiff, vmaf, webrtc-audio-processing)
+	gdbm: 1.26 [FreeBSD-ports] (required by avahi-app)
+	gdk-pixbuf2: 2.44.1_1 [FreeBSD-ports] (required by chromium, ffmpeg, gtk-update-icon-cache, gtk3, imlib2, libheif, libjxl, librsvg2-rust, openbox)
+	gettext-runtime: 1.0_2 [FreeBSD-ports] (required by at-spi2-core, avahi-app, bash, cairo, chromium, colord, consolekit2, dbus-glib, dconf, desktop-file-utils, ffmpeg, fontconfig, gdbm, gdk-pixbuf2, glib, gnutls, gobject-introspection, gsettings-desktop-schemas, gstreamer1, gstreamer1-plugins, gtk-update-icon-cache, gtk3, harfbuzz, harfbuzz-icu, imlib2, json-glib, libXpm, libexif, libgpg-error, libgudev, libgusb, libheif, libjxl, librsvg2-rust, libsecret, libwacom, openbox, pango, pipewire, polkit, pulseaudio, py312-dbus, py312-pygobject, pygobject-common, python312, shared-mime-info, speech-dispatcher)
+	giflib: 6.1.3_1 [FreeBSD-ports] (required by imlib2, libjxl, webp)
+	glib: 2.88.3_1,2 [FreeBSD-ports] (required by at-spi2-core, avahi-app, cairo, chromium, colord, consolekit2, dbus-glib, dconf, desktop-file-utils, ffmpeg, gdk-pixbuf2, gobject-introspection, gsettings-desktop-schemas, gstreamer1, gstreamer1-plugins, gtk-update-icon-cache, gtk3, harfbuzz, harfbuzz-icu, imlib2, json-glib, libgudev, libgusb, libheif, libjxl, librsvg2-rust, libsecret, libwacom, openbox, pango, pipewire, polkit, pulseaudio, py312-dbus, py312-pygobject, pygobject-common, shared-mime-info, speech-dispatcher)
+	gmp: 6.3.0_1 [FreeBSD-ports] (required by ffmpeg, gcc14, gnutls, mpc, mpfr, nettle)
+	gnome_subr: 1.0 [FreeBSD-ports] (required by avahi-app)
+	gnutls: 3.8.13_1 [FreeBSD-ports] (required by ffmpeg)
+	gobject-introspection: 1.86.0,1 [FreeBSD-ports] (required by json-glib, py312-pygobject)
+	graphite2: 1.3.15_1 [FreeBSD-ports] (required by harfbuzz, harfbuzz-icu)
+	gsettings-desktop-schemas: 47.1_2 [FreeBSD-ports] (required by at-spi2-core, gtk3)
+	gstreamer1: 1.28.9 [FreeBSD-ports] (required by gstreamer1-plugins, pipewire)
+	gstreamer1-plugins: 1.28.9_1 [FreeBSD-ports] (required by pipewire)
+	gtk-update-icon-cache: 3.24.42 [FreeBSD-ports] (required by adwaita-icon-theme, adwaita-icon-theme-legacy, gtk3)
+	gtk3: 3.24.52_1 [FreeBSD-ports] (required by chromium)
+	harfbuzz: 14.2.1_1 [FreeBSD-ports] (required by chromium, ffmpeg, gtk3, harfbuzz-icu, libass, librsvg2-rust, openbox, pango)
+	harfbuzz-icu: 14.2.1 [FreeBSD-ports] (required by chromium)
+	hicolor-icon-theme: 0.18 [FreeBSD-ports] (required by gtk3, xdg-utils)
+	highway: 1.4.0 [FreeBSD-ports] (required by libjxl)
+	hwdata: 0.411,1 [FreeBSD-ports] (required by colord, libpciaccess)
+	icu: 76.1_1,1 [FreeBSD-ports] (required by boost-libs, chromium, harfbuzz-icu)
+	imlib2: 1.12.7_2,2 [FreeBSD-ports] (required by openbox)
+	indexinfo: 0.3.1_1 [FreeBSD-ports] (required by bash, binutils, fftw3, gcc14, gdbm, gettext-runtime, gmp, gnutls, libffi, libgcrypt, libgpg-error, libidn2, libtasn1, libunistring, mpc, mpfr, nettle, readline, speech-dispatcher)
+	iso-codes: 4.20.1 [FreeBSD-ports] (required by gstreamer1-plugins)
+	jackit: 1.9.22_4 [FreeBSD-ports] (required by pipewire)
+	jbigkit: 2.1_3 [FreeBSD-ports] (required by tiff)
+	jpeg-turbo: 3.2.1 [FreeBSD-ports] (required by chromium, gdk-pixbuf2, imlib2, lcms2, libheif, libjxl, libv4l, openjpeg, tiff, webp)
+	json-glib: 1.10.8 [FreeBSD-ports] (required by libgusb)
+	jsoncpp: 1.9.8_1 [FreeBSD-ports] (required by chromium)
+	lame: 4.0_1 [FreeBSD-ports] (required by ffmpeg, libsndfile)
+	lcms2: 2.19.1_1 [FreeBSD-ports] (required by colord, ffmpeg, libplacebo, openjpeg)
+	lerc: 4.2.0 [FreeBSD-ports] (required by tiff)
+	libICE: 1.1.2_1,1 [FreeBSD-ports] (required by dbus, libSM, libXt, luit, openbox, pulseaudio, xterm)
+	libSM: 1.2.6,1 [FreeBSD-ports] (required by dbus, imlib2, libXt, openbox, pulseaudio)
+	libX11: 1.8.14_1,1 [FreeBSD-ports] (required by at-spi2-core, cairo, chromium, consolekit2, dbus, ffmpeg, gtk3, imlib2, libXScrnSaver, libXaw, libXcomposite, libXcursor, libXdamage, libXext, libXfixes, libXft, libXi, libXinerama, libXmu, libXpm, libXrandr, libXrender, libXres, libXt, libXtst, libXv, libXxf86vm, libepoxy, libglvnd, libva, libvdpau, libxkbfile, luit, mesa-dri, mesa-libs, openbox, pango, pulseaudio, sdl2, startup-notification, vulkan-loader, xinit, xkbcomp, xprop, xrandr, xset, xterm)
+	libXScrnSaver: 1.2.5 [FreeBSD-ports] (required by chromium, sdl2)
+	libXau: 1.0.12 [FreeBSD-ports] (required by libXaw, libXext, libxcb, openbox, xcb-util, xorg-server)
+	libXaw: 1.0.16,2 [FreeBSD-ports] (required by xterm)
+	libXcomposite: 0.4.7,1 [FreeBSD-ports] (required by chromium, gtk3)
+	libXcursor: 1.2.3_1 [FreeBSD-ports] (required by chromium, gtk3, openbox, sdl2)
+	libXdamage: 1.1.7 [FreeBSD-ports] (required by chromium, gtk3, mesa-dri, mesa-libs)
+	libXdmcp: 1.1.5_1 [FreeBSD-ports] (required by libxcb, xcb-util, xorg-server)
+	libXext: 1.3.7_1,1 [FreeBSD-ports] (required by cairo, chromium, ffmpeg, gtk3, imlib2, libXScrnSaver, libXaw, libXi, libXinerama, libXmu, libXpm, libXrandr, libXres, libXtst, libXv, libXxf86vm, libglvnd, libva, libvdpau, mesa-dri, mesa-libs, openbox, sdl2, xset, xterm)
+	libXfixes: 6.0.2_1 [FreeBSD-ports] (required by chromium, gtk3, libXcomposite, libXcursor, libXdamage, libXi, libva, mesa-dri, mesa-libs, sdl2)
+	libXfont2: 2.0.9 [FreeBSD-ports] (required by xorg-server)
+	libXft: 2.3.9 [FreeBSD-ports] (required by openbox, pango, xterm)
+	libXi: 1.8.4_1,1 [FreeBSD-ports] (required by at-spi2-core, chromium, gtk3, libXtst, sdl2, xf86-input-libinput)
+	libXinerama: 1.1.6_1,1 [FreeBSD-ports] (required by gtk3, openbox)
+	libXmu: 1.3.1,1 [FreeBSD-ports] (required by libXaw, xset, xterm)
+	libXpm: 3.5.20_1 [FreeBSD-ports] (required by libXaw, xterm)
+	libXrandr: 1.5.5_1 [FreeBSD-ports] (required by chromium, gtk3, mesa-dri, mesa-libs, openbox, sdl2, vulkan-loader, xrandr)
+	libXrender: 0.9.13_1 [FreeBSD-ports] (required by cairo, chromium, gtk3, libXcursor, libXft, libXrandr, openbox, pango, xrandr)
+	libXres: 1.2.3_1 [FreeBSD-ports] (required by at-spi2-core)
+	libXt: 1.3.1_1,1 [FreeBSD-ports] (required by libXaw, libXmu, libXpm, luit, xterm)
+	libXtst: 1.2.6_1 [FreeBSD-ports] (required by at-spi2-core, chromium, pulseaudio)
+	libXv: 1.0.13_1,1 [FreeBSD-ports] (required by ffmpeg, mesa-dri)
+	libXxf86vm: 1.1.7_1 [FreeBSD-ports] (required by mesa-dri, mesa-libs)
+	libass: 0.17.5_1 [FreeBSD-ports] (required by ffmpeg)
+	libbluray: 1.5.1_1,1 [FreeBSD-ports] (required by ffmpeg)
+	libdaemon: 0.14_2 [FreeBSD-ports] (required by avahi-app)
+	libdatrie: 0.2.14_1 [FreeBSD-ports] (required by libthai)
+	libdeflate: 1.26 [FreeBSD-ports] (required by openexr, tiff)
+	libdisplay-info: 0.4.0 [FreeBSD-ports] (required by mesa-dri, mesa-libs)
+	libdrm: 2.4.134,1 [FreeBSD-ports] (required by chromium, consolekit2, ffmpeg, gstreamer1-plugins, libva, mesa-dri, mesa-libs, sdl2, xorg-server)
+	libdvdnav: 7.0.0 [FreeBSD-ports] (required by ffmpeg)
+	libdvdread: 7.1.1 [FreeBSD-ports] (required by ffmpeg, libdvdnav)
+	libedit: 3.1.20260512_1,1 [FreeBSD-ports] (required by llvm19, lua53, lua54, sqlite3)
+	libepoll-shim: 0.0.20240608 [FreeBSD-ports] (required by chromium, libinput, pipewire, wayland)
+	libepoxy: 1.5.10 [FreeBSD-ports] (required by gtk3, xorg-server)
+	libevdev: 1.13.2 [FreeBSD-ports] (required by consolekit2, libinput, libwacom, py312-libevdev)
+	libevent: 2.1.13_1 [FreeBSD-ports] (required by avahi-app, chromium)
+	libexif: 0.6.26_1 [FreeBSD-ports] (required by chromium)
+	libffi: 3.8.0_1 [FreeBSD-ports] (required by chromium, glib, gobject-introspection, p11-kit, py312-pygobject, pygobject-common, python312, wayland)
+	libfontenc: 1.1.10 [FreeBSD-ports] (required by libXfont2, mkfontscale)
+	libgcrypt: 1.12.4_1 [FreeBSD-ports] (required by chromium, libsecret, libxslt)
+	libglvnd: 1.7.0 [FreeBSD-ports] (required by chromium, libepoxy, libva, sdl2, xorg-server)
+	libgpg-error: 1.61_1 [FreeBSD-ports] (required by libgcrypt, libsecret, libxslt)
+	libgudev: 237 [FreeBSD-ports] (required by colord, libwacom)
+	libgusb: 0.4.9_1 [FreeBSD-ports] (required by colord)
+	libheif: 1.23.7_1 [FreeBSD-ports] (required by imlib2)
+	libiconv: 1.18_1 [FreeBSD-ports] (required by chromium, glib, libdatrie)
+	libid3tag: 0.16.4_1 [FreeBSD-ports] (required by imlib2)
+	libidn2: 2.3.8 [FreeBSD-ports] (required by curl, gnutls, libpsl)
+	libinotify: 20240724_3 [FreeBSD-ports] (required by pipewire)
+	libinput: 1.31.1_1 [FreeBSD-ports] (required by xf86-input-libinput)
+	libjxl: 0.13.0_1 [FreeBSD-ports] (required by ffmpeg, imlib2)
+	libltdl: 2.6.2 [FreeBSD-ports] (required by pulseaudio)
+	liblz4: 1.10.0_3,1 [FreeBSD-ports] (required by zstd)
+	libmtdev: 1.1.7 [FreeBSD-ports] (required by libinput)
+	libnghttp2: 1.70.0_1 [FreeBSD-ports] (required by curl)
+	libogg: 1.3.6,4 [FreeBSD-ports] (required by flac, libsndfile, libvorbis, speex)
+	libpaper: 1.1.28_1 [FreeBSD-ports] (required by cups)
+	libpci: 3.15.0 [FreeBSD-ports] (required by chromium)
+	libpciaccess: 0.19 [FreeBSD-ports] (required by libdrm, xorg-server)
+	libplacebo: 7.360.1 [FreeBSD-ports] (required by ffmpeg)
+	libpsl: 0.23.3 [FreeBSD-ports] (required by curl)
+	librsvg2-rust: 2.62.3_3 [FreeBSD-ports] (required by ffmpeg, gtk3, imlib2, openbox)
+	libsamplerate: 0.2.2_2 [FreeBSD-ports] (required by jackit)
+	libsecret: 0.21.7_2 [FreeBSD-ports] (required by chromium)
+	libsndfile: 1.2.2.20251216_1 [FreeBSD-ports] (required by libsamplerate, pipewire, pulseaudio, speech-dispatcher)
+	libsoxr: 0.1.3_3 [FreeBSD-ports] (required by pulseaudio)
+	libssh2: 1.11.1_2,3 [FreeBSD-ports] (required by curl)
+	libsysinfo: 0.0.3_3 [FreeBSD-ports] (required by jackit)
+	libtasn1: 4.21.0_1 [FreeBSD-ports] (required by gnutls, p11-kit)
+	libthai: 0.1.30 [FreeBSD-ports] (required by pango)
+	libudev-devd: 0.7.0 [FreeBSD-ports] (required by consolekit2, libgudev, libinput, libv4l, pipewire, py312-pyudev, xorg-server)
+	libudfread: 1.2.0_1 [FreeBSD-ports] (required by libbluray)
+	libunibreak: 7.0,1 [FreeBSD-ports] (required by libass)
+	libunistring: 1.4.2_1 [FreeBSD-ports] (required by gnutls, libidn2, libpsl)
+	libunwind: 20250904_1 [FreeBSD-ports] (required by gstreamer1, libplacebo, xorg-server)
+	libv4l: 1.23.0_5 [FreeBSD-ports] (required by ffmpeg)
+	libva: 2.24.1 [FreeBSD-ports] (required by ffmpeg)
+	libvdpau: 1.5 [FreeBSD-ports] (required by ffmpeg)
+	libvorbis: 1.3.7_3,3 [FreeBSD-ports] (required by ffmpeg, libsndfile)
+	libvpx: 1.17.0_1 [FreeBSD-ports] (required by ffmpeg)
+	libwacom: 2.19.1 [FreeBSD-ports] (required by libinput)
+	libx264: 0.165.3223_1 [FreeBSD-ports] (required by ffmpeg, libheif)
+	libxcb: 1.17.0_1 [FreeBSD-ports] (required by cairo, chromium, ffmpeg, imlib2, libX11, libva, libxkbcommon, mesa-dri, mesa-libs, pulseaudio, startup-notification, vulkan-loader, xcb-util)
+	libxcvt: 0.1.3 [FreeBSD-ports] (required by xorg-server)
+	libxkbcommon: 1.13.2_1 [FreeBSD-ports] (required by chromium, gtk3, sdl2)
+	libxkbfile: 1.2.0 [FreeBSD-ports] (required by xkbcomp, xorg-server)
+	libxml2: 2.15.4_1 [FreeBSD-ports] (required by chromium, consolekit2, dbus, dconf, ffmpeg, gdk-pixbuf2, gstreamer1-plugins, libbluray, librsvg2-rust, libsecret, libxkbcommon, libxslt, openbox, shared-mime-info, wayland, xkeyboard-config)
+	libxshmfence: 1.3.3 [FreeBSD-ports] (required by chromium, mesa-dri, mesa-libs, xorg-server)
+	libxslt: 1.1.45_1 [FreeBSD-ports] (required by chromium, consolekit2)
+	llvm19: 19.1.7_5 [FreeBSD-ports] (required by fftw3, fftw3-float, mesa-dri, mesa-libs, openblas, spirv-llvm-translator-llvm19)
+	lua53: 5.3.6_2 [FreeBSD-ports] (required by llvm19)
+	lua54: 5.4.8_1 [FreeBSD-ports] (required by libinput)
+	luit: 20240102_1 [FreeBSD-ports] (required by xterm)
+	lzo2: 2.10_3 [FreeBSD-ports] (required by cairo)
+	mesa-dri: 26.2.2 [FreeBSD-ports]
+	mesa-libs: 26.2.2 [FreeBSD-ports] (required by chromium, mesa-dri, sdl2, xorg-server)
+	mkfontscale: 1.2.4 [FreeBSD-ports] (required by noto-sans, noto-sans-mono, noto-sans-symbols, noto-sans-symbols2, noto-serif)
+	mpc: 1.4.1 [FreeBSD-ports] (required by gcc14)
+	mpdecimal: 4.0.1 [FreeBSD-ports] (required by python312)
+	mpfr: 4.2.2,1 [FreeBSD-ports] (required by gcc14, mpc)
+	mpg123: 1.33.7_1 [FreeBSD-ports] (required by lame, libsndfile)
+	nettle: 3.10.2_1 [FreeBSD-ports] (required by gnutls)
+	noto-basic: 2.0_4 [FreeBSD-ports] (required by chromium)
+	noto-sans: 2.015 [FreeBSD-ports] (required by noto-basic)
+	noto-sans-mono: 2.014_1 [FreeBSD-ports] (required by noto-basic)
+	noto-sans-symbols: 2.008_1 [FreeBSD-ports] (required by noto-basic)
+	noto-sans-symbols2: 2.008 [FreeBSD-ports] (required by noto-basic)
+	noto-serif: 2.015 [FreeBSD-ports] (required by noto-basic)
+	nspr: 4.41_1 [FreeBSD-ports] (required by chromium, nss)
+	nss: 3.135 [FreeBSD-ports] (required by chromium)
+	openblas: 0.3.34_2,2 [FreeBSD-ports] (required by py312-numpy)
+	openbox: 3.6_14 [FreeBSD-ports]
+	openexr: 3.4.19_1 [FreeBSD-ports] (required by libjxl)
+	openh264: 2.6.0_1,2 [FreeBSD-ports] (required by chromium, libheif)
+	openjpeg: 2.5.4_3 [FreeBSD-ports] (required by imlib2, libheif)
+	openjph: 0.32.0 [FreeBSD-ports] (required by libheif, openexr)
+	opus: 1.6.1_1 [FreeBSD-ports] (required by chromium, ffmpeg, jackit, libsndfile, pipewire)
+	orc: 0.4.44_1 [FreeBSD-ports] (required by gstreamer1-plugins, pulseaudio)
+	p11-kit: 0.26.5_2 [FreeBSD-ports] (required by gnutls)
+	pango: 1.57.1_1 [FreeBSD-ports] (required by chromium, gtk3, librsvg2-rust, openbox)
+	pcaudiolib: 1.3 [FreeBSD-ports] (required by espeak-ng)
+	pciids: 20260922 [FreeBSD-ports] (required by libpci)
+	pcre2: 10.49_1 [FreeBSD-ports] (required by glib)
+	perl5: 5.42.3_1 [FreeBSD-ports] (required by llvm19)
+	pipewire: 1.6.9 [FreeBSD-ports] (required by chromium)
+	pixman: 0.46.4_1 [FreeBSD-ports] (required by cairo, xorg-server)
+	png: 1.6.58_1 [FreeBSD-ports] (required by cairo, chromium, freetype2, gdk-pixbuf2, harfbuzz, harfbuzz-icu, imlib2, libheif, libjxl, librsvg2-rust, openjpeg, webp)
+	polkit: 127_1 [FreeBSD-ports] (required by colord, consolekit2)
+	pulseaudio: 17.0_8 [FreeBSD-ports] (required by speech-dispatcher)
+	py312-boost-libs: 1.92.0 [FreeBSD-ports] (required by Imath)
+	py312-dbus: 1.4.0 [FreeBSD-ports] (required by jackit)
+	py312-evdev: 1.9.1_1 [FreeBSD-ports] (required by libinput)
+	py312-libevdev: 0.11_2 [FreeBSD-ports] (required by libwacom)
+	py312-numpy: 2.4.6_2,1 [FreeBSD-ports] (required by Imath)
+	py312-packaging: 26.3 [FreeBSD-ports] (required by glib)
+	py312-pycairo: 1.29.1 [FreeBSD-ports] (required by py312-pygobject)
+	py312-pygobject: 3.58.0 [FreeBSD-ports] (required by py312-dbus)
+	py312-pyudev: 0.24.1_1 [FreeBSD-ports] (required by libinput)
+	py312-setuptools: 63.1.0_4 [FreeBSD-ports] (required by gobject-introspection)
+	py312-six: 1.17.0 [FreeBSD-ports] (required by py312-pyudev)
+	pygobject-common: 3.58.0 [FreeBSD-ports] (required by py312-pygobject)
+	python3: 3_4 [FreeBSD-ports]
+	python312: 3.12.16_1 [FreeBSD-ports] (required by Imath, at-spi2-core, glib, gobject-introspection, gtk3, jackit, json-glib, libinput, libsecret, libwacom, llvm19, openbox, pulseaudio, py312-boost-libs, py312-dbus, py312-evdev, py312-libevdev, py312-numpy, py312-packaging, py312-pycairo, py312-pygobject, py312-pyudev, py312-setuptools, py312-six, pygobject-common, python3)
+	re2: 20251105 [FreeBSD-ports] (required by chromium)
+	readline: 8.3.6_1 [FreeBSD-ports] (required by gdbm, libxml2, pipewire, python312)
+	sdl2: 2.32.10_3 [FreeBSD-ports] (required by libheif)
+	shaderc: 2026.4 [FreeBSD-ports] (required by libplacebo)
+	shared-mime-info: 2.4_2 [FreeBSD-ports] (required by gdk-pixbuf2, libjxl)
+	sndio: 1.10.0_1 [FreeBSD-ports] (required by chromium)
+	speech-dispatcher: 0.12.1_1 [FreeBSD-ports] (required by chromium)
+	speex: 1.2.1_2,1 [FreeBSD-ports] (required by chromium)
+	speexdsp: 1.2.1 [FreeBSD-ports] (required by pulseaudio, speex)
+	spirv-llvm-translator-llvm19: 19.1.22 [FreeBSD-ports] (required by mesa-libs)
+	spirv-tools: 2026.3 [FreeBSD-ports] (required by mesa-libs)
+	sqlite3: 3.54.1_1,1 [FreeBSD-ports] (required by colord, nss)
+	srt: 1.5.7_1 [FreeBSD-ports] (required by ffmpeg)
+	startup-notification: 0.12_4 [FreeBSD-ports] (required by openbox)
+	svt-av1: 4.2.0 [FreeBSD-ports] (required by ffmpeg, libheif)
+	tiff: 4.7.2_1 [FreeBSD-ports] (required by gdk-pixbuf2, imlib2, lcms2, libheif, openjpeg, openjph, webp)
+	vmaf: 3.2.1 [FreeBSD-ports] (required by aom, ffmpeg)
+	vulkan-loader: 1.4.360 [FreeBSD-ports] (required by ffmpeg, libplacebo, sdl2)
+	wayland: 1.26.0_1 [FreeBSD-ports] (required by chromium, gtk3, libva, libxkbcommon, mesa-dri, mesa-libs, sdl2, vulkan-loader)
+	webp: 1.6.0 [FreeBSD-ports] (required by chromium, ffmpeg, imlib2, libheif)
+	webrtc-audio-processing: 1.3_1 [FreeBSD-ports] (required by pipewire, pulseaudio)
+	x265: 4.1_1 [FreeBSD-ports] (required by ffmpeg, libheif)
+	xcb-util: 0.4.1,1 [FreeBSD-ports] (required by startup-notification)
+	xdg-utils: 1.2.1_1 [FreeBSD-ports] (required by chromium)
+	xf86-input-libinput: 1.5.0 [FreeBSD-ports]
+	xinit: 1.4.4,1 [FreeBSD-ports]
+	xkbcomp: 1.5.0 [FreeBSD-ports] (required by xorg-server)
+	xkeyboard-config: 2.48 [FreeBSD-ports] (required by libxkbcommon, xorg-server)
+	xorg-server: 21.1.26_1,1 [FreeBSD-ports]
+	xorgproto: 2025.1 [FreeBSD-ports] (required by libXdmcp)
+	xprop: 1.2.8 [FreeBSD-ports] (required by xdg-utils)
+	xrandr: 1.5.4 [FreeBSD-ports]
+	xset: 1.2.6 [FreeBSD-ports] (required by xdg-utils)
+	xterm: 411_1 [FreeBSD-ports]
+	xxhash: 0.8.4 [FreeBSD-ports] (required by libplacebo)
+	zstd: 1.5.7_3 [FreeBSD-ports] (required by binutils, boost-libs, curl, gnutls, llvm19, mesa-dri, mesa-libs, tiff)
+
+Number of packages to be installed: 252
+
+The process will require 5 GiB more space.
+829 MiB to be downloaded.
+[  1/252] Fetching libsndfile-1.2.2.20251216_1: .......... done
+[  2/252] Fetching libpci-3.15.0: .......... done
+[  3/252] Fetching xorg-server-21.1.26_1,1: .......... done
+[  4/252] Fetching xinit-1.4.4,1: ... done
+[  5/252] Fetching libXfixes-6.0.2_1: .. done
+[  6/252] Fetching libxshmfence-1.3.3: . done
+[  7/252] Fetching libepoxy-1.5.10: .......... done
+[  8/252] Fetching glib-2.88.3_1,2: .......... done
+[  9/252] Fetching webrtc-audio-processing-1.3_1: .......... done
+[ 10/252] Fetching libXtst-1.2.6_1: ... done
+[ 11/252] Fetching pcre2-10.49_1: .......... done
+[ 12/252] Fetching gdbm-1.26: .......... done
+[ 13/252] Fetching pango-1.57.1_1: .......... done
+[ 14/252] Fetching hicolor-icon-theme-0.18: ... done
+[ 15/252] Fetching alsa-lib-1.2.16.1_1: .......... done
+[ 16/252] Fetching libxslt-1.1.45_1: .......... done
+[ 17/252] Fetching libmtdev-1.1.7: ... done
+[ 18/252] Fetching libltdl-2.6.2: ...... done
+[ 19/252] Fetching openh264-2.6.0_1,2: .......... done
+[ 20/252] Fetching libXt-1.3.1_1,1: .......... done
+[ 21/252] Fetching pygobject-common-3.58.0: ... done
+[ 22/252] Fetching py312-evdev-1.9.1_1: ......... done
+[ 23/252] Fetching gdk-pixbuf2-2.44.1_1: .......... done
+[ 24/252] Fetching curl-8.24.0: .......... done
+[ 25/252] Fetching duktape-lib-2.7.0_1: .......... done
+[ 26/252] Fetching libgudev-237: ....... done
+[ 27/252] Fetching dbus-1.16.4_1,1: .......... done
+[ 28/252] Fetching libunwind-20250904_1: .......... done
+[ 29/252] Fetching jbigkit-2.1_3: .......... done
+[ 30/252] Fetching indexinfo-0.3.1_1: . done
+[ 31/252] Fetching libvpx-1.17.0_1: .......... done
+[ 32/252] Fetching lua53-5.3.6_2: .......... done
+[ 33/252] Fetching libpaper-1.1.28_1: .... done
+[ 34/252] Fetching libXxf86vm-1.1.7_1: ... done
+[ 35/252] Fetching libgcrypt-1.12.4_1: .......... done
+[ 36/252] Fetching libsoxr-0.1.3_3: .......... done
+[ 37/252] Fetching libxml2-2.15.4_1: .......... done
+[ 38/252] Fetching zstd-1.5.7_3: .......... done
+[ 39/252] Fetching libXrandr-1.5.5_1: .... done
+[ 40/252] Fetching libXdmcp-1.1.5_1: .. done
+[ 41/252] Fetching libplacebo-7.360.1: .......... done
+[ 42/252] Fetching Imath-3.2.3_1: .......... done
+[ 43/252] Fetching libXdamage-1.1.7: . done
+[ 44/252] Fetching gstreamer1-plugins-1.28.9_1: .......... done
+[ 45/252] Fetching nss-3.135: .......... done
+[ 46/252] Fetching png-1.6.58_1: .......... done
+[ 47/252] Fetching polkit-127_1: .......... done
+[ 48/252] Fetching noto-sans-symbols-2.008_1: .......... done
+[ 49/252] Fetching libssh2-1.11.1_2,3: .......... done
+[ 50/252] Fetching gettext-runtime-1.0_2: .......... done
+[ 51/252] Fetching libdatrie-0.2.14_1: ...... done
+[ 52/252] Fetching vmaf-3.2.1: .......... done
+[ 53/252] Fetching libXinerama-1.1.6_1,1: .. done
+[ 54/252] Fetching speexdsp-1.2.1: ......... done
+[ 55/252] Fetching libfontenc-1.1.10: ... done
+[ 56/252] Fetching liblz4-1.10.0_3,1: .......... done
+[ 57/252] Fetching avahi-app-0.8_7: .......... done
+[ 58/252] Fetching fribidi-1.0.17_1: .......... done
+[ 59/252] Fetching fftw3-3.3.11: .......... done
+[ 60/252] Fetching json-glib-1.10.8: .......... done
+[ 61/252] Fetching gobject-introspection-1.86.0,1: .......... done
+[ 62/252] Fetching libXcomposite-0.4.7,1: .. done
+[ 63/252] Fetching lzo2-2.10_3: .......... done
+[ 64/252] Fetching libunistring-1.4.2_1: .......... done
+[ 65/252] Fetching mpg123-1.33.7_1: .......... done
+[ 66/252] Fetching startup-notification-0.12_4: ..... done
+[ 67/252] Fetching libdrm-2.4.134,1: .......... done
+[ 68/252] Fetching vulkan-loader-1.4.360: .......... done
+[ 69/252] Fetching libxcb-1.17.0_1: .......... done
+[ 70/252] Fetching libdaemon-0.14_2: ..... done
+[ 71/252] Fetching x265-4.1_1: .......... done
+[ 72/252] Fetching jpeg-turbo-3.2.1: .......... done
+[ 73/252] Fetching lcms2-2.19.1_1: .......... done
+[ 74/252] Fetching libthai-0.1.30: .......... done
+[ 75/252] Fetching libpsl-0.23.3: ......... done
+[ 76/252] Fetching at-spi2-core-2.60.4: .......... done
+[ 77/252] Fetching sqlite3-3.54.1_1,1: .......... done
+[ 78/252] Fetching mpfr-4.2.2,1: .......... done
+[ 79/252] Fetching python3-3_4: . done
+[ 80/252] Fetching cups-2.4.20_2: .......... done
+[ 81/252] Fetching libpciaccess-0.19: ... done
+[ 82/252] Fetching bash-5.3.20_1: .......... done
+[ 83/252] Fetching gnutls-3.8.13_1: .......... done
+[ 84/252] Fetching highway-1.4.0: .......... done
+[ 85/252] Fetching libXv-1.0.13_1,1: ..... done
+[ 86/252] Fetching py312-six-1.17.0: .... done
+[ 87/252] Fetching flac-1.5.0_1,1: .......... done
+[ 88/252] Fetching abseil-20250127.1_3: .......... done
+[ 89/252] Fetching xkbcomp-1.5.0: .......... done
+[ 90/252] Fetching svt-av1-4.2.0: .......... done
+[ 91/252] Fetching tiff-4.7.2_1: .......... done
+[ 92/252] Fetching webp-1.6.0: .......... done
+[ 93/252] Fetching libva-2.24.1: .......... done
+[ 94/252] Fetching libXpm-3.5.20_1: .......... done
+[ 95/252] Fetching libXrender-0.9.13_1: ..... done
+[ 96/252] Fetching mpc-1.4.1: .......... done
+[ 97/252] Fetching py312-pyudev-0.24.1_1: .......... done
+[ 98/252] Fetching gmp-6.3.0_1: .......... done
+[ 99/252] Fetching graphite2-1.3.15_1: .......... done
+[100/252] Fetching noto-sans-2.015: .......... done
+[101/252] Fetching libunibreak-7.0,1: .... done
+[102/252] Fetching libexif-0.6.26_1: .......... done
+[103/252] Fetching gnome_subr-1.0: . done
+[104/252] Fetching consolekit2-2.0.0_2: .......... done
+[105/252] Fetching xxhash-0.8.4: .......... done
+[106/252] Fetching libdeflate-1.26: .......... done
+[107/252] Fetching noto-sans-mono-2.014_1: .......... done
+[108/252] Fetching libdvdnav-7.0.0: ........ done
+[109/252] Fetching libXext-1.3.7_1,1: .......... done
+[110/252] Fetching libxcvt-0.1.3: .. done
+[111/252] Fetching noto-serif-2.015: .......... done
+[112/252] Fetching fontconfig-2.17.1_1,1: .......... done
+[113/252] Fetching py312-packaging-26.3: .......... done
+[114/252] Fetching libXi-1.8.4_1,1: .......... done
+[115/252] Fetching harfbuzz-icu-14.2.1: . done
+[116/252] Fetching libudfread-1.2.0_1: .... done
+[117/252] Fetching libjxl-0.13.0_1: .......... done
+[118/252] Fetching libvdpau-1.5: ........ done
+[119/252] Fetching libiconv-1.18_1: .......... done
+[120/252] Fetching openjph-0.32.0: .......... done
+[121/252] Fetching aom-3.15.3_1: .......... done
+[122/252] Fetching boost-libs-1.92.0: .......... done
+[123/252] Fetching openblas-0.3.34_2,2: .......... done
+[124/252] Fetching libnghttp2-1.70.0_1: .......... done
+[125/252] Fetching noto-sans-symbols2-2.008: .......... done
+[126/252] Fetching libXau-1.0.12: .. done
+[127/252] Fetching nettle-3.10.2_1: .......... done
+[128/252] Fetching dav1d-1.5.5_1: .......... done
+[129/252] Fetching openbox-3.6_14: .......... done
+[130/252] Fetching alsa-plugins-1.2.12_2: .... done
+[131/252] Fetching py312-libevdev-0.11_2: ..... done
+[132/252] Fetching py312-numpy-2.4.6_2,1: .......... done
+[133/252] Fetching jackit-1.9.22_4: .......... done
+[134/252] Fetching readline-8.3.6_1: .......... done
+[135/252] Fetching adwaita-icon-theme-47.0: .......... done
+[136/252] Fetching libwacom-2.19.1: .......... done
+[137/252] Fetching libudev-devd-0.7.0: ... done
+[138/252] Fetching libtasn1-4.21.0_1: .......... done
+[139/252] Fetching perl5-5.42.3_1: .......... done
+[140/252] Fetching espeak-ng-1.52.0_2: .......... done
+[141/252] Fetching brotli-1.2.1_1,1: .......... done
+[142/252] Fetching xkeyboard-config-2.48: .......... done
+[143/252] Fetching lame-4.0_1: .......... done
+[144/252] Fetching py312-pycairo-1.29.1: .......... done
+[145/252] Fetching srt-1.5.7_1: .......... done
+[146/252] Fetching llvm19-19.1.7_5: .......... done
+[147/252] Fetching giflib-6.1.3_1: .......... done
+[148/252] Fetching libglvnd-1.7.0: .......... done
+[149/252] Fetching speech-dispatcher-0.12.1_1: .......... done
+[150/252] Fetching imlib2-1.12.7_2,2: .......... done
+[151/252] Fetching py312-setuptools-63.1.0_4: .......... done
+[152/252] Fetching hwdata-0.411,1: .......... done
+[153/252] Fetching gcc14-14.2.0_8: .......... done
+[154/252] Fetching libsysinfo-0.0.3_3: .... done
+[155/252] Fetching xdg-utils-1.2.1_1: ........ done
+[156/252] Fetching libgpg-error-1.61_1: .......... done
+[157/252] Fetching libinput-1.31.1_1: .......... done
+[158/252] Fetching pipewire-1.6.9: .......... done
+[159/252] Fetching expat-2.10.0_1: .......... done
+[160/252] Fetching dotconf-1.4.1_1: ...... done
+[161/252] Fetching noto-basic-2.0_4: . done
+[162/252] Fetching wayland-1.26.0_1: .......... done
+[163/252] Fetching iso-codes-4.20.1: .......... done
+[164/252] Fetching adwaita-icon-theme-legacy-46.2: .......... done
+[165/252] Fetching libXaw-1.0.16,2: .......... done
+[166/252] Fetching xprop-1.2.8: .... done
+[167/252] Fetching libx264-0.165.3223_1: .......... done
+[168/252] Fetching libsecret-0.21.7_2: .......... done
+[169/252] Fetching sndio-1.10.0_1: .......... done
+[170/252] Fetching py312-boost-libs-1.92.0: .......... done
+[171/252] Fetching libxkbfile-1.2.0: ......... done
+[172/252] Fetching libXres-1.2.3_1: .. done
+[173/252] Fetching libedit-3.1.20260512_1,1: .......... done
+[174/252] Fetching dbus-glib-0.116_1: .......... done
+[175/252] Fetching libSM-1.2.6,1: .... done
+[176/252] Fetching gstreamer1-1.28.9: .......... done
+[177/252] Fetching lerc-4.2.0: .......... done
+[178/252] Fetching mesa-libs-26.2.2: .......... done
+[179/252] Fetching py312-dbus-1.4.0: .......... done
+[180/252] Fetching xrandr-1.5.4: ..... done
+[181/252] Fetching libv4l-1.23.0_5: .......... done
+[182/252] Fetching nspr-4.41_1: .......... done
+[183/252] Fetching dconf-0.49.0: .......... done
+[184/252] Fetching libevent-2.1.13_1: .......... done
+[185/252] Fetching libidn2-2.3.8: .......... done
+[186/252] Fetching libsamplerate-0.2.2_2: .......... done
+[187/252] Fetching libheif-1.23.7_1: .......... done
+[188/252] Fetching librsvg2-rust-2.62.3_3: .......... done
+[189/252] Fetching libXScrnSaver-1.2.5: .. done
+[190/252] Fetching desktop-file-utils-0.28: ....... done
+[191/252] Fetching python312-3.12.16_1: .......... done
+[192/252] Fetching shared-mime-info-2.4_2: .......... done
+[193/252] Fetching shaderc-2026.4: .......... done
+[194/252] Fetching libXft-2.3.9: .......... done
+[195/252] Fetching spirv-llvm-translator-llvm19-19.1.22: .......... done
+[196/252] Fetching xterm-411_1: .......... done
+[197/252] Fetching libXcursor-1.2.3_1: ...... done
+[198/252] Fetching pulseaudio-17.0_8: .......... done
+[199/252] Fetching cairo-1.18.2_1,3: .......... done
+[200/252] Fetching gtk3-3.24.52_1: .......... done
+[201/252] Fetching lua54-5.4.8_1: .......... done
+[202/252] Fetching pciids-20260922: .......... done
+[203/252] Fetching pcaudiolib-1.3: ... done
+[204/252] Fetching pixman-0.46.4_1: .......... done
+[205/252] Fetching spirv-tools-2026.3: .......... done
+[206/252] Fetching ebur128-0.1.10_16: .......... done
+[207/252] Fetching gtk-update-icon-cache-3.24.42: .......... done
+[208/252] Fetching libX11-1.8.14_1,1: .......... done
+[209/252] Fetching colord-1.4.8_2: .......... done
+[210/252] Fetching libbluray-1.5.1_1,1: .......... done
+[211/252] Fetching libevdev-1.13.2: ........ done
+[212/252] Fetching icu-76.1_1,1: .......... done
+[213/252] Fetching libid3tag-0.16.4_1: ...... done
+[214/252] Fetching mkfontscale-1.2.4: ... done
+[215/252] Fetching jsoncpp-1.9.8_1: .......... done
+[216/252] Fetching libdvdread-7.1.1: .......... done
+[217/252] Fetching py312-pygobject-3.58.0: .......... done
+[218/252] Fetching ffmpeg-9.0.2_2,1: .......... done
+[219/252] Fetching binutils-2.44_1,1: .......... done
+[220/252] Fetching mpdecimal-4.0.1: .......... done
+[221/252] Fetching p11-kit-0.26.5_2: .......... done
+[222/252] Fetching libxkbcommon-1.13.2_1: .......... done
+[223/252] Fetching fftw3-float-3.3.11: .......... done
+[224/252] Fetching mesa-dri-26.2.2: .......... done
+[225/252] Fetching freetype2-2.14.3_1: .......... done
+[226/252] Fetching luit-20240102_1: ...... done
+[227/252] Fetching libXfont2-2.0.9: .......... done
+[228/252] Fetching libogg-1.3.6,4: .......... done
+[229/252] Fetching libinotify-20240724_3: .... done
+[230/252] Fetching speex-1.2.1_2,1: .......... done
+[231/252] Fetching openexr-3.4.19_1: .......... done
+[232/252] Fetching chromium-159.0.8154.58: .......... done
+[233/252] Fetching opus-1.6.1_1: .......... done
+[234/252] Fetching libICE-1.1.2_1,1: .......... done
+[235/252] Fetching sdl2-2.32.10_3: .......... done
+[236/252] Fetching gsettings-desktop-schemas-47.1_2: .......... done
+[237/252] Fetching xset-1.2.6: ... done
+[238/252] Fetching harfbuzz-14.2.1_1: .......... done
+[239/252] Fetching libvorbis-1.3.7_3,3: .......... done
+[240/252] Fetching libffi-3.8.0_1: ....... done
+[241/252] Fetching xf86-input-libinput-1.5.0: ...... done
+[242/252] Fetching re2-20251105: .......... done
+[243/252] Fetching libXmu-1.3.1,1: .......... done
+[244/252] Fetching xcb-util-0.4.1,1: .. done
+[245/252] Fetching xorgproto-2025.1: .......... done
+[246/252] Fetching libepoll-shim-0.0.20240608: ... done
+[247/252] Fetching orc-0.4.44_1: .......... done
+[248/252] Fetching libdisplay-info-0.4.0: .......... done
+[249/252] Fetching libass-0.17.5_1: .......... done
+[250/252] Fetching libgusb-0.4.9_1: .......... done
+[251/252] Fetching openjpeg-2.5.4_3: .......... done
+[252/252] Fetching encodings-1.1.0,1: .......... done
+Checking integrity... done (0 conflicting)
+[  1/252] Installing alsa-lib-1.2.16.1_1...
+[  1/252] Extracting alsa-lib-1.2.16.1_1: .......... done
+[  2/252] Installing alsa-plugins-1.2.12_2...
+[  2/252] Extracting alsa-plugins-1.2.12_2: .......... done
+[  3/252] Installing brotli-1.2.1_1,1...
+[  3/252] Extracting brotli-1.2.1_1,1: .......... done
+[  4/252] Installing dav1d-1.5.5_1...
+[  4/252] Extracting dav1d-1.5.5_1: .......... done
+[  5/252] Installing dotconf-1.4.1_1...
+[  5/252] Extracting dotconf-1.4.1_1: .......... done
+[  6/252] Installing duktape-lib-2.7.0_1...
+[  6/252] Extracting duktape-lib-2.7.0_1: ......... done
+[  7/252] Installing encodings-1.1.0,1...
+[  7/252] Extracting encodings-1.1.0,1: .......... done
+[  8/252] Installing expat-2.10.0_1...
+[  8/252] Extracting expat-2.10.0_1: .......... done
+[  9/252] Installing fribidi-1.0.17_1...
+[  9/252] Extracting fribidi-1.0.17_1: .......... done
+[ 10/252] Installing giflib-6.1.3_1...
+[ 10/252] Extracting giflib-6.1.3_1: .......... done
+[ 11/252] Installing gnome_subr-1.0...
+[ 11/252] Extracting gnome_subr-1.0: .... done
+[ 12/252] Installing hicolor-icon-theme-0.18...
+[ 12/252] Extracting hicolor-icon-theme-0.18: . done
+[ 13/252] Installing highway-1.4.0...
+[ 13/252] Extracting highway-1.4.0: .......... done
+[ 14/252] Installing hwdata-0.411,1...
+[ 14/252] Extracting hwdata-0.411,1: .......... done
+[ 15/252] Installing indexinfo-0.3.1_1...
+[ 15/252] Extracting indexinfo-0.3.1_1: .... done
+[ 16/252] Installing iso-codes-4.20.1...
+[ 16/252] Extracting iso-codes-4.20.1: .......... done
+[ 17/252] Installing jbigkit-2.1_3...
+[ 17/252] Extracting jbigkit-2.1_3: .......... done
+[ 18/252] Installing jpeg-turbo-3.2.1...
+[ 18/252] Extracting jpeg-turbo-3.2.1: .......... done
+[ 19/252] Installing libICE-1.1.2_1,1...
+[ 19/252] Extracting libICE-1.1.2_1,1: .......... done
+[ 20/252] Installing libSM-1.2.6,1...
+[ 20/252] Extracting libSM-1.2.6,1: .......... done
+[ 21/252] Installing libXau-1.0.12...
+[ 21/252] Extracting libXau-1.0.12: .......... done
+[ 22/252] Installing libdaemon-0.14_2...
+[ 22/252] Extracting libdaemon-0.14_2: .......... done
+[ 23/252] Installing libdeflate-1.26...
+[ 23/252] Extracting libdeflate-1.26: .......... done
+[ 24/252] Installing libdisplay-info-0.4.0...
+[ 24/252] Extracting libdisplay-info-0.4.0: .......... done
+[ 25/252] Installing libdvdread-7.1.1...
+[ 25/252] Extracting libdvdread-7.1.1: .......... done
+[ 26/252] Installing libdvdnav-7.0.0...
+[ 26/252] Extracting libdvdnav-7.0.0: .......... done
+[ 27/252] Installing libedit-3.1.20260512_1,1...
+[ 27/252] Extracting libedit-3.1.20260512_1,1: .......... done
+[ 28/252] Installing libepoll-shim-0.0.20240608...
+[ 28/252] Extracting libepoll-shim-0.0.20240608: .......... done
+[ 29/252] Installing libevdev-1.13.2...
+[ 29/252] Extracting libevdev-1.13.2: .......... done
+[ 30/252] Installing libevent-2.1.13_1...
+[ 30/252] Extracting libevent-2.1.13_1: .......... done
+[ 31/252] Installing libffi-3.8.0_1...
+[ 31/252] Extracting libffi-3.8.0_1: .......... done
+[ 32/252] Installing libfontenc-1.1.10...
+[ 32/252] Extracting libfontenc-1.1.10: ......... done
+[ 33/252] Installing libiconv-1.18_1...
+[ 33/252] Extracting libiconv-1.18_1: .......... done
+[ 34/252] Installing libdatrie-0.2.14_1...
+[ 34/252] Extracting libdatrie-0.2.14_1: .......... done
+[ 35/252] Installing libid3tag-0.16.4_1...
+[ 35/252] Extracting libid3tag-0.16.4_1: .......... done
+[ 36/252] Installing libinotify-20240724_3...
+[ 36/252] Extracting libinotify-20240724_3: .......... done
+[ 37/252] Installing libltdl-2.6.2...
+[ 37/252] Extracting libltdl-2.6.2: .......... done
+[ 38/252] Installing liblz4-1.10.0_3,1...
+[ 38/252] Extracting liblz4-1.10.0_3,1: .......... done
+[ 39/252] Installing libmtdev-1.1.7...
+[ 39/252] Extracting libmtdev-1.1.7: .......... done
+[ 40/252] Installing libnghttp2-1.70.0_1...
+[ 40/252] Extracting libnghttp2-1.70.0_1: .......... done
+[ 41/252] Installing libogg-1.3.6,4...
+[ 41/252] Extracting libogg-1.3.6,4: .......... done
+[ 42/252] Installing libpaper-1.1.28_1...
+[ 42/252] Extracting libpaper-1.1.28_1: .......... done
+[ 43/252] Installing libpciaccess-0.19...
+[ 43/252] Extracting libpciaccess-0.19: ........ done
+[ 44/252] Installing libdrm-2.4.134,1...
+[ 44/252] Extracting libdrm-2.4.134,1: .......... done
+[ 45/252] Installing libsoxr-0.1.3_3...
+[ 45/252] Extracting libsoxr-0.1.3_3: .......... done
+[ 46/252] Installing libssh2-1.11.1_2,3...
+[ 46/252] Extracting libssh2-1.11.1_2,3: .......... done
+[ 47/252] Installing libsysinfo-0.0.3_3...
+[ 47/252] Extracting libsysinfo-0.0.3_3: ......... done
+[ 48/252] Installing libtasn1-4.21.0_1...
+[ 48/252] Extracting libtasn1-4.21.0_1: .......... done
+[ 49/252] Installing libthai-0.1.30...
+[ 49/252] Extracting libthai-0.1.30: .......... done
+[ 50/252] Installing libudev-devd-0.7.0...
+[ 50/252] Extracting libudev-devd-0.7.0: ........ done
+[ 51/252] Installing libudfread-1.2.0_1...
+[ 51/252] Extracting libudfread-1.2.0_1: .......... done
+[ 52/252] Installing libunibreak-7.0,1...
+[ 52/252] Extracting libunibreak-7.0,1: .......... done
+[ 53/252] Installing libunistring-1.4.2_1...
+[ 53/252] Extracting libunistring-1.4.2_1: .......... done
+[ 54/252] Installing libidn2-2.3.8...
+[ 54/252] Extracting libidn2-2.3.8: .......... done
+[ 55/252] Installing libpsl-0.23.3...
+[ 55/252] Extracting libpsl-0.23.3: .......... done
+[ 56/252] Installing libunwind-20250904_1...
+[ 56/252] Extracting libunwind-20250904_1: .......... done
+[ 57/252] Installing libv4l-1.23.0_5...
+[ 57/252] Extracting libv4l-1.23.0_5: .......... done
+[ 58/252] Installing libvorbis-1.3.7_3,3...
+[ 58/252] Extracting libvorbis-1.3.7_3,3: .......... done
+[ 59/252] Installing libx264-0.165.3223_1...
+[ 59/252] Extracting libx264-0.165.3223_1: ........ done
+[ 60/252] Installing libxcvt-0.1.3...
+[ 60/252] Extracting libxcvt-0.1.3: .......... done
+[ 61/252] Installing libxshmfence-1.3.3...
+[ 61/252] Extracting libxshmfence-1.3.3: ......... done
+[ 62/252] Installing lua53-5.3.6_2...
+[ 62/252] Extracting lua53-5.3.6_2: .......... done
+[ 63/252] Installing lua54-5.4.8_1...
+[ 63/252] Extracting lua54-5.4.8_1: .......... done
+[ 64/252] Installing lzo2-2.10_3...
+[ 64/252] Extracting lzo2-2.10_3: .......... done
+[ 65/252] Installing mpg123-1.33.7_1...
+[ 65/252] Extracting mpg123-1.33.7_1: .......... done
+[ 66/252] Installing lame-4.0_1...
+[ 66/252] Extracting lame-4.0_1: .......... done
+[ 67/252] Installing nspr-4.41_1...
+[ 67/252] Extracting nspr-4.41_1: .......... done
+[ 68/252] Installing opus-1.6.1_1...
+[ 68/252] Extracting opus-1.6.1_1: .......... done
+[ 69/252] Installing orc-0.4.44_1...
+[ 69/252] Extracting orc-0.4.44_1: .......... done
+[ 70/252] Installing p11-kit-0.26.5_2...
+[ 70/252] Extracting p11-kit-0.26.5_2: .......... done
+[ 71/252] Installing pcaudiolib-1.3...
+[ 71/252] Extracting pcaudiolib-1.3: ........ done
+[ 72/252] Installing pciids-20260922...
+[ 72/252] Extracting pciids-20260922: ..... done
+[ 73/252] Installing libpci-3.15.0...
+[ 73/252] Extracting libpci-3.15.0: .......... done
+[ 74/252] Installing pcre2-10.49_1...
+[ 74/252] Extracting pcre2-10.49_1: .......... done
+[ 75/252] Installing perl5-5.42.3_1...
+[ 75/252] Extracting perl5-5.42.3_1: .......... done
+[ 76/252] Installing pixman-0.46.4_1...
+[ 76/252] Extracting pixman-0.46.4_1: ......... done
+[ 77/252] Installing png-1.6.58_1...
+[ 77/252] Extracting png-1.6.58_1: .......... done
+[ 78/252] Installing freetype2-2.14.3_1...
+[ 78/252] Extracting freetype2-2.14.3_1: .......... done
+[ 79/252] Installing libXfont2-2.0.9...
+[ 79/252] Extracting libXfont2-2.0.9: .......... done
+[ 80/252] Installing mkfontscale-1.2.4...
+[ 80/252] Extracting mkfontscale-1.2.4: ....... done
+[ 81/252] Installing readline-8.3.6_1...
+[ 81/252] Extracting readline-8.3.6_1: .......... done
+[ 82/252] Installing libxml2-2.15.4_1...
+[ 82/252] Extracting libxml2-2.15.4_1: .......... done
+[ 83/252] Installing sndio-1.10.0_1...
+===> Creating groups
+Creating group '_sndio' with gid '702'
+===> Creating users
+Creating user '_sndio' with uid '702'
+[ 83/252] Extracting sndio-1.10.0_1: .......... done
+[ 84/252] Installing speexdsp-1.2.1...
+[ 84/252] Extracting speexdsp-1.2.1: .......... done
+[ 85/252] Installing speex-1.2.1_2,1...
+[ 85/252] Extracting speex-1.2.1_2,1: .......... done
+[ 86/252] Installing spirv-tools-2026.3...
+[ 86/252] Extracting spirv-tools-2026.3: .......... done
+[ 87/252] Installing sqlite3-3.54.1_1,1...
+[ 87/252] Extracting sqlite3-3.54.1_1,1: .......... done
+[ 88/252] Installing nss-3.135...
+[ 88/252] Extracting nss-3.135: .......... done
+[ 89/252] Installing svt-av1-4.2.0...
+[ 89/252] Extracting svt-av1-4.2.0: .......... done
+[ 90/252] Installing wayland-1.26.0_1...
+[ 90/252] Extracting wayland-1.26.0_1: .......... done
+[ 91/252] Installing x265-4.1_1...
+[ 91/252] Extracting x265-4.1_1: .......... done
+[ 92/252] Installing xkeyboard-config-2.48...
+[ 92/252] Extracting xkeyboard-config-2.48: .......... done
+[ 93/252] Installing xorgproto-2025.1...
+[ 93/252] Extracting xorgproto-2025.1: .......... done
+[ 94/252] Installing libXdmcp-1.1.5_1...
+[ 94/252] Extracting libXdmcp-1.1.5_1: ......... done
+[ 95/252] Installing libxcb-1.17.0_1...
+[ 95/252] Extracting libxcb-1.17.0_1: .......... done
+[ 96/252] Installing libX11-1.8.14_1,1...
+[ 96/252] Extracting libX11-1.8.14_1,1: .......... done
+[ 97/252] Installing dbus-1.16.4_1,1...
+===> Creating groups
+Creating group 'messagebus' with gid '556'
+===> Creating users
+Creating user 'messagebus' with uid '556'
+[ 97/252] Extracting dbus-1.16.4_1,1: ......... done
+[ 98/252] Installing libXext-1.3.7_1,1...
+[ 98/252] Extracting libXext-1.3.7_1,1: .......... done
+[ 99/252] Installing libXScrnSaver-1.2.5...
+[ 99/252] Extracting libXScrnSaver-1.2.5: .......... done
+[100/252] Installing libXfixes-6.0.2_1...
+[100/252] Extracting libXfixes-6.0.2_1: .......... done
+[101/252] Installing libXcomposite-0.4.7,1...
+[101/252] Extracting libXcomposite-0.4.7,1: .......... done
+[102/252] Installing libXdamage-1.1.7...
+[102/252] Extracting libXdamage-1.1.7: ......... done
+[103/252] Installing libXi-1.8.4_1,1...
+[103/252] Extracting libXi-1.8.4_1,1: .......... done
+[104/252] Installing libXinerama-1.1.6_1,1...
+[104/252] Extracting libXinerama-1.1.6_1,1: .......... done
+[105/252] Installing libXrender-0.9.13_1...
+[105/252] Extracting libXrender-0.9.13_1: .......... done
+[106/252] Installing libXcursor-1.2.3_1...
+[106/252] Extracting libXcursor-1.2.3_1: .......... done
+[107/252] Installing libXrandr-1.5.5_1...
+[107/252] Extracting libXrandr-1.5.5_1: .......... done
+[108/252] Installing libXres-1.2.3_1...
+[108/252] Extracting libXres-1.2.3_1: .......... done
+[109/252] Installing libXt-1.3.1_1,1...
+[109/252] Extracting libXt-1.3.1_1,1: .......... done
+[110/252] Installing libXmu-1.3.1,1...
+[110/252] Extracting libXmu-1.3.1,1: .......... done
+[111/252] Installing libXtst-1.2.6_1...
+[111/252] Extracting libXtst-1.2.6_1: .......... done
+[112/252] Installing libXv-1.0.13_1,1...
+[112/252] Extracting libXv-1.0.13_1,1: .......... done
+[113/252] Installing libXxf86vm-1.1.7_1...
+[113/252] Extracting libXxf86vm-1.1.7_1: .......... done
+[114/252] Installing libglvnd-1.7.0...
+[114/252] Extracting libglvnd-1.7.0: .......... done
+[115/252] Installing libepoxy-1.5.10...
+[115/252] Extracting libepoxy-1.5.10: .......... done
+[116/252] Installing libva-2.24.1...
+[116/252] Extracting libva-2.24.1: .......... done
+[117/252] Installing libvdpau-1.5...
+[117/252] Extracting libvdpau-1.5: .......... done
+[118/252] Installing libxkbcommon-1.13.2_1...
+[118/252] Extracting libxkbcommon-1.13.2_1: .......... done
+[119/252] Installing libxkbfile-1.2.0...
+[119/252] Extracting libxkbfile-1.2.0: .......... done
+[120/252] Installing luit-20240102_1...
+[120/252] Extracting luit-20240102_1: ..... done
+[121/252] Installing vulkan-loader-1.4.360...
+[121/252] Extracting vulkan-loader-1.4.360: .......... done
+[122/252] Installing xcb-util-0.4.1,1...
+[122/252] Extracting xcb-util-0.4.1,1: .......... done
+[123/252] Installing startup-notification-0.12_4...
+[123/252] Extracting startup-notification-0.12_4: .......... done
+[124/252] Installing xinit-1.4.4,1...
+[124/252] Extracting xinit-1.4.4,1: ........ done
+[125/252] Installing xkbcomp-1.5.0...
+[125/252] Extracting xkbcomp-1.5.0: ...... done
+[126/252] Installing xprop-1.2.8...
+[126/252] Extracting xprop-1.2.8: ..... done
+[127/252] Installing xrandr-1.5.4...
+[127/252] Extracting xrandr-1.5.4: ..... done
+[128/252] Installing xset-1.2.6...
+[128/252] Extracting xset-1.2.6: ..... done
+[129/252] Installing xdg-utils-1.2.1_1...
+[129/252] Extracting xdg-utils-1.2.1_1: .......... done
+[130/252] Installing xxhash-0.8.4...
+[130/252] Extracting xxhash-0.8.4: .......... done
+[131/252] Installing zstd-1.5.7_3...
+[131/252] Extracting zstd-1.5.7_3: .......... done
+[132/252] Installing binutils-2.44_1,1...
+[132/252] Extracting binutils-2.44_1,1: .......... done
+[133/252] Installing gcc14-14.2.0_8...
+[133/252] Extracting gcc14-14.2.0_8: .......... done
+[134/252] Installing gmp-6.3.0_1...
+[134/252] Extracting gmp-6.3.0_1: .......... done
+[135/252] Installing mpc-1.4.1...
+[135/252] Extracting mpc-1.4.1: .......... done
+[136/252] Installing mpfr-4.2.2,1...
+[136/252] Extracting mpfr-4.2.2,1: .......... done
+[137/252] Installing abseil-20250127.1_3...
+[137/252] Extracting abseil-20250127.1_3: .......... done
+[138/252] Installing curl-8.24.0...
+[138/252] Extracting curl-8.24.0: .......... done
+[139/252] Installing ebur128-0.1.10_16...
+[139/252] Extracting ebur128-0.1.10_16: ......... done
+[140/252] Installing espeak-ng-1.52.0_2...
+[140/252] Extracting espeak-ng-1.52.0_2: .......... done
+[141/252] Installing flac-1.5.0_1,1...
+[141/252] Extracting flac-1.5.0_1,1: .......... done
+[142/252] Installing gettext-runtime-1.0_2...
+[142/252] Extracting gettext-runtime-1.0_2: .......... done
+[143/252] Installing bash-5.3.20_1...
+[143/252] Extracting bash-5.3.20_1: .......... done
+[144/252] Installing fontconfig-2.17.1_1,1...
+[144/252] Extracting fontconfig-2.17.1_1,1: .......... done
+[145/252] Installing gdbm-1.26...
+[145/252] Extracting gdbm-1.26: .......... done
+[146/252] Installing graphite2-1.3.15_1...
+[146/252] Extracting graphite2-1.3.15_1: .......... done
+[147/252] Installing icu-76.1_1,1...
+[147/252] Extracting icu-76.1_1,1: .......... done
+[148/252] Installing boost-libs-1.92.0...
+[148/252] Extracting boost-libs-1.92.0: .......... done
+[149/252] Installing jsoncpp-1.9.8_1...
+[149/252] Extracting jsoncpp-1.9.8_1: .......... done
+[150/252] Installing lerc-4.2.0...
+[150/252] Extracting lerc-4.2.0: ........ done
+[151/252] Installing libXft-2.3.9...
+[151/252] Extracting libXft-2.3.9: .......... done
+[152/252] Installing libXpm-3.5.20_1...
+[152/252] Extracting libXpm-3.5.20_1: .......... done
+[153/252] Installing libXaw-1.0.16,2...
+[153/252] Extracting libXaw-1.0.16,2: .......... done
+[154/252] Installing libbluray-1.5.1_1,1...
+[154/252] Extracting libbluray-1.5.1_1,1: .......... done
+[155/252] Installing libexif-0.6.26_1...
+[155/252] Extracting libexif-0.6.26_1: .......... done
+[156/252] Installing libgpg-error-1.61_1...
+[156/252] Extracting libgpg-error-1.61_1: .......... done
+[157/252] Installing libgcrypt-1.12.4_1...
+[157/252] Extracting libgcrypt-1.12.4_1: .......... done
+[158/252] Installing libsndfile-1.2.2.20251216_1...
+[158/252] Extracting libsndfile-1.2.2.20251216_1: .......... done
+[159/252] Installing libsamplerate-0.2.2_2...
+[159/252] Extracting libsamplerate-0.2.2_2: .......... done
+[160/252] Installing libvpx-1.17.0_1...
+[160/252] Extracting libvpx-1.17.0_1: .......... done
+[161/252] Installing libxslt-1.1.45_1...
+[161/252] Extracting libxslt-1.1.45_1: .......... done
+[162/252] Installing mpdecimal-4.0.1...
+[162/252] Extracting mpdecimal-4.0.1: .......... done
+[163/252] Installing nettle-3.10.2_1...
+[163/252] Extracting nettle-3.10.2_1: .......... done
+[164/252] Installing gnutls-3.8.13_1...
+[164/252] Extracting gnutls-3.8.13_1: .......... done
+[165/252] Installing noto-sans-2.015...
+[165/252] Extracting noto-sans-2.015: .......... done
+[166/252] Installing noto-sans-mono-2.014_1...
+[166/252] Extracting noto-sans-mono-2.014_1: .......... done
+[167/252] Installing noto-sans-symbols-2.008_1...
+[167/252] Extracting noto-sans-symbols-2.008_1: .......... done
+[168/252] Installing noto-sans-symbols2-2.008...
+[168/252] Extracting noto-sans-symbols2-2.008: ..... done
+[169/252] Installing noto-serif-2.015...
+[169/252] Extracting noto-serif-2.015: .......... done
+[170/252] Installing noto-basic-2.0_4...
+[170/252] Extracting noto-basic-2.0_4: ... done
+[171/252] Installing openh264-2.6.0_1,2...
+[171/252] Extracting openh264-2.6.0_1,2: .......... done
+[172/252] Installing python312-3.12.16_1...
+[172/252] Extracting python312-3.12.16_1: .......... done
+[173/252] Installing llvm19-19.1.7_5...
+[173/252] Extracting llvm19-19.1.7_5: .......... done
+[174/252] Installing fftw3-3.3.11...
+[174/252] Extracting fftw3-3.3.11: .......... done
+[175/252] Installing fftw3-float-3.3.11...
+[175/252] Extracting fftw3-float-3.3.11: .......... done
+[176/252] Installing openblas-0.3.34_2,2...
+[176/252] Extracting openblas-0.3.34_2,2: .......... done
+[177/252] Installing py312-boost-libs-1.92.0...
+[177/252] Extracting py312-boost-libs-1.92.0: .......... done
+[178/252] Installing py312-evdev-1.9.1_1...
+[178/252] Extracting py312-evdev-1.9.1_1: .......... done
+[179/252] Installing py312-libevdev-0.11_2...
+[179/252] Extracting py312-libevdev-0.11_2: .......... done
+[180/252] Installing py312-numpy-2.4.6_2,1...
+[180/252] Extracting py312-numpy-2.4.6_2,1: .......... done
+[181/252] Installing Imath-3.2.3_1...
+[181/252] Extracting Imath-3.2.3_1: .......... done
+[182/252] Installing py312-packaging-26.3...
+[182/252] Extracting py312-packaging-26.3: .......... done
+[183/252] Installing glib-2.88.3_1,2...
+[183/252] Extracting glib-2.88.3_1,2: .......... done
+[184/252] Installing cairo-1.18.2_1,3...
+[184/252] Extracting cairo-1.18.2_1,3: .......... done
+[185/252] Installing dbus-glib-0.116_1...
+[185/252] Extracting dbus-glib-0.116_1: .......... done
+[186/252] Installing avahi-app-0.8_7...
+===> Creating groups
+Creating group 'avahi' with gid '558'
+===> Creating users
+Creating user 'avahi' with uid '558'
+[186/252] Extracting avahi-app-0.8_7: .......... done
+[187/252] Installing cups-2.4.20_2...
+===> Creating groups
+Creating group 'cups' with gid '193'
+===> Creating users
+Creating user 'cups' with uid '193'
+[187/252] Extracting cups-2.4.20_2: .......... done
+[188/252] Installing dconf-0.49.0...
+[188/252] Extracting dconf-0.49.0: .......... done
+[189/252] Installing desktop-file-utils-0.28...
+[189/252] Extracting desktop-file-utils-0.28: .......... done
+Building cache database of MIME types
+[190/252] Installing gsettings-desktop-schemas-47.1_2...
+[190/252] Extracting gsettings-desktop-schemas-47.1_2: .......... done
+[191/252] Installing at-spi2-core-2.60.4...
+[191/252] Extracting at-spi2-core-2.60.4: .......... done
+[192/252] Installing gstreamer1-1.28.9...
+[192/252] Extracting gstreamer1-1.28.9: .......... done
+[193/252] Installing gstreamer1-plugins-1.28.9_1...
+[193/252] Extracting gstreamer1-plugins-1.28.9_1: .......... done
+[194/252] Installing harfbuzz-14.2.1_1...
+[194/252] Extracting harfbuzz-14.2.1_1: .......... done
+[195/252] Installing harfbuzz-icu-14.2.1...
+[195/252] Extracting harfbuzz-icu-14.2.1: ........ done
+[196/252] Installing libass-0.17.5_1...
+[196/252] Extracting libass-0.17.5_1: ......... done
+[197/252] Installing libgudev-237...
+[197/252] Extracting libgudev-237: .......... done
+[198/252] Installing libsecret-0.21.7_2...
+[198/252] Extracting libsecret-0.21.7_2: .......... done
+[199/252] Installing libwacom-2.19.1...
+[199/252] Extracting libwacom-2.19.1: .......... done
+[200/252] Installing pango-1.57.1_1...
+[200/252] Extracting pango-1.57.1_1: .......... done
+[201/252] Installing polkit-127_1...
+===> Creating groups
+Creating group 'polkitd' with gid '565'
+===> Creating users
+Creating user 'polkitd' with uid '565'
+[201/252] Extracting polkit-127_1: ......... done
+[202/252] Installing consolekit2-2.0.0_2...
+[202/252] Extracting consolekit2-2.0.0_2: .......... done
+[203/252] Installing py312-pycairo-1.29.1...
+[203/252] Extracting py312-pycairo-1.29.1: .......... done
+[204/252] Installing py312-setuptools-63.1.0_4...
+[204/252] Extracting py312-setuptools-63.1.0_4: .......... done
+[205/252] Installing gobject-introspection-1.86.0,1...
+[205/252] Extracting gobject-introspection-1.86.0,1: .......... done
+[206/252] Installing json-glib-1.10.8...
+[206/252] Extracting json-glib-1.10.8: .......... done
+[207/252] Installing libgusb-0.4.9_1...
+[207/252] Extracting libgusb-0.4.9_1: .......... done
+[208/252] Installing py312-six-1.17.0...
+[208/252] Extracting py312-six-1.17.0: .......... done
+[209/252] Installing py312-pyudev-0.24.1_1...
+[209/252] Extracting py312-pyudev-0.24.1_1: .......... done
+[210/252] Installing libinput-1.31.1_1...
+[210/252] Extracting libinput-1.31.1_1: .......... done
+[211/252] Installing pygobject-common-3.58.0...
+[211/252] Extracting pygobject-common-3.58.0: ...... done
+[212/252] Installing py312-pygobject-3.58.0...
+[212/252] Extracting py312-pygobject-3.58.0: .......... done
+[213/252] Installing py312-dbus-1.4.0...
+[213/252] Extracting py312-dbus-1.4.0: .......... done
+[214/252] Installing jackit-1.9.22_4...
+[214/252] Extracting jackit-1.9.22_4: .......... done
+[215/252] Installing python3-3_4...
+[215/252] Extracting python3-3_4: ....... done
+[216/252] Installing re2-20251105...
+[216/252] Extracting re2-20251105: .......... done
+[217/252] Installing shaderc-2026.4...
+[217/252] Extracting shaderc-2026.4: .......... done
+[218/252] Installing shared-mime-info-2.4_2...
+[218/252] Extracting shared-mime-info-2.4_2: ......... done
+[219/252] Installing spirv-llvm-translator-llvm19-19.1.22...
+[219/252] Extracting spirv-llvm-translator-llvm19-19.1.22: .......... done
+[220/252] Installing mesa-libs-26.2.2...
+[220/252] Extracting mesa-libs-26.2.2: .......... done
+[221/252] Installing mesa-dri-26.2.2...
+[221/252] Extracting mesa-dri-26.2.2: .......... done
+[222/252] Installing sdl2-2.32.10_3...
+[222/252] Extracting sdl2-2.32.10_3: .......... done
+[223/252] Installing srt-1.5.7_1...
+[223/252] Extracting srt-1.5.7_1: .......... done
+[224/252] Installing tiff-4.7.2_1...
+[224/252] Extracting tiff-4.7.2_1: .......... done
+[225/252] Installing gdk-pixbuf2-2.44.1_1...
+[225/252] Extracting gdk-pixbuf2-2.44.1_1: .......... done
+[226/252] Installing gtk-update-icon-cache-3.24.42...
+[226/252] Extracting gtk-update-icon-cache-3.24.42: .......... done
+[227/252] Installing adwaita-icon-theme-legacy-46.2...
+[227/252] Extracting adwaita-icon-theme-legacy-46.2: .......... done
+[228/252] Installing adwaita-icon-theme-47.0...
+[228/252] Extracting adwaita-icon-theme-47.0: .......... done
+[229/252] Installing lcms2-2.19.1_1...
+[229/252] Extracting lcms2-2.19.1_1: .......... done
+[230/252] Installing colord-1.4.8_2...
+===> Creating groups
+Creating group 'colord' with gid '970'
+===> Creating users
+Creating user 'colord' with uid '970'
+[230/252] Extracting colord-1.4.8_2: .......... done
+[231/252] Installing librsvg2-rust-2.62.3_3...
+[231/252] Extracting librsvg2-rust-2.62.3_3: .......... done
+[232/252] Installing gtk3-3.24.52_1...
+[232/252] Extracting gtk3-3.24.52_1: .......... done
+[233/252] Installing openjpeg-2.5.4_3...
+[233/252] Extracting openjpeg-2.5.4_3: .......... done
+[234/252] Installing openjph-0.32.0...
+[234/252] Extracting openjph-0.32.0: .......... done
+[235/252] Installing openexr-3.4.19_1...
+[235/252] Extracting openexr-3.4.19_1: .......... done
+[236/252] Installing libjxl-0.13.0_1...
+[236/252] Extracting libjxl-0.13.0_1: .......... done
+[237/252] Installing vmaf-3.2.1...
+[237/252] Extracting vmaf-3.2.1: .......... done
+[238/252] Installing aom-3.15.3_1...
+[238/252] Extracting aom-3.15.3_1: .......... done
+[239/252] Installing webp-1.6.0...
+[239/252] Extracting webp-1.6.0: .......... done
+[240/252] Installing webrtc-audio-processing-1.3_1...
+[240/252] Extracting webrtc-audio-processing-1.3_1: .......... done
+[241/252] Installing pipewire-1.6.9...
+[241/252] Extracting pipewire-1.6.9: .......... done
+[242/252] Installing pulseaudio-17.0_8...
+===> Creating groups
+Creating group 'pulse' with gid '563'
+Creating group 'pulse-access' with gid '564'
+Creating group 'pulse-rt' with gid '557'
+===> Creating users
+Creating user 'pulse' with uid '563'
+[242/252] Extracting pulseaudio-17.0_8: .......... done
+[243/252] Installing speech-dispatcher-0.12.1_1...
+[243/252] Extracting speech-dispatcher-0.12.1_1: .......... done
+[244/252] Installing chromium-159.0.8154.58...
+[244/252] Extracting chromium-159.0.8154.58: .......... done
+[245/252] Installing libplacebo-7.360.1...
+[245/252] Extracting libplacebo-7.360.1: .......... done
+[246/252] Installing ffmpeg-9.0.2_2,1...
+[246/252] Extracting ffmpeg-9.0.2_2,1: .......... done
+[247/252] Installing libheif-1.23.7_1...
+[247/252] Extracting libheif-1.23.7_1: .......... done
+[248/252] Installing imlib2-1.12.7_2,2...
+[248/252] Extracting imlib2-1.12.7_2,2: .......... done
+[249/252] Installing openbox-3.6_14...
+[249/252] Extracting openbox-3.6_14: .......... done
+[250/252] Installing xorg-server-21.1.26_1,1...
+[250/252] Extracting xorg-server-21.1.26_1,1: .......... done
+[251/252] Installing xf86-input-libinput-1.5.0...
+[251/252] Extracting xf86-input-libinput-1.5.0: ........ done
+[252/252] Installing xterm-411_1...
+[252/252] Extracting xterm-411_1: .......... done
+==> Running trigger: desktop-file-utils.ucl
+Building cache database of MIME types
+==> Running trigger: gtk-update-icon-cache.ucl
+Generating GTK icon cache for /usr/local/share/icons/hicolor
+Generating GTK icon cache for /usr/local/share/icons/AdwaitaLegacy
+Generating GTK icon cache for /usr/local/share/icons/Adwaita
+==> Running trigger: shared-mime-info.ucl
+Building the Shared MIME-Info database cache
+==> Running trigger: gio-modules.ucl
+Generating GIO modules cache
+==> Running trigger: glib-schemas.ucl
+Compiling glib schemas
+Warning: Schema “org.gnome.system.locale” has path “/system/locale/”.  Paths starting with “/apps/”, “/desktop/” or “/system/” are deprecated.
+Warning: Schema “org.gnome.system.proxy” has path “/system/proxy/”.  Paths starting with “/apps/”, “/desktop/” or “/system/” are deprecated.
+Warning: Schema “org.gnome.system.proxy.http” has path “/system/proxy/http/”.  Paths starting with “/apps/”, “/desktop/” or “/system/” are deprecated.
+Warning: Schema “org.gnome.system.proxy.https” has path “/system/proxy/https/”.  Paths starting with “/apps/”, “/desktop/” or “/system/” are deprecated.
+Warning: Schema “org.gnome.system.proxy.ftp” has path “/system/proxy/ftp/”.  Paths starting with “/apps/”, “/desktop/” or “/system/” are deprecated.
+Warning: Schema “org.gnome.system.proxy.socks” has path “/system/proxy/socks/”.  Paths starting with “/apps/”, “/desktop/” or “/system/” are deprecated.
+==> Running trigger: gdk-pixbuf-query-loaders.ucl
+Generating gdk-pixbuf modules cache
+==> Running trigger: fontconfig.ucl
+Running fc-cache to build fontconfig cache...
+=====
+Message from alsa-plugins-1.2.12_2:
+
+--
+===>   NOTICE:
+
+The alsa-plugins port currently does not have a maintainer. As a result, it is
+more likely to have unresolved issues, not be up-to-date, or even be removed in
+the future. To volunteer to maintain this port, please create an issue at:
+
+https://bugs.freebsd.org/bugzilla
+
+More information about port maintainership is available at:
+
+https://docs.freebsd.org/en/articles/contributing/#ports-contributing
+=====
+Message from libinotify-20240724_3:
+
+--
+You might want to consider increasing the kern.maxfiles tunable if you plan
+to use this library for applications that need to monitor activity of a lot
+of files.
+=====
+Message from freetype2-2.14.3_1:
+
+--
+The 2.7.x series now uses the new subpixel hinting mode (V40 port's option) as
+the default, emulating a modern version of ClearType. This change inevitably
+leads to different rendering results, and you might change port's options to
+adapt it to your taste (or use the new "FREETYPE_PROPERTIES" environment
+variable).
+
+The environment variable "FREETYPE_PROPERTIES" can be used to control the
+driver properties. Example:
+
+FREETYPE_PROPERTIES=truetype:interpreter-version=35 \
+	cff:no-stem-darkening=1 \
+	autofitter:warping=1
+
+This allows to select, say, the subpixel hinting mode at runtime for a given
+application.
+
+If LONG_PCF_NAMES port's option was enabled, the PCF family names may include
+the foundry and information whether they contain wide characters. For example,
+"Sony Fixed" or "Misc Fixed Wide", instead of "Fixed". This can be disabled at
+run time with using pcf:no-long-family-names property, if needed. Example:
+
+FREETYPE_PROPERTIES=pcf:no-long-family-names=1
+
+How to recreate fontconfig cache with using such environment variable,
+if needed:
+# env FREETYPE_PROPERTIES=pcf:no-long-family-names=1 fc-cache -fsv
+
+The controllable properties are listed in the section "Controlling FreeType
+Modules" in the reference's table of contents
+(/usr/local/share/doc/freetype2/reference/index.html, if documentation was installed).
+=====
+Message from wayland-1.26.0_1:
+
+--
+Wayland requires XDG_RUNTIME_DIR to be defined to a path that will
+contain "wayland-%d" unix(4) sockets. This is usually handled by
+consolekit2 (via ck-launch-session) or pam_xdg (via login).
+=====
+Message from libxkbcommon-1.13.2_1:
+
+--
+If arrow keys don't work under X11 switch to legacy rules e.g.,
+
+For sh/bash/ksh/zsh run and (optionally) add into ~/.profile:
+  export XKB_DEFAULT_RULES=xorg
+
+For csh/tcsh run and (optionally) add into ~/.login:
+  setenv XKB_DEFAULT_RULES xorg
+=====
+Message from gcc14-14.2.0_8:
+
+--
+To ensure binaries built with this toolchain find appropriate versions
+of the necessary run-time libraries, you may want to link using
+
+  -Wl,-rpath=/usr/local/lib/gcc14
+
+For ports leveraging USE_GCC, USES=compiler, or USES=fortran this happens
+transparently.
+=====
+Message from boost-libs-1.92.0:
+
+--
+You have built the Boost library with thread support.
+
+Don't forget to add -pthread to your linker options when
+linking your code.
+=====
+Message from python312-3.12.16_1:
+
+--
+Note that some standard Python modules are provided as separate ports
+as they require additional dependencies. They are available as:
+
+py312-gdbm       databases/py-gdbm@py312
+py312-sqlite3    databases/py-sqlite3@py312
+py312-tkinter    x11-toolkits/py-tkinter@py312
+=====
+Message from py312-boost-libs-1.92.0:
+
+--
+You have built the Boost library with thread support.
+
+Don't forget to add -pthread to your linker options when
+linking your code.
+=====
+Message from jackit-1.9.22_4:
+
+--
+The new JACK server comes with a DBUS control interface:
+
+$ jack_control help
+$ jack_control ds oss
+$ jack_control dp
+$ jack_control dps rate 48000
+$ jack_control dps wordlength 16
+$ jack_control dps capture /dev/dsp0
+$ jack_control dps playback /dev/dsp0
+$ jack_control eps realtime False
+$ jack_control start
+
+To use real-time priority for JACK server and clients, load the mac_priority(4)
+module and add the JACK user to the realtime group.
+
+Memory locking has to be allowed in /etc/login.conf or ~/.login_conf. Set the
+resource limit ":memorylocked=unlimited:" and don't forget to run
+
+# cap_mkdb /etc/login.conf
+
+It's still possible to start JACK server as an RC service for a dedicated user.
+Note that only one JACK server can be run at a time. An /etc/rc.conf example:
+
+jackd_enable="YES"
+jackd_user="joe"
+jackd_args="--no-realtime -doss -r48000 -p1024 -w16 \
+            --capture /dev/dsp0 --playback /dev/dsp0"
+
+Official JACK example clients and tools are available as jack-example-tools.
+
+JACK 1.9.22 introduces a latency correction fix.
+Latency correction parameters have to be measured again after an update.
+=====
+Message from libjxl-0.13.0_1:
+
+--
+Additional packages recommended for new users:
+- imlib2-jxl (e.g., feh, scrot)
+- kf5-kimageformats (e.g., nomacs, flameshot, skanlite)
+- gimp-jxl-plugin
+=====
+Message from pulseaudio-17.0_8:
+
+--
+Pulseaudio tries to determine default values for FreeBSD OSS driver at first
+start, based on /dev/sndstat output. The hw.snd.default_unit sysctl may affect
+these values, but restart of the Pulseaudio might be needed to rescan it again,
+e.g. `pacmd exit`.
+
+Pulseaudio has separate input and output configure lines. You can change them
+with using following commands:
+
+To change the default sink (output):
+# pacmd set-default-sink 3
+To change the default source (input):
+# pacmd set-default-source 3
+
+This can also be set in /usr/local/etc/pulse/default.pa
+
+Replace the number '3' with the new default you want to set.
+
+The audio/freedesktop-sound-theme is needed if the default sound files
+are uncommented in the /usr/local/etc/pulse/default.pa file.
+=====
+Message from xorg-server-21.1.26_1,1:
+
+--
+Xorg-server has been installed.
+
+If your kernel is compiled with the EVDEV_SUPPORT option enabled
+(default starting from FreeBSD 12.1) it is recommended to enable evdev mode in
+pointer device drivers like ums(4) and psm(4). This will give improvements like
+better tilt wheel support for mice and centralized gesture support via
+xf86-input-synaptics or libinput drivers for touchpads.
+
+This is also needed for PS/2 devices to be properly detected by Xorg when
+moused service is disabled in /etc/rc.conf and kernel is compiled with
+EVDEV_SUPPORT.
+
+To enable evdev in such a device, run the following:
+
+# sysctl kern.evdev.rcpt_mask=6
+
+To make it persistent across reboots, add the following to /etc/sysctl.conf:
+
+kern.evdev.rcpt_mask=6
+
+In case you're using a serial mouse or any other mouse that *only* works over
+sysmouse(4) and moused(8) on an evdev enabled kernel, please run this:
+
+# sysctl kern.evdev.rcpt_mask=3
+
+To make it persistent across reboots, add to this /etc/sysctl.conf:
+
+kern.evdev.rcpt_mask=3
+=====
+Message from xterm-411_1:
+
+--
+You installed xterm with wide chars support. This introduces some limitations
+comparing to the plain single chars version: this version of xterm will use
+UTF-8 charset for selection buffers, breaking 8-bit copy/paste support unless
+you are using UTF-8 or ISO8859-1 locale. If you want 8-bit charset selections to
+work as before, use "eightBitSelectTypes" XTerm resource setting.
+
+For further information refer to the SELECT/PASTE section of xterm(1) manual
+page.
+pkg install total seconds: 688
+python3-3_4
+openbox-3.6_14
+chromium-159.0.8154.58
+moonrise_enable:  -> YES
+moonrise_desktop_enable:  -> YES
+dbus_enable:  -> YES
+sshd_enable: YES -> YES
+native modules import OK
+{
+  "ok": true,
+  "backend": "openzfs",
+  "dataset": "zroot/moonrise",
+  "registry_ok": true,
+  "snapshots_checked": 0
+}
+Provision complete (native-zfs daemon + supervised web + non-root moonrise session). Starting services...
+Cannot 'start' moonrise. Set moonrise_enable to YES in /etc/rc.conf or use 'onestart' instead of 'start'.
+Cannot 'start' moonrise_desktop. Set moonrise_desktop_enable to YES in /etc/rc.conf or use 'onestart' instead of 'start'.
+[GUEST provision-target-phase34] rc=0 (891.72s) log=006-provision-target-phase34.log
+PHASE34 build FAILED: Root SSH unexpectedly succeeded despite PermitRootLogin no.
+Traceback (most recent call last):
+  File "/home/runner/work/moonrise-phase1-ci/moonrise-phase1-ci/vm/scripts/phase34_build_and_verify.py", line 1264, in main
+    summary = run_build(ctx)
+              ^^^^^^^^^^^^^^
+  File "/home/runner/work/moonrise-phase1-ci/moonrise-phase1-ci/vm/scripts/phase34_build_and_verify.py", line 507, in run_build
+    raise RuntimeError('Root SSH unexpectedly succeeded despite PermitRootLogin no.')
+RuntimeError: Root SSH unexpectedly succeeded despite PermitRootLogin no.

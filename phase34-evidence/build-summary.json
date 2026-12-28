@@ -1,0 +1,36 @@
+{
+  "stage": "build",
+  "all_passed": false,
+  "host_environment": {
+    "uname": "Linux runnervm0bzw9 7.0.0-1020-azure #21~24.04.2-Ubuntu SMP PREEMPT Tue Nov 10 01:19:17 UTC 2026 aarch64 aarch64 aarch64 GNU/Linux",
+    "nproc": "4",
+    "free_h": "total        used        free      shared  buff/cache   available\nMem:            15Gi       1.2Gi        12Gi        48Mi       2.5Gi        14Gi\nSwap:          3.0Gi          0B       3.0Gi",
+    "df_h": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/root       145G   40G  106G  28% /",
+    "qemu_version": [
+      "QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.20)",
+      "Copyright (c) 2003-2023 Fabrice Bellard and the QEMU Project developers"
+    ],
+    "kvm_present": false,
+    "accelerator": "tcg,thread=multi (software emulation on ARM64 runner)",
+    "python_version": "3.12.3 (main, Nov 25 2026, 18:13:16) [GCC 13.3.0]"
+  },
+  "timings": {
+    "base_boot_to_ssh_seconds_tcg": 122.31,
+    "base_boot_to_login_prompt_seconds_tcg": "111.287",
+    "provision_total_seconds_tcg": 891.72
+  },
+  "image_sources": {
+    "official_url": "https://download.freebsd.org/releases/VM-IMAGES/15.2-RELEASE/aarch64/Latest/FreeBSD-15.2-RELEASE-arm64-aarch64-zfs.qcow2.xz",
+    "official_qcow2_xz_sha256_actual": "757bcdf99c581ac022abc3b8a19ca58df68bbea4cdc64edf9cee6522edceff64",
+    "official_qcow2_xz_sha256_phase2_reference": "757bcdf99c581ac022abc3b8a19ca58df68bbea4cdc64edf9cee6522edceff64",
+    "official_archive_sha256_verified_by_download_script": true,
+    "official_archive_sha256_matches_phase2": true,
+    "decompressed_base_qcow2_sha256": "e451a7b7e3030826bfa0248b5b0b42ac37767ab46356fe629c579b35eb6a50ab",
+    "decompressed_base_qcow2_bytes": 2505113600,
+    "virtual_size_before_resize": 6476595200,
+    "virtual_size_after_resize": 21474836480
+  },
+  "guest_baseline_raw": "FreeBSD freebsd 15.2-RELEASE FreeBSD 15.2-RELEASE releng/15.2-n286809-188a89823921 GENERIC arm64\n15.2-RELEASE\nNAME    SIZE  ALLOC   FREE  CKPOINT  EXPANDSZ   FRAG    CAP  DEDUP    HEALTH  ALTROOT\nzroot  18.5G  2.44G  16.1G        -         -      -    13%  1.00x    ONLINE  -\nNAME                 USED  AVAIL  REFER  MOUNTPOINT\nzroot               2.44G  15.5G   424K  none\nzroot/ROOT          2.43G  15.5G   424K  none\nzroot/ROOT/default  2.43G  15.5G  2.43G  /\nzroot/home           420K  15.5G   420K  /home\nzroot/tmp            140K  15.5G   140K  /tmp\nzroot/usr           1.64M  15.5G   424K  /usr\nzroot/usr/obj        420K  15.5G   420K  /usr/obj\nzroot/usr/ports      420K  15.5G   420K  /usr/ports\nzroot/usr/src        420K  15.5G   420K  /usr/src\nzroot/var           2.25M  15.5G   424K  /var\nzroot/var/audit      428K  15.5G   428K  /var/audit\nzroot/var/crash      424K  15.5G   424K  /var/crash\nzroot/var/log        180K  15.5G   180K  /var/log\nzroot/var/mail       420K  15.5G   420K  /var/mail\nzroot/var/tmp        424K  15.5G   424K  /var/tmp\n=>      34  41942966  vtbd0  GPT  (20G)\n        34     66584      1  efi  (33M)\n     66618   2097152      2  freebsd-swap  (1.0G)\n   2163770  39779230      3  freebsd-zfs  (19G)\n\nDevice          1K-blocks     Used    Avail Capacity\n/dev/gpt/swapfs   1048576        0  1048576     0%\nFilesystem            Size    Used   Avail Capacity  Mounted on\nzroot/ROOT/default     18G    2.4G     15G    14%    /\ndevfs                 1.0K      0B    1.0K     0%    /dev\n/dev/gpt/efiboot0      32M    840K     31M     3%    /boot/efi\nzroot/usr/ports        15G    420K     15G     0%    /usr/ports\nzroot/var/tmp          15G    424K     15G     0%    /var/tmp\nzroot/var/crash        15G    424K     15G     0%    /var/crash\nzroot/usr/src          15G    420K     15G     0%    /usr/src\nzroot/usr/obj          15G    420K     15G     0%    /usr/obj\nzroot/home             15G    420K     15G     0%    /home\nzroot/var/mail         15G    420K     15G     0%    /var/mail\nzroot/tmp              15G    140K     15G     0%    /tmp\nzroot/var/audit        15G    428K     15G     0%    /var/audit\nzroot/var/log          15G    180K     15G     0%    /var/log\n",
+  "initial_swap_reported": "Device          1M-blocks     Used    Avail Capacity\n/dev/gpt/swapfs      1024        0     1024     0%\n",
+  "pool_after_expand_raw": "NAME    SIZE  ALLOC   FREE  CKPOINT  EXPANDSZ   FRAG    CAP  DEDUP    HEALTH  ALTROOT\nzroot  18.5G  2.44G  16.1G        -         -      -    13%  1.00x    ONLINE  -\nFilesystem            Size    Used   Avail Capacity  Mounted on\nzroot/ROOT/default     18G    2.4G     15G    14%    /\nNAME                 USED  AVAIL  REFER  MOUNTPOINT\nzroot               2.44G  15.5G   424K  none\nzroot/ROOT          2.44G  15.5G   424K  none\nzroot/ROOT/default  2.43G  15.5G  2.43G  /\nzroot/home           420K  15.5G   420K  /home\nzroot/tmp            140K  15.5G   140K  /tmp\nzroot/usr           1.64M  15.5G   424K  /usr\nzroot/usr/obj        420K  15.5G   420K  /usr/obj\nzroot/usr/ports      420K  15.5G   420K  /usr/ports\nzroot/usr/src        420K  15.5G   420K  /usr/src\nzroot/var           2.25M  15.5G   424K  /var\nzroot/var/audit      428K  15.5G   428K  /var/audit\nzroot/var/crash      424K  15.5G   424K  /var/crash\nzroot/var/log        180K  15.5G   180K  /var/log\nzroot/var/mail       420K  15.5G   420K  /var/mail\nzroot/var/tmp        424K  15.5G   424K  /var/tmp\n"
+}

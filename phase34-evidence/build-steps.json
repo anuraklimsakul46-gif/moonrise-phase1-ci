@@ -1,0 +1,50 @@
+[
+  {
+    "label": "guest-baseline-info",
+    "rc": 0,
+    "duration_s": 3.3,
+    "timeout_hit": false,
+    "log_file": "001-guest-baseline-info.log",
+    "command": "uname -a; freebsd-version; zpool list; zfs list; gpart show vtbd0; swapinfo || true; df -h"
+  },
+  {
+    "label": "check-swap",
+    "rc": 0,
+    "duration_s": 2.79,
+    "timeout_hit": false,
+    "log_file": "002-check-swap.log",
+    "command": "swapinfo -m 2>/dev/null || swapinfo 2>/dev/null || true"
+  },
+  {
+    "label": "prepare-src-dir",
+    "rc": 0,
+    "duration_s": 2.82,
+    "timeout_hit": false,
+    "log_file": "003-prepare-src-dir.log",
+    "command": "rm -rf /root/moonrise-src && mkdir -p /root/moonrise-src"
+  },
+  {
+    "label": "expand-root-gpt-zpool",
+    "rc": 0,
+    "duration_s": 4.23,
+    "timeout_hit": false,
+    "log_file": "004-expand-root-gpt-zpool.log",
+    "command": "sh /root/moonrise-src/vm/scripts/guest-expand-root.sh"
+  },
+  {
+    "label": "zpool-after-expand",
+    "rc": 0,
+    "duration_s": 3.12,
+    "timeout_hit": false,
+    "log_file": "005-zpool-after-expand.log",
+    "command": "zpool list; df -h /; zfs list"
+  },
+  {
+    "label": "provision-target-phase34",
+    "rc": 0,
+    "duration_s": 891.72,
+    "timeout_hit": false,
+    "log_file": "006-provision-target-phase34.log",
+    "command": "MOONRISE_PROVISION=YES MFS_DATASET=zroot/moonrise sh /root/moonrise-src/vm/scripts/provision-target.sh"
+  }
+]

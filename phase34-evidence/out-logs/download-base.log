@@ -1,0 +1,43 @@
+$ sh /home/runner/work/moonrise-phase1-ci/moonrise-phase1-ci/vm/scripts/download-base.sh ...
+Downloading official FreeBSD image: https://download.freebsd.org/releases/VM-IMAGES/15.2-RELEASE/aarch64/Latest/FreeBSD-15.2-RELEASE-arm64-aarch64-zfs.qcow2.xz
+Archive SHA-256 verified: 757bcdf99c581ac022abc3b8a19ca58df68bbea4cdc64edf9cee6522edceff64  FreeBSD-15.2-RELEASE-arm64-aarch64-zfs.qcow2.xz
+Verified decompressed artifact: /tmp/moonrise-p34/work/cache/FreeBSD-15.2-arm64-zfs.qcow2 (SHA-256 e451a7b7e3030826bfa0248b5b0b42ac37767ab46356fe629c579b35eb6a50ab)
+image: /tmp/moonrise-p34/work/cache/FreeBSD-15.2-arm64-zfs.qcow2
+file format: qcow2
+virtual size: 6.03 GiB (6476595200 bytes)
+disk size: 2.16 GiB
+cluster_size: 65536
+Format specific information:
+    compat: 0.10
+    compression type: zlib
+    refcount bits: 16
+Child node '/file':
+    filename: /tmp/moonrise-p34/work/cache/FreeBSD-15.2-arm64-zfs.qcow2
+    protocol type: file
+    file length: 2.33 GiB (2505113600 bytes)
+    disk size: 2.16 GiB
+
+--- stderr ---
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
+  1  569M    1 11.2M    0     0  14.6M      0  0:00:38 --:--:--  0:00:38 14.6M
+  3  569M    3 17.0M    0     0  9924k      0  0:00:58  0:00:01  0:00:57 9922k
+  5  569M    5 32.2M    0     0  11.6M      0  0:00:48  0:00:02  0:00:46 11.6M
+  9  569M    9 56.5M    0     0  15.0M      0  0:00:37  0:00:03  0:00:34 15.0M
+ 15  569M   15 89.9M    0     0  18.8M      0  0:00:30  0:00:04  0:00:26 18.8M
+ 23  569M   23  132M    0     0  22.9M      0  0:00:24  0:00:05  0:00:19 24.2M
+ 32  569M   32  183M    0     0  27.1M      0  0:00:20  0:00:06  0:00:14 33.3M
+ 42  569M   42  242M    0     0  31.2M      0  0:00:18  0:00:07  0:00:11 42.0M
+ 54  569M   54  308M    0     0  35.2M      0  0:00:16  0:00:08  0:00:08 50.4M
+ 66  569M   66  378M    0     0  38.8M      0  0:00:14  0:00:09  0:00:05 57.7M
+ 73  569M   73  418M    0     0  38.8M      0  0:00:14  0:00:10  0:00:04 57.1M
+ 80  569M   80  458M    0     0  38.9M      0  0:00:14  0:00:11  0:00:03 54.9M
+ 90  569M   90  515M    0     0  40.4M      0  0:00:14  0:00:12  0:00:02 54.6M
+100  569M  100  569M    0     0  41.8M      0  0:00:13  0:00:13 --:--:-- 53.8M
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
+100  1538  100  1538    0     0  29950      0 --:--:-- --:--:-- --:--:-- 30156
