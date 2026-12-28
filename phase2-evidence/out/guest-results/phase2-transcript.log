@@ -1,0 +1,923 @@
+=== ENVIRONMENT AND POOL SETUP ===
+
+$ uname -a
+[rc=0, duration=0.08s]
+--- stdout ---
+FreeBSD freebsd 15.2-RELEASE FreeBSD 15.2-RELEASE releng/15.2-n286809-188a89823921 GENERIC arm64
+
+$ freebsd-version
+[rc=0, duration=0.095s]
+--- stdout ---
+15.2-RELEASE
+
+$ uname -m
+[rc=0, duration=0.072s]
+--- stdout ---
+arm64
+
+$ zfs version  # OpenZFS version in guest
+[rc=0, duration=0.125s]
+--- stdout ---
+zfs-2.4.4-1-FreeBSD_g71a9f9578
+zfs-kmod-2.4.4-1-FreeBSD_g71a9f9578
+
+$ /usr/local/bin/python3 --version
+[rc=0, duration=0.112s]
+--- stdout ---
+Python 3.12.16
+
+$ pkg config abi  # pkg ABI string on FreeBSD 15.2
+[rc=0, duration=0.192s]
+--- stdout ---
+FreeBSD:15:aarch64
+
+$ zpool list  # Pools before creating test pool (must contain zroot, not test pool)
+[rc=0, duration=0.133s]
+--- stdout ---
+NAME    SIZE  ALLOC   FREE  CKPOINT  EXPANDSZ   FRAG    CAP  DEDUP    HEALTH  ALTROOT
+zroot  4.50G  2.83G  1.67G        -         -     5%    62%  1.00x    ONLINE  -
+
+$ zfs list  # ZFS datasets before test setup
+[rc=0, duration=0.273s]
+--- stdout ---
+NAME                 USED  AVAIL  REFER  MOUNTPOINT
+zroot               2.82G  1.54G   424K  none
+zroot/ROOT          2.81G  1.54G   424K  none
+zroot/ROOT/default  2.81G  1.54G  2.81G  /
+zroot/home           420K  1.54G   420K  /home
+zroot/tmp            140K  1.54G   140K  /tmp
+zroot/usr           1.64M  1.54G   424K  /usr
+zroot/usr/obj        420K  1.54G   420K  /usr/obj
+zroot/usr/ports      420K  1.54G   420K  /usr/ports
+zroot/usr/src        420K  1.54G   420K  /usr/src
+zroot/var           2.25M  1.54G   424K  /var
+zroot/var/audit      428K  1.54G   428K  /var/audit
+zroot/var/crash      424K  1.54G   424K  /var/crash
+zroot/var/log        188K  1.54G   188K  /var/log
+zroot/var/mail       420K  1.54G   420K  /var/mail
+zroot/var/tmp        424K  1.54G   424K  /var/tmp
+
+--- Creating sparse file-backed vdev (1 GiB) and mrtestpool ---
+
+$ ls -lh /var/tmp/mrtestpool.vdev
+[rc=0, duration=0.092s]
+--- stdout ---
+-rw-r--r--  1 root wheel  1.0G Dec 28 13:19 /var/tmp/mrtestpool.vdev
+
+$ zpool create -O mountpoint=/var/tmp/mrtestpool mrtestpool /var/tmp/mrtestpool.vdev
+[rc=0, duration=0.459s]
+
+$ zfs create mrtestpool/moonrise
+[rc=0, duration=0.228s]
+
+$ zfs create mrtestpool/outside
+[rc=0, duration=0.213s]
+
+$ zpool list
+[rc=0, duration=0.14s]
+--- stdout ---
+NAME         SIZE  ALLOC   FREE  CKPOINT  EXPANDSZ   FRAG    CAP  DEDUP    HEALTH  ALTROOT
+mrtestpool   960M   305K   960M        -         -     3%     0%  1.00x    ONLINE  -
+zroot       4.50G  2.83G  1.67G        -         -     5%    62%  1.00x    ONLINE  -
+
+$ zpool list -H -p -o name,size,alloc,free
+[rc=0, duration=0.131s]
+--- stdout ---
+mrtestpool	1006632960	312320	1006320640
+zroot	4831838208	3041738752	1790099456
+
+$ zfs list -o name,mountpoint,used,avail
+[rc=0, duration=0.231s]
+--- stdout ---
+NAME                 MOUNTPOINT                     USED  AVAIL
+mrtestpool           /var/tmp/mrtestpool            198K   832M
+mrtestpool/moonrise  /var/tmp/mrtestpool/moonrise    24K   832M
+mrtestpool/outside   /var/tmp/mrtestpool/outside     24K   832M
+zroot                none                          2.82G  1.54G
+zroot/ROOT           none                          2.81G  1.54G
+zroot/ROOT/default   /                             2.81G  1.54G
+zroot/home           /home                          420K  1.54G
+zroot/tmp            /tmp                           140K  1.54G
+zroot/usr            /usr                          1.64M  1.54G
+zroot/usr/obj        /usr/obj                       420K  1.54G
+zroot/usr/ports      /usr/ports                     420K  1.54G
+zroot/usr/src        /usr/src                       420K  1.54G
+zroot/var            /var                          3.48M  1.54G
+zroot/var/audit      /var/audit                     428K  1.54G
+zroot/var/crash      /var/crash                     424K  1.54G
+zroot/var/log        /var/log                       188K  1.54G
+zroot/var/mail       /var/mail                      420K  1.54G
+zroot/var/tmp        /var/tmp                      1.64M  1.54G
+
+$ zfs get mountpoint mrtestpool mrtestpool/moonrise mrtestpool/outside
+[rc=0, duration=0.136s]
+--- stdout ---
+NAME                 PROPERTY    VALUE                         SOURCE
+mrtestpool           mountpoint  /var/tmp/mrtestpool           local
+mrtestpool/moonrise  mountpoint  /var/tmp/mrtestpool/moonrise  inherited from mrtestpool
+mrtestpool/outside   mountpoint  /var/tmp/mrtestpool/outside   inherited from mrtestpool
+
+$ zfs get -H -o value mountpoint mrtestpool/moonrise
+[rc=0, duration=0.135s]
+--- stdout ---
+/var/tmp/mrtestpool/moonrise
+
+$ zfs get -H -o value mountpoint mrtestpool/outside
+[rc=0, duration=0.133s]
+--- stdout ---
+/var/tmp/mrtestpool/outside
+
+$ zfs snapshot mrtestpool/outside@keep-me  # Create external snapshot outside MFS dataset
+[rc=0, duration=0.171s]
+
+=== ITEM 1: create-snapshot produces real ZFS snapshots ===
+
+$ mfs --json create-snapshot 'Pinned Update Recovery' --kind update --pinned
+[rc=0, duration=2.536s]
+--- stdout ---
+{
+  "snapshot_id": "mrtestpool/moonrise@update-20261228-131916",
+  "label": "Pinned Update Recovery",
+  "kind": "update",
+  "status": "Pinned",
+  "unique_gb": 0.0,
+  "created_at": "2026-12-28T13:19:17.208944+00:00",
+  "cleanup_at": null,
+  "id": "mrtestpool/moonrise@update-20261228-131916",
+  "zfs_name": "mrtestpool/moonrise@update-20261228-131916",
+  "referenced_gb": 0.0
+}
+
+$ mfs --json create-snapshot 'Future Pending Keep' --kind futurep --cleanup-after 1800
+[rc=0, duration=2.103s]
+--- stdout ---
+{
+  "snapshot_id": "mrtestpool/moonrise@futurep-20261228-131919",
+  "label": "Future Pending Keep",
+  "kind": "futurep",
+  "status": "Pending Cleanup",
+  "unique_gb": 0.0,
+  "created_at": "2026-12-28T13:19:20.053957+00:00",
+  "cleanup_at": 1798465760,
+  "id": "mrtestpool/moonrise@futurep-20261228-131919",
+  "zfs_name": "mrtestpool/moonrise@futurep-20261228-131919",
+  "referenced_gb": 0.1
+}
+
+$ mfs --json create-snapshot 'Active Daily Keep' --kind activekeep
+[rc=0, duration=2.18s]
+--- stdout ---
+{
+  "snapshot_id": "mrtestpool/moonrise@activekeep-20261228-131922",
+  "label": "Active Daily Keep",
+  "kind": "activekeep",
+  "status": "Active",
+  "unique_gb": 0.0,
+  "created_at": "2026-12-28T13:19:23.174390+00:00",
+  "cleanup_at": null,
+  "id": "mrtestpool/moonrise@activekeep-20261228-131922",
+  "zfs_name": "mrtestpool/moonrise@activekeep-20261228-131922",
+  "referenced_gb": 0.1
+}
+
+$ mfs --json create-snapshot 'Due Pending One' --kind dueone --cleanup-after 3600
+[rc=0, duration=2.663s]
+--- stdout ---
+{
+  "snapshot_id": "mrtestpool/moonrise@dueone-20261228-131927",
+  "label": "Due Pending One",
+  "kind": "dueone",
+  "status": "Pending Cleanup",
+  "unique_gb": 0.0,
+  "created_at": "2026-12-28T13:19:27.710535+00:00",
+  "cleanup_at": 1798467567,
+  "id": "mrtestpool/moonrise@dueone-20261228-131927",
+  "zfs_name": "mrtestpool/moonrise@dueone-20261228-131927",
+  "referenced_gb": 0.2
+}
+
+$ mfs --json create-snapshot 'Due Pending Two' --kind duetwo --cleanup-after 0
+[rc=0, duration=1.987s]
+--- stdout ---
+{
+  "snapshot_id": "mrtestpool/moonrise@duetwo-20261228-131931",
+  "label": "Due Pending Two",
+  "kind": "duetwo",
+  "status": "Pending Cleanup",
+  "unique_gb": 0.0,
+  "created_at": "2026-12-28T13:19:31.829226+00:00",
+  "cleanup_at": 1798463971,
+  "id": "mrtestpool/moonrise@duetwo-20261228-131931",
+  "zfs_name": "mrtestpool/moonrise@duetwo-20261228-131931",
+  "referenced_gb": 0.2
+}
+
+$ zfs list -o name,used,avail,refer
+[rc=0, duration=0.233s]
+--- stdout ---
+NAME                  USED  AVAIL  REFER
+mrtestpool            208M   624M    24K
+mrtestpool/moonrise   208M   624M   144M
+mrtestpool/outside     24K   624M    24K
+zroot                3.02G  1.34G   424K
+zroot/ROOT           2.81G  1.34G   424K
+zroot/ROOT/default   2.81G  1.34G  2.81G
+zroot/home            420K  1.34G   420K
+zroot/tmp             140K  1.34G   140K
+zroot/usr            1.64M  1.34G   424K
+zroot/usr/obj         420K  1.34G   420K
+zroot/usr/ports       420K  1.34G   420K
+zroot/usr/src         420K  1.34G   420K
+zroot/var             212M  1.34G   424K
+zroot/var/audit       428K  1.34G   428K
+zroot/var/crash       424K  1.34G   424K
+zroot/var/log         188K  1.34G   188K
+zroot/var/mail        420K  1.34G   420K
+zroot/var/tmp         210M  1.34G   210M
+
+$ zfs list -H -t snapshot -o name -r mrtestpool/moonrise  # List ZFS snapshots under mrtestpool/moonrise
+[rc=0, duration=0.132s]
+--- stdout ---
+mrtestpool/moonrise@update-20261228-131916
+mrtestpool/moonrise@futurep-20261228-131919
+mrtestpool/moonrise@activekeep-20261228-131922
+mrtestpool/moonrise@dueone-20261228-131927
+mrtestpool/moonrise@duetwo-20261228-131931
+CHECK 1 expected subset present: True
+
+=== ITEM 2: schedule-cleanup Pending state and Pinned rejection ===
+
+$ mfs --json snapshot-info mrtestpool/moonrise@dueone-20261228-131927
+[rc=0, duration=1.83s]
+--- stdout ---
+{
+  "snapshot_id": "mrtestpool/moonrise@dueone-20261228-131927",
+  "label": "Due Pending One",
+  "kind": "dueone",
+  "status": "Pending Cleanup",
+  "unique_gb": 0.0,
+  "created_at": "2026-12-28T13:19:27.710535+00:00",
+  "cleanup_at": 1798467567,
+  "id": "mrtestpool/moonrise@dueone-20261228-131927",
+  "zfs_name": "mrtestpool/moonrise@dueone-20261228-131927",
+  "referenced_gb": 0.2
+}
+
+$ mfs --json schedule-cleanup mrtestpool/moonrise@dueone-20261228-131927 --after 0
+[rc=0, duration=1.99s]
+--- stdout ---
+{
+  "snapshot_id": "mrtestpool/moonrise@dueone-20261228-131927",
+  "label": "Due Pending One",
+  "kind": "dueone",
+  "status": "Pending Cleanup",
+  "unique_gb": 0.0,
+  "created_at": "2026-12-28T13:19:27.710535+00:00",
+  "cleanup_at": 1798463977,
+  "id": "mrtestpool/moonrise@dueone-20261228-131927",
+  "zfs_name": "mrtestpool/moonrise@dueone-20261228-131927",
+  "referenced_gb": 0.2
+}
+
+$ mfs schedule-cleanup mrtestpool/moonrise@update-20261228-131916 --after 0  # Pinned schedule MUST fail
+[rc=2, duration=1.866s]
+--- stderr ---
+mfs: permission policy rejected operation: Refusing to schedule Pinned snapshot for cleanup: mrtestpool/moonrise@update-20261228-131916
+
+$ mfs --json snapshot-info mrtestpool/moonrise@update-20261228-131916
+[rc=0, duration=1.769s]
+--- stdout ---
+{
+  "snapshot_id": "mrtestpool/moonrise@update-20261228-131916",
+  "label": "Pinned Update Recovery",
+  "kind": "update",
+  "status": "Pinned",
+  "unique_gb": 0.0,
+  "created_at": "2026-12-28T13:19:17.208944+00:00",
+  "cleanup_at": null,
+  "id": "mrtestpool/moonrise@update-20261228-131916",
+  "zfs_name": "mrtestpool/moonrise@update-20261228-131916",
+  "referenced_gb": 0.0
+}
+
+$ mfs schedule-cleanup mrtestpool/outside@keep-me --after 0  # Outside dataset schedule MUST fail
+[rc=1, duration=1.653s]
+--- stderr ---
+mfs: 'Snapshot not found or ambiguous: mrtestpool/outside@keep-me'
+
+$ zfs list -H -t snapshot -o name -r mrtestpool/outside  # List ZFS snapshots under mrtestpool/outside
+[rc=0, duration=0.133s]
+--- stdout ---
+mrtestpool/outside@keep-me
+
+=== ITEM 3: compact --pending-only defaults to preview only ===
+
+$ zfs list -H -t snapshot -o name -r mrtestpool/moonrise  # List ZFS snapshots under mrtestpool/moonrise
+[rc=0, duration=0.134s]
+--- stdout ---
+mrtestpool/moonrise@update-20261228-131916
+mrtestpool/moonrise@futurep-20261228-131919
+mrtestpool/moonrise@activekeep-20261228-131922
+mrtestpool/moonrise@dueone-20261228-131927
+mrtestpool/moonrise@duetwo-20261228-131931
+
+$ mfs --json compact --pending-only  # Preview compact (no --apply)
+[rc=0, duration=1.768s]
+--- stdout ---
+{
+  "applied": false,
+  "completed": true,
+  "count": 2,
+  "reclaimed_gb": 0.0,
+  "snapshots": [
+    "mrtestpool/moonrise@dueone-20261228-131927",
+    "mrtestpool/moonrise@duetwo-20261228-131931"
+  ]
+}
+
+$ zfs list -H -t snapshot -o name -r mrtestpool/moonrise  # List ZFS snapshots under mrtestpool/moonrise
+[rc=0, duration=0.153s]
+--- stdout ---
+mrtestpool/moonrise@update-20261228-131916
+mrtestpool/moonrise@futurep-20261228-131919
+mrtestpool/moonrise@activekeep-20261228-131922
+mrtestpool/moonrise@dueone-20261228-131927
+mrtestpool/moonrise@duetwo-20261228-131931
+
+$ mfs --json compact  # compact without --pending-only MUST fail
+[rc=2, duration=1.678s]
+--- stderr ---
+mfs: permission policy rejected operation: compact requires pending_only=True; Pinned and Active snapshots are protected.
+
+$ mfs --json status  # mfs status before apply
+[rc=0, duration=1.721s]
+--- stdout ---
+{
+  "container": "mrtestpool/moonrise",
+  "backend": "ZFSBackend",
+  "encrypted": true,
+  "pool": {
+    "pool": "mrtestpool",
+    "size_bytes": 1006632960,
+    "allocated_bytes": 218678272,
+    "free_bytes": 787954688,
+    "free_decimal_gb": 0.788
+  },
+  "snapshot_count": 5,
+  "pending_cleanup_count": 3,
+  "purgeable_unique_gb": 0.0,
+  "referenced_gb": 0.6,
+  "available_gb": 0.788,
+  "snapshots": [
+    {
+      "snapshot_id": "mrtestpool/moonrise@update-20261228-131916",
+      "label": "Pinned Update Recovery",
+      "kind": "update",
+      "status": "Pinned",
+      "unique_gb": 0.0,
+      "created_at": "2026-12-28T13:19:17.208944+00:00",
+      "cleanup_at": null,
+      "id": "mrtestpool/moonrise@update-20261228-131916",
+      "zfs_name": "mrtestpool/moonrise@update-20261228-131916",
+      "referenced_gb": 0.0
+    },
+    {
+      "snapshot_id": "mrtestpool/moonrise@futurep-20261228-131919",
+      "label": "Future Pending Keep",
+      "kind": "futurep",
+      "status": "Pending Cleanup",
+      "unique_gb": 0.0,
+      "created_at": "2026-12-28T13:19:20.053957+00:00",
+      "cleanup_at": 1798465760,
+      "id": "mrtestpool/moonrise@futurep-20261228-131919",
+      "zfs_name": "mrtestpool/moonrise@futurep-20261228-131919",
+      "referenced_gb": 0.1
+    },
+    {
+      "snapshot_id": "mrtestpool/moonrise@activekeep-20261228-131922",
+      "label": "Active Daily Keep",
+      "kind": "activekeep",
+      "status": "Active",
+      "unique_gb": 0.0,
+      "created_at": "2026-12-28T13:19:23.174390+00:00",
+      "cleanup_at": null,
+      "id": "mrtestpool/moonrise@activekeep-20261228-131922",
+      "zfs_name": "mrtestpool/moonrise@activekeep-20261228-131922",
+      "referenced_gb": 0.1
+    },
+    {
+      "snapshot_id": "mrtestpool/moonrise@dueone-20261228-131927",
+      "label": "Due Pending One",
+      "kind": "dueone",
+      "status": "Pending Cleanup",
+      "unique_gb": 0.0,
+      "created_at": "2026-12-28T13:19:27.710535+00:00",
+      "cleanup_at": 1798463977,
+      "id": "mrtestpool/moonrise@dueone-20261228-131927",
+      "zfs_name": "mrtestpool/moonrise@dueone-20261228-131927",
+      "referenced_gb": 0.2
+    },
+    {
+      "snapshot_id": "mrtestpool/moonrise@duetwo-20261228-131931",
+      "label": "Due Pending Two",
+      "kind": "duetwo",
+      "status": "Pending Cleanup",
+      "unique_gb": 0.0,
+      "created_at": "2026-12-28T13:19:31.829226+00:00",
+      "cleanup_at": 1798463971,
+      "id": "mrtestpool/moonrise@duetwo-20261228-131931",
+      "zfs_name": "mrtestpool/moonrise@duetwo-20261228-131931",
+      "referenced_gb": 0.2
+    }
+  ]
+}
+
+$ zpool list -H -p -o size,alloc,free mrtestpool  # Exact pool size/alloc/free in bytes
+[rc=0, duration=0.128s]
+--- stdout ---
+1006632960	218678272	787954688
+
+$ zfs list -o name,used,refer,avail -r mrtestpool  # zfs list before apply
+[rc=0, duration=0.152s]
+--- stdout ---
+NAME                  USED  REFER  AVAIL
+mrtestpool            208M    24K   624M
+mrtestpool/moonrise   208M  80.1M   624M
+mrtestpool/outside     24K    24K   624M
+
+=== ITEM 4 & 5: compact --pending-only --apply deletes only due Pending ===
+
+$ mfs --json compact --pending-only --apply  # Apply compact pending-only
+[rc=0, duration=2.224s]
+--- stdout ---
+{
+  "applied": true,
+  "completed": true,
+  "count": 2,
+  "reclaimed_gb": 0.0,
+  "snapshots": [
+    "mrtestpool/moonrise@dueone-20261228-131927",
+    "mrtestpool/moonrise@duetwo-20261228-131931"
+  ]
+}
+
+$ zfs list -H -t snapshot -o name -r mrtestpool/moonrise  # List ZFS snapshots under mrtestpool/moonrise
+[rc=0, duration=0.135s]
+--- stdout ---
+mrtestpool/moonrise@update-20261228-131916
+mrtestpool/moonrise@futurep-20261228-131919
+mrtestpool/moonrise@activekeep-20261228-131922
+
+$ zfs list -H -t snapshot -o name -r mrtestpool  # List ZFS snapshots under mrtestpool
+[rc=0, duration=0.136s]
+--- stdout ---
+mrtestpool/moonrise@update-20261228-131916
+mrtestpool/moonrise@futurep-20261228-131919
+mrtestpool/moonrise@activekeep-20261228-131922
+mrtestpool/outside@keep-me
+
+$ zpool list -H -p -o size,alloc,free mrtestpool  # Exact pool size/alloc/free in bytes
+[rc=0, duration=0.132s]
+--- stdout ---
+1006632960	218821120	787811840
+
+$ zpool get -H -o value freeing mrtestpool  # Check OpenZFS async free queue bytes
+[rc=0, duration=0.137s]
+--- stdout ---
+0
+
+$ zpool list -H -p -o size,alloc,free mrtestpool  # Exact pool size/alloc/free in bytes
+[rc=0, duration=0.141s]
+--- stdout ---
+1006632960	151621632	855011328
+
+$ zpool get -H -o value freeing mrtestpool  # Check OpenZFS async free queue bytes
+[rc=0, duration=0.141s]
+--- stdout ---
+0
+
+$ mfs --json status  # mfs status after apply
+[rc=0, duration=1.788s]
+--- stdout ---
+{
+  "container": "mrtestpool/moonrise",
+  "backend": "ZFSBackend",
+  "encrypted": true,
+  "pool": {
+    "pool": "mrtestpool",
+    "size_bytes": 1006632960,
+    "allocated_bytes": 151621632,
+    "free_bytes": 855011328,
+    "free_decimal_gb": 0.855
+  },
+  "snapshot_count": 3,
+  "pending_cleanup_count": 1,
+  "purgeable_unique_gb": 0.0,
+  "referenced_gb": 0.2,
+  "available_gb": 0.855,
+  "snapshots": [
+    {
+      "snapshot_id": "mrtestpool/moonrise@update-20261228-131916",
+      "label": "Pinned Update Recovery",
+      "kind": "update",
+      "status": "Pinned",
+      "unique_gb": 0.0,
+      "created_at": "2026-12-28T13:19:17.208944+00:00",
+      "cleanup_at": null,
+      "id": "mrtestpool/moonrise@update-20261228-131916",
+      "zfs_name": "mrtestpool/moonrise@update-20261228-131916",
+      "referenced_gb": 0.0
+    },
+    {
+      "snapshot_id": "mrtestpool/moonrise@futurep-20261228-131919",
+      "label": "Future Pending Keep",
+      "kind": "futurep",
+      "status": "Pending Cleanup",
+      "unique_gb": 0.0,
+      "created_at": "2026-12-28T13:19:20.053957+00:00",
+      "cleanup_at": 1798465760,
+      "id": "mrtestpool/moonrise@futurep-20261228-131919",
+      "zfs_name": "mrtestpool/moonrise@futurep-20261228-131919",
+      "referenced_gb": 0.1
+    },
+    {
+      "snapshot_id": "mrtestpool/moonrise@activekeep-20261228-131922",
+      "label": "Active Daily Keep",
+      "kind": "activekeep",
+      "status": "Active",
+      "unique_gb": 0.0,
+      "created_at": "2026-12-28T13:19:23.174390+00:00",
+      "cleanup_at": null,
+      "id": "mrtestpool/moonrise@activekeep-20261228-131922",
+      "zfs_name": "mrtestpool/moonrise@activekeep-20261228-131922",
+      "referenced_gb": 0.1
+    }
+  ]
+}
+
+$ zfs list -o name,used,refer,avail -r mrtestpool  # zfs list after apply
+[rc=0, duration=0.149s]
+--- stdout ---
+NAME                  USED  REFER  AVAIL
+mrtestpool           80.4M    24K   752M
+mrtestpool/moonrise  80.1M  80.1M   752M
+mrtestpool/outside     24K    24K   752M
+
+$ zpool list -H -p -o name,size,alloc,free  # Pool exact counters after apply
+[rc=0, duration=0.145s]
+--- stdout ---
+mrtestpool	1006632960	151621632	855011328
+zroot	4831838208	3251548160	1580290048
+
+$ mfs history  # mfs history events
+[rc=0, duration=1.338s]
+--- stdout ---
+{"at": "2026-12-28T13:19:50+00:00", "snapshot": "mrtestpool/moonrise@dueone-20261228-131927", "reclaimed_gb": 0.0, "applied": true}
+{"at": "2026-12-28T13:19:50+00:00", "snapshot": "mrtestpool/moonrise@duetwo-20261228-131931", "reclaimed_gb": 0.0, "applied": true}
+
+$ mfs verify
+[rc=0, duration=1.943s]
+--- stdout ---
+{
+  "ok": true,
+  "backend": "openzfs",
+  "dataset": "mrtestpool/moonrise",
+  "registry_ok": true,
+  "snapshots_checked": 3
+}
+
+$ /bin/sh -c 'clear > /dev/console; echo '"'"'=== Moonrise Phase 2 real OpenZFS proof ==='"'"' > /dev/console; zfs list -t snapshot -r mrtestpool > /dev/console; mfs status > /dev/console'
+[rc=0, duration=2.129s]
+
+=== ITEM 6: MRPackage sandbox prefix tests ===
+
+$ mrpkg generate-key /root/phase2-work/mrpkg/dev.key
+[rc=0, duration=1.551s]
+--- stdout ---
+{
+  "key": "/root/phase2-work/mrpkg/dev.key",
+  "mode": "0600"
+}
+
+$ mrpkg generate-key /root/phase2-work/mrpkg/wrong.key
+[rc=0, duration=1.272s]
+--- stdout ---
+{
+  "key": "/root/phase2-work/mrpkg/wrong.key",
+  "mode": "0600"
+}
+
+$ ls -l /root/phase2-work/mrpkg/dev.key /root/phase2-work/mrpkg/wrong.key
+[rc=0, duration=0.098s]
+--- stdout ---
+-rw-------  1 root wheel 32 Dec 28 13:20 /root/phase2-work/mrpkg/dev.key
+-rw-------  1 root wheel 32 Dec 28 13:20 /root/phase2-work/mrpkg/wrong.key
+
+$ mrpkg build --manifest /root/phase2-work/mrpkg/engine-manifest.json --payload /root/phase2-work/mrpkg/engine-payload --output /root/phase2-work/mrpkg/engine.mrpkg --key /root/phase2-work/mrpkg/dev.key
+[rc=0, duration=1.288s]
+--- stdout ---
+{
+  "built": "/root/phase2-work/mrpkg/engine.mrpkg"
+}
+
+$ mrpkg build --manifest /root/phase2-work/mrpkg/editor-manifest.json --payload /root/phase2-work/mrpkg/editor-payload --output /root/phase2-work/mrpkg/editor.mrpkg --key /root/phase2-work/mrpkg/dev.key
+[rc=0, duration=1.425s]
+--- stdout ---
+{
+  "built": "/root/phase2-work/mrpkg/editor.mrpkg"
+}
+
+$ mrpkg install /root/phase2-work/mrpkg/editor.mrpkg --prefix /root/phase2-work/sandbox-prefix --key /root/phase2-work/mrpkg/dev.key  # Install app before dependency MUST fail
+[rc=1, duration=1.518s]
+--- stderr ---
+mrpkg: Missing dependency: engine (>=1.0.0)
+
+$ mrpkg verify /root/phase2-work/mrpkg/editor.mrpkg --key /root/phase2-work/mrpkg/wrong.key  # Wrong key verify MUST fail
+[rc=1, duration=1.566s]
+--- stderr ---
+mrpkg: Package signature or developer key is invalid.
+
+$ mrpkg install /root/phase2-work/mrpkg/editor.mrpkg --prefix /root/phase2-work/sandbox-prefix --key /root/phase2-work/mrpkg/wrong.key  # Wrong key install MUST fail
+[rc=1, duration=1.355s]
+--- stderr ---
+mrpkg: Package signature or developer key is invalid.
+
+$ mrpkg verify /root/phase2-work/mrpkg/tampered.mrpkg --key /root/phase2-work/mrpkg/dev.key  # Tampered verify MUST fail
+[rc=1, duration=1.361s]
+--- stderr ---
+mrpkg: Payload digest mismatch: Contents/Info.txt
+
+$ mrpkg install /root/phase2-work/mrpkg/tampered.mrpkg --prefix /root/phase2-work/sandbox-prefix --key /root/phase2-work/mrpkg/dev.key  # Tampered install MUST fail
+[rc=1, duration=1.52s]
+--- stderr ---
+mrpkg: Payload digest mismatch: Contents/Info.txt
+
+$ mrpkg install /root/phase2-work/mrpkg/engine.mrpkg --prefix /root/phase2-work/sandbox-prefix --key /root/phase2-work/mrpkg/dev.key
+[rc=0, duration=1.381s]
+--- stdout ---
+{
+  "installed": "engine",
+  "version": "1.2.0",
+  "path": "/root/phase2-work/sandbox-prefix/Applications/Engine.app"
+}
+
+$ mrpkg install /root/phase2-work/mrpkg/editor.mrpkg --prefix /root/phase2-work/sandbox-prefix --key /root/phase2-work/mrpkg/dev.key
+[rc=0, duration=1.295s]
+--- stdout ---
+{
+  "installed": "editor",
+  "version": "1.2.0",
+  "path": "/root/phase2-work/sandbox-prefix/Applications/Editor.app"
+}
+
+$ mrpkg remove engine --prefix /root/phase2-work/sandbox-prefix  # Removing depended-on package MUST fail
+[rc=1, duration=1.541s]
+--- stderr ---
+mrpkg: Package is required by: editor
+
+$ mrpkg remove editor --prefix /root/phase2-work/sandbox-prefix
+[rc=0, duration=1.357s]
+--- stdout ---
+{
+  "removed": "editor"
+}
+
+$ mrpkg remove engine --prefix /root/phase2-work/sandbox-prefix
+[rc=0, duration=1.206s]
+--- stdout ---
+{
+  "removed": "engine"
+}
+
+=== TEST POOL CLEANUP (only mrtestpool) ===
+
+$ zpool list  # Pools before destroying test pool
+[rc=0, duration=0.143s]
+--- stdout ---
+NAME         SIZE  ALLOC   FREE  CKPOINT  EXPANDSZ   FRAG    CAP  DEDUP    HEALTH  ALTROOT
+mrtestpool   960M  80.4M   880M        -         -     8%     8%  1.00x    ONLINE  -
+zroot       4.50G  3.03G  1.47G        -         -     3%    67%  1.00x    ONLINE  -
+
+$ zpool destroy mrtestpool  # Destroy ONLY test pool mrtestpool
+[rc=0, duration=0.285s]
+
+$ zpool list  # Pools after test pool cleanup (zroot must remain)
+[rc=0, duration=0.14s]
+--- stdout ---
+NAME    SIZE  ALLOC   FREE  CKPOINT  EXPANDSZ   FRAG    CAP  DEDUP    HEALTH  ALTROOT
+zroot  4.50G  3.03G  1.47G        -         -     3%    67%  1.00x    ONLINE  -
+
+=== SUMMARY JSON ===
+{
+  "started_unix": 1798463950,
+  "checks": {
+    "1_create_snapshot_visible_in_zfs": true,
+    "2a_schedule_cleanup_sets_pending_after_0": true,
+    "2b_pinned_schedule_rejected": true,
+    "2c_outside_dataset_schedule_rejected": true,
+    "3a_preview_does_not_delete_snapshots": true,
+    "3b_compact_without_pending_only_rejected": true,
+    "4_apply_deletes_only_due_pending_and_keeps_pinned_active_future": true,
+    "5_real_pool_free_space_increased": true,
+    "6a_key_generation_mode_0600": true,
+    "6b_missing_dependency_rejected_no_partial_install": true,
+    "6c_wrong_key_rejected": true,
+    "6d_tampering_rejected_before_writes": true,
+    "6e_install_and_dependency_removal_protection": true,
+    "6f_clean_removal_order_and_isolation": true,
+    "root_pool_zroot_untouched_present": true
+  },
+  "root_applications_existed_before": false,
+  "pinned": {
+    "snapshot_id": "mrtestpool/moonrise@update-20261228-131916",
+    "label": "Pinned Update Recovery",
+    "kind": "update",
+    "status": "Pinned",
+    "unique_gb": 0.0,
+    "created_at": "2026-12-28T13:19:17.208944+00:00",
+    "cleanup_at": null,
+    "id": "mrtestpool/moonrise@update-20261228-131916",
+    "zfs_name": "mrtestpool/moonrise@update-20261228-131916",
+    "referenced_gb": 0.0
+  },
+  "pinned_schedule_error_stderr": "mfs: permission policy rejected operation: Refusing to schedule Pinned snapshot for cleanup: mrtestpool/moonrise@update-20261228-131916",
+  "preview_result": {
+    "applied": false,
+    "completed": true,
+    "count": 2,
+    "reclaimed_gb": 0.0,
+    "snapshots": [
+      "mrtestpool/moonrise@dueone-20261228-131927",
+      "mrtestpool/moonrise@duetwo-20261228-131931"
+    ]
+  },
+  "space_measurement": {
+    "pool_before_apply": {
+      "size_bytes": 1006632960,
+      "alloc_bytes": 218678272,
+      "free_bytes": 787954688
+    },
+    "pool_after_apply": {
+      "size_bytes": 1006632960,
+      "alloc_bytes": 151621632,
+      "free_bytes": 855011328
+    },
+    "free_bytes_increased": 67056640,
+    "alloc_bytes_decreased": 67056640,
+    "free_decimal_gb_increased": 0.0671,
+    "mfs_available_gb_before": 0.788,
+    "mfs_available_gb_after": 0.855,
+    "cli_reclaimed_gb_estimate": 0.0,
+    "note": "CLI unique_gb/reclaimed_gb is a model estimate from snapshot used_bytes at creation; pool free_bytes_increased above is the actual measured OpenZFS reclaim."
+  },
+  "status_before_apply": {
+    "container": "mrtestpool/moonrise",
+    "backend": "ZFSBackend",
+    "encrypted": true,
+    "pool": {
+      "pool": "mrtestpool",
+      "size_bytes": 1006632960,
+      "allocated_bytes": 218678272,
+      "free_bytes": 787954688,
+      "free_decimal_gb": 0.788
+    },
+    "snapshot_count": 5,
+    "pending_cleanup_count": 3,
+    "purgeable_unique_gb": 0.0,
+    "referenced_gb": 0.6,
+    "available_gb": 0.788,
+    "snapshots": [
+      {
+        "snapshot_id": "mrtestpool/moonrise@update-20261228-131916",
+        "label": "Pinned Update Recovery",
+        "kind": "update",
+        "status": "Pinned",
+        "unique_gb": 0.0,
+        "created_at": "2026-12-28T13:19:17.208944+00:00",
+        "cleanup_at": null,
+        "id": "mrtestpool/moonrise@update-20261228-131916",
+        "zfs_name": "mrtestpool/moonrise@update-20261228-131916",
+        "referenced_gb": 0.0
+      },
+      {
+        "snapshot_id": "mrtestpool/moonrise@futurep-20261228-131919",
+        "label": "Future Pending Keep",
+        "kind": "futurep",
+        "status": "Pending Cleanup",
+        "unique_gb": 0.0,
+        "created_at": "2026-12-28T13:19:20.053957+00:00",
+        "cleanup_at": 1798465760,
+        "id": "mrtestpool/moonrise@futurep-20261228-131919",
+        "zfs_name": "mrtestpool/moonrise@futurep-20261228-131919",
+        "referenced_gb": 0.1
+      },
+      {
+        "snapshot_id": "mrtestpool/moonrise@activekeep-20261228-131922",
+        "label": "Active Daily Keep",
+        "kind": "activekeep",
+        "status": "Active",
+        "unique_gb": 0.0,
+        "created_at": "2026-12-28T13:19:23.174390+00:00",
+        "cleanup_at": null,
+        "id": "mrtestpool/moonrise@activekeep-20261228-131922",
+        "zfs_name": "mrtestpool/moonrise@activekeep-20261228-131922",
+        "referenced_gb": 0.1
+      },
+      {
+        "snapshot_id": "mrtestpool/moonrise@dueone-20261228-131927",
+        "label": "Due Pending One",
+        "kind": "dueone",
+        "status": "Pending Cleanup",
+        "unique_gb": 0.0,
+        "created_at": "2026-12-28T13:19:27.710535+00:00",
+        "cleanup_at": 1798463977,
+        "id": "mrtestpool/moonrise@dueone-20261228-131927",
+        "zfs_name": "mrtestpool/moonrise@dueone-20261228-131927",
+        "referenced_gb": 0.2
+      },
+      {
+        "snapshot_id": "mrtestpool/moonrise@duetwo-20261228-131931",
+        "label": "Due Pending Two",
+        "kind": "duetwo",
+        "status": "Pending Cleanup",
+        "unique_gb": 0.0,
+        "created_at": "2026-12-28T13:19:31.829226+00:00",
+        "cleanup_at": 1798463971,
+        "id": "mrtestpool/moonrise@duetwo-20261228-131931",
+        "zfs_name": "mrtestpool/moonrise@duetwo-20261228-131931",
+        "referenced_gb": 0.2
+      }
+    ]
+  },
+  "status_after_apply": {
+    "container": "mrtestpool/moonrise",
+    "backend": "ZFSBackend",
+    "encrypted": true,
+    "pool": {
+      "pool": "mrtestpool",
+      "size_bytes": 1006632960,
+      "allocated_bytes": 151621632,
+      "free_bytes": 855011328,
+      "free_decimal_gb": 0.855
+    },
+    "snapshot_count": 3,
+    "pending_cleanup_count": 1,
+    "purgeable_unique_gb": 0.0,
+    "referenced_gb": 0.2,
+    "available_gb": 0.855,
+    "snapshots": [
+      {
+        "snapshot_id": "mrtestpool/moonrise@update-20261228-131916",
+        "label": "Pinned Update Recovery",
+        "kind": "update",
+        "status": "Pinned",
+        "unique_gb": 0.0,
+        "created_at": "2026-12-28T13:19:17.208944+00:00",
+        "cleanup_at": null,
+        "id": "mrtestpool/moonrise@update-20261228-131916",
+        "zfs_name": "mrtestpool/moonrise@update-20261228-131916",
+        "referenced_gb": 0.0
+      },
+      {
+        "snapshot_id": "mrtestpool/moonrise@futurep-20261228-131919",
+        "label": "Future Pending Keep",
+        "kind": "futurep",
+        "status": "Pending Cleanup",
+        "unique_gb": 0.0,
+        "created_at": "2026-12-28T13:19:20.053957+00:00",
+        "cleanup_at": 1798465760,
+        "id": "mrtestpool/moonrise@futurep-20261228-131919",
+        "zfs_name": "mrtestpool/moonrise@futurep-20261228-131919",
+        "referenced_gb": 0.1
+      },
+      {
+        "snapshot_id": "mrtestpool/moonrise@activekeep-20261228-131922",
+        "label": "Active Daily Keep",
+        "kind": "activekeep",
+        "status": "Active",
+        "unique_gb": 0.0,
+        "created_at": "2026-12-28T13:19:23.174390+00:00",
+        "cleanup_at": null,
+        "id": "mrtestpool/moonrise@activekeep-20261228-131922",
+        "zfs_name": "mrtestpool/moonrise@activekeep-20261228-131922",
+        "referenced_gb": 0.1
+      }
+    ]
+  },
+  "apply_result": {
+    "applied": true,
+    "completed": true,
+    "count": 2,
+    "reclaimed_gb": 0.0,
+    "snapshots": [
+      "mrtestpool/moonrise@dueone-20261228-131927",
+      "mrtestpool/moonrise@duetwo-20261228-131931"
+    ]
+  },
+  "mrpkg_wrong_key_stderr": "mrpkg: Package signature or developer key is invalid.",
+  "mrpkg_tamper_stderr": "mrpkg: Payload digest mismatch: Contents/Info.txt",
+  "mrpkg_dep_remove_stderr": "mrpkg: Package is required by: editor",
+  "zroot_still_present": true,
+  "all_passed": true,
+  "finished_unix": 1798464025
+}

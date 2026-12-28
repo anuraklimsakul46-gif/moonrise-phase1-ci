@@ -1,0 +1,56 @@
+{
+  "test_rc": 0,
+  "guest_steps": [
+    {
+      "label": "00-baseline-info",
+      "rc": 0,
+      "duration_s": 1.67,
+      "log_file": "step-00-00-baseline-info.log",
+      "command": "uname -a; freebsd-version; zpool list; zfs list; ifconfig; df -h; date -u"
+    },
+    {
+      "label": "01-pkg-abi-and-search",
+      "rc": 0,
+      "duration_s": 126.43,
+      "log_file": "step-01-01-pkg-abi-and-search.log",
+      "command": "pkg config abi; cat /usr/local/etc/pkg/repos/FreeBSD.conf 2>/dev/null || true; pkg update -f"
+    },
+    {
+      "label": "02-pkg-search-phase4-names",
+      "rc": 0,
+      "duration_s": 26.79,
+      "log_file": "step-02-02-pkg-search-phase4-names.log",
+      "command": "echo '--- exact names (-e) ---'; for p in python3 xorg-server xinit openbox chromium lightdm slim xfce4; do echo \"[$p]\"; pkg search -q -e \"$p\" || true; done; echo '--- chromium prefix ---'; pkg search -q '^chromium-1'; echo '--- lightweight shells (fvwm3/labwc/icewm) ---'; pkg search -q '^(fvwm3|labwc|icewm)'"
+    },
+    {
+      "label": "03-pkg-install-python3",
+      "rc": 0,
+      "duration_s": 36.73,
+      "log_file": "step-03-03-pkg-install-python3.log",
+      "command": "START=$(date +%s); pkg install -y python3; RC=$?; END=$(date +%s); echo \"pkg install python3 rc=$RC elapsed_seconds=$((END-START))\"; ls -l /usr/local/bin/python3* || true; which python3; python3 --version; pkg info python3 | head -15; exit $RC"
+    },
+    {
+      "label": "04-phase2-zfs-and-mrpkg-tests",
+      "rc": 0,
+      "duration_s": 77.03,
+      "log_file": "step-04-04-phase2-zfs-and-mrpkg-tests.log",
+      "command": "PYTHONPATH=/root/moonrise/native python3 -u /root/moonrise/vm/scripts/phase2-zfs-test.py"
+    },
+    {
+      "label": "05-post-test-guest-health",
+      "rc": 0,
+      "duration_s": 1.1,
+      "log_file": "step-05-05-post-test-guest-health.log",
+      "command": "zpool list; zfs list; ls -la /var/tmp/mrtestpool* 2>/dev/null || echo 'test pool vdev cleaned'; df -h"
+    },
+    {
+      "label": "06-shutdown-guest",
+      "rc": 0,
+      "duration_s": 0.85,
+      "log_file": "step-06-06-shutdown-guest.log",
+      "command": "shutdown -p now"
+    }
+  ],
+  "qemu_exited_cleanly": true,
+  "boot_to_login_seconds": "107.729"
+}

@@ -1,0 +1,16 @@
+--- exact names (-e) ---
+[python3]
+[xorg-server]
+[xinit]
+[openbox]
+[chromium]
+[lightdm]
+[slim]
+[xfce4]
+--- chromium prefix ---
+chromium-159.0.8154.58
+--- lightweight shells (fvwm3/labwc/icewm) ---
+fvwm3-1.1.5_9
+icewm-4.0.0
+icewm-extra-themes-1.2
+labwc-0.20.3

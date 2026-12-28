@@ -1,0 +1,35 @@
+NAME    SIZE  ALLOC   FREE  CKPOINT  EXPANDSZ   FRAG    CAP  DEDUP    HEALTH  ALTROOT
+zroot  4.50G  3.03G  1.47G        -         -     3%    67%  1.00x    ONLINE  -
+NAME                 USED  AVAIL  REFER  MOUNTPOINT
+zroot               3.03G  1.33G   424K  none
+zroot/ROOT          2.81G  1.33G   424K  none
+zroot/ROOT/default  2.81G  1.33G  2.81G  /
+zroot/home           420K  1.33G   420K  /home
+zroot/tmp            140K  1.33G   140K  /tmp
+zroot/usr           1.64M  1.33G   424K  /usr
+zroot/usr/obj        420K  1.33G   420K  /usr/obj
+zroot/usr/ports      420K  1.33G   420K  /usr/ports
+zroot/usr/src        420K  1.33G   420K  /usr/src
+zroot/var            214M  1.33G   424K  /var
+zroot/var/audit      428K  1.33G   428K  /var/audit
+zroot/var/crash      424K  1.33G   424K  /var/crash
+zroot/var/log        188K  1.33G   188K  /var/log
+zroot/var/mail       420K  1.33G   420K  /var/mail
+zroot/var/tmp        212M  1.33G   212M  /var/tmp
+total 9
+drwxr-xr-x  2 root wheel 2 Dec 28 13:19 .
+drwxrwxrwt  4 root wheel 4 Dec 28 13:20 ..
+Filesystem            Size    Used   Avail Capacity  Mounted on
+zroot/ROOT/default    4.1G    2.8G    1.3G    68%    /
+devfs                 1.0K      0B    1.0K     0%    /dev
+/dev/gpt/efiboot0      32M    840K     31M     3%    /boot/efi
+zroot/var/audit       1.3G    428K    1.3G     0%    /var/audit
+zroot/var/log         1.3G    188K    1.3G     0%    /var/log
+zroot/var/crash       1.3G    424K    1.3G     0%    /var/crash
+zroot/usr/ports       1.3G    420K    1.3G     0%    /usr/ports
+zroot/usr/obj         1.3G    420K    1.3G     0%    /usr/obj
+zroot/var/mail        1.3G    420K    1.3G     0%    /var/mail
+zroot/home            1.3G    420K    1.3G     0%    /home
+zroot/tmp             1.3G    140K    1.3G     0%    /tmp
+zroot/usr/src         1.3G    420K    1.3G     0%    /usr/src
+zroot/var/tmp         1.5G    212M    1.3G    13%    /var/tmp
