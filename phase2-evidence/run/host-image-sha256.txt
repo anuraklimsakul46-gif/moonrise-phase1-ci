@@ -1,0 +1,5 @@
+da32e3cd9ee5c15c78a46d4f4f1d556eea18dd29cc8d49e0e6c6aaa045f12745  /tmp/moonrise-phase2/cache/CHECKSUM.SHA256.15.2
+757bcdf99c581ac022abc3b8a19ca58df68bbea4cdc64edf9cee6522edceff64  /tmp/moonrise-phase2/cache/FreeBSD-15.2-RELEASE-arm64-aarch64-zfs.qcow2.xz
+efd1919da5ed09dd671ef668a999db310fd427de8945a9ca6fd3b7296833e4b5  /tmp/moonrise-phase2/cache/FreeBSD-15.2-RELEASE-arm64-aarch64-zfs.qcow2.xz.sha256
+e451a7b7e3030826bfa0248b5b0b42ac37767ab46356fe629c579b35eb6a50ab  /tmp/moonrise-phase2/cache/FreeBSD-15.2-arm64-zfs.qcow2
+553a760e9c72531480a879968f3b702ba5de01d90f3bf261a6aaf1cf599554cf  /tmp/moonrise-phase2/cache/FreeBSD-15.2-arm64-zfs.qcow2.sha256
