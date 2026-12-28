@@ -96,4 +96,61 @@
    - `pkg update -f` 在 TCG 下耗時約 118.5 秒；`pkg install -y python3` **耗時約 34–35.4 秒**（安裝 meta `python3-3_4`＋`python312-3.12.16_1` 等共 8 個套件，佔 226 MiB、下載 37 MiB），自動建立 `/usr/local/bin/python3 -> python3.12` symlink，版本 Python 3.12.16。
    - `chromium` 套件在 ARM64 官方庫確實存在（`chromium-159.0.8154.58`）；輕量視窗管理器可選 `fvwm3-1.1.5_9`、`icewm-4.0.0`、`labwc-0.20.3`、`xfce4-wm` 等。先前用 `$` 錨點查 `pkg search` 無結果是因匹配字串包含版本尾碼，改用 `-e` 或去掉 `$` 即可。
 
-（後續實測結果與原始證據連結將在測試完成後補上。）
+### Phase 2 最終驗收結果（Run `52302206850`）——全部通過 ✅
+
+- **GitHub Actions Run**：https://github.com/anuraklimsakul46-gif/moonrise-phase1-ci/actions/runs/52302206850 （結論 `success`，驗收 gate `Phase 2 acceptance gate PASSED.`）。
+- **完整遠端證據分支**：`evidence/phase2-52302206850`（含 `serial.log`、各階段 log、完整 transcript 與 QMP PNG）。
+- **入庫原始證據位置**：`docs/evidence/phase2/`（含 31 KB 原始指令 transcript、所有子行程 stdout/stderr 的 `commands.json`、`summary.json`、套件安裝原始輸出與序列埠開機紀錄）。
+- **15 個子檢查全數 `true`**：
+  1. `1_create_snapshot_visible_in_zfs` = true（5 個由 `mfs create-snapshot` 建立的快照在 `zfs list -t snapshot` 全部可見）。
+  2. `2a_schedule_cleanup_sets_pending_after_0` = true（非 Pinned 快照 `--after 0` 後 `status="Pending Cleanup"` 且 `cleanup_at <= now`）；`2b_pinned_schedule_rejected` = true（Pinned 拒絕，CLI 正確回傳 **rc=2**）；`2c_outside_dataset_schedule_rejected` = true（外部 dataset 拒絕，rc=1 且外部快照保留）。
+  3. `3a_preview_does_not_delete_snapshots` = true（`mfs compact --pending-only` 回傳 `"applied": false`，前後 `zfs list` 快照集合完全一致，5 個一個沒少）；`3b_compact_without_pending_only_rejected` = true（缺少 `--pending-only` 被拒絕，rc=2）。
+  4. `4_apply_deletes_only_due_pending_and_keeps_pinned_active_future` = true（`--pending-only --apply` 只刪除兩個到期 Pending 快照，Pinned、Active、未到期 Pending（F1）與外部 dataset 的 `outside@keep-me` 全部保留）。
+  5. `5_real_pool_free_space_increased` = true（見下方實測空間數字）。
+  6. 六個 `.mrpkg` 子檢查全 `true` ＋ `root_pool_zroot_untouched_present` = true。
+
+#### `zfs list` 實測刪除證明（apply 前 → apply 後）
+
+Apply 前 `zfs list -o name,used,refer,avail -r mrtestpool`：
+```
+NAME                  USED  REFER  AVAIL
+mrtestpool            208M    24K   624M
+mrtestpool/moonrise   208M  80.1M   624M
+mrtestpool/outside     24K    24K   624M
+```
+`mrtestpool/moonrise` 下的 5 個快照：`@update-...`（Pinned）、`@futurep-...`（Pending 未到期）、`@activekeep-...`（Active）、`@dueone-...`（Pending 到期）、`@duetwo-...`（Pending 到期）。
+
+Apply 後同一 `zfs list` 與快照列表：
+```
+NAME                  USED  REFER  AVAIL
+mrtestpool           80.4M    24K   752M
+mrtestpool/moonrise  80.1M  80.1M   752M
+mrtestpool/outside    24K     24K   752M
+```
+快照只剩 3 個（`zfs list -t snapshot` 實測）：
+```
+mrtestpool/moonrise@update-20261228-131916   (Pinned)
+mrtestpool/moonrise@futurep-20261228-131919  (Pending Cleanup 未到期)
+mrtestpool/moonrise@activekeep-20261228-131922 (Active)
+```
+`outside@keep-me` 仍存在於 `zfs list -t snapshot -r mrtestpool`；測試結尾 `zpool destroy mrtestpool` 只清掉測試池並刪除 backing file 後，`zpool list` 只剩 `zroot`，`zroot` 健康在線、QEMU 在 `shutdown -p now` 後乾淨退出（`QEMU exited after guest shutdown: True`）。
+
+#### `mfs status` 前後與真實容量數字（未使用任何 184／190.4 假數字）
+
+- `mfs status` 前後（dataset `mrtestpool/moonrise`、backend `ZFSBackend`）：
+  - `snapshot_count`：**5 → 3**；`pending_cleanup_count`：**3 → 1**。
+  - `available_gb`（來自 `zpool` 實測 free 換算十進位 GB）：**0.788 → 0.855**。
+  - `purgeable_unique_gb`：**0.0 → 0.0**（原因見下方「估算模型限制」）。
+- `zpool list -H -p -o size,alloc,free mrtestpool`（精確 bytes）：
+  - apply 前：size `1006632960`、alloc `218678272`、free `787954688`。
+  - apply 後：size `1006632960`、alloc `151621632`、free `855011328`。
+  - 精確 byte 差異：`alloc` 減少 **`67,056,640` bytes**、`free` 增加 **`67,056,640` bytes**（`free_decimal_gb` 增加 `0.0671`）；同時 `zfs list` 上 dataset `USED` 由 `208M` 降至 `80.1M`（兩個 64 MiB 獨佔區塊被釋放，`AVAIL` 由 `624M` 變 `752M`）。兩種官方 ZFS 欄位因計量粒度與 metaslab 統計口徑不同呈現不同數值，兩者皆如實保留原始輸出。
+- **誠實標註目前 `unique_gb`／`reclaimed_gb` 模型限制**：CLI 回報的 `reclaimed_gb` 是 `0.0`，而非實際釋放出的 64 MiB～128 MiB。原因是 `mfs.py` 在建立快照當下把 `used_bytes`（約 0）存進 registry `unique_gb`，而 `_reconcile()` 優先用 `meta.get("unique_gb")` 導致之後不再反映快照因後續檔案刪除而變大的 `used`（OpenZFS 快照 `used` 語意與實際 `zpool` 釋放空間仍需在真機核對驗證）。因此 `mfs status` 的 `purgeable_unique_gb` 在真系統上目前會低估可回收量——列入階段三與階段二後續修正項（不可讓 UI 顯示這個低估數字冒充精確回收量）。
+
+#### 本輪實測時間記錄（GitHub 免費 ARM64 TCG，4 vCPU／4 GB VM RAM）
+
+- QEMU 開機到 `login:`：約 **100–106 秒**（本輪 log 內記錄值見 `docs/evidence/phase2/orchestrator-summary.json`）。
+- `pkg update -f`：**126.4 秒**（3 個 repo：FreeBSD-ports 37,245 套件、ports-kmods 254、base 501）。
+- `pkg install -y python3`：**36.7 秒**（`python3-3_4`＋`python312-3.12.16_1`）。
+- 完整 ZFS＋MRPackage 測試腳本（`04-phase2-zfs-and-mrpkg-tests`）：**77.0 秒**。
+- 整個 GitHub job（含建置前預檢、下載映像、開機、pkg、測試、證據回傳與關機）：約 **8.5 分鐘**。

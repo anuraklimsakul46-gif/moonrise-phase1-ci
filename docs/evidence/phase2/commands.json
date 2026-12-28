@@ -1,0 +1,992 @@
+[
+  {
+    "cmd": [
+      "uname",
+      "-a"
+    ],
+    "label": "",
+    "rc": 0,
+    "duration_s": 0.08,
+    "stdout": "FreeBSD freebsd 15.2-RELEASE FreeBSD 15.2-RELEASE releng/15.2-n286809-188a89823921 GENERIC arm64\n",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "freebsd-version"
+    ],
+    "label": "",
+    "rc": 0,
+    "duration_s": 0.095,
+    "stdout": "15.2-RELEASE\n",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "uname",
+      "-m"
+    ],
+    "label": "",
+    "rc": 0,
+    "duration_s": 0.072,
+    "stdout": "arm64\n",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "zfs",
+      "version"
+    ],
+    "label": "OpenZFS version in guest",
+    "rc": 0,
+    "duration_s": 0.125,
+    "stdout": "zfs-2.4.4-1-FreeBSD_g71a9f9578\nzfs-kmod-2.4.4-1-FreeBSD_g71a9f9578\n",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "/usr/local/bin/python3",
+      "--version"
+    ],
+    "label": "",
+    "rc": 0,
+    "duration_s": 0.112,
+    "stdout": "Python 3.12.16\n",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "pkg",
+      "config",
+      "abi"
+    ],
+    "label": "pkg ABI string on FreeBSD 15.2",
+    "rc": 0,
+    "duration_s": 0.192,
+    "stdout": "FreeBSD:15:aarch64\n",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "zpool",
+      "list"
+    ],
+    "label": "Pools before creating test pool (must contain zroot, not test pool)",
+    "rc": 0,
+    "duration_s": 0.133,
+    "stdout": "NAME    SIZE  ALLOC   FREE  CKPOINT  EXPANDSZ   FRAG    CAP  DEDUP    HEALTH  ALTROOT\nzroot  4.50G  2.83G  1.67G        -         -     5%    62%  1.00x    ONLINE  -\n",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "zfs",
+      "list"
+    ],
+    "label": "ZFS datasets before test setup",
+    "rc": 0,
+    "duration_s": 0.273,
+    "stdout": "NAME                 USED  AVAIL  REFER  MOUNTPOINT\nzroot               2.82G  1.54G   424K  none\nzroot/ROOT          2.81G  1.54G   424K  none\nzroot/ROOT/default  2.81G  1.54G  2.81G  /\nzroot/home           420K  1.54G   420K  /home\nzroot/tmp            140K  1.54G   140K  /tmp\nzroot/usr           1.64M  1.54G   424K  /usr\nzroot/usr/obj        420K  1.54G   420K  /usr/obj\nzroot/usr/ports      420K  1.54G   420K  /usr/ports\nzroot/usr/src        420K  1.54G   420K  /usr/src\nzroot/var           2.25M  1.54G   424K  /var\nzroot/var/audit      428K  1.54G   428K  /var/audit\nzroot/var/crash      424K  1.54G   424K  /var/crash\nzroot/var/log        188K  1.54G   188K  /var/log\nzroot/var/mail       420K  1.54G   420K  /var/mail\nzroot/var/tmp        424K  1.54G   424K  /var/tmp\n",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "ls",
+      "-lh",
+      "/var/tmp/mrtestpool.vdev"
+    ],
+    "label": "",
+    "rc": 0,
+    "duration_s": 0.092,
+    "stdout": "-rw-r--r--  1 root wheel  1.0G Dec 28 13:19 /var/tmp/mrtestpool.vdev\n",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "zpool",
+      "create",
+      "-O",
+      "mountpoint=/var/tmp/mrtestpool",
+      "mrtestpool",
+      "/var/tmp/mrtestpool.vdev"
+    ],
+    "label": "",
+    "rc": 0,
+    "duration_s": 0.459,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "zfs",
+      "create",
+      "mrtestpool/moonrise"
+    ],
+    "label": "",
+    "rc": 0,
+    "duration_s": 0.228,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "zfs",
+      "create",
+      "mrtestpool/outside"
+    ],
+    "label": "",
+    "rc": 0,
+    "duration_s": 0.213,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "zpool",
+      "list"
+    ],
+    "label": "",
+    "rc": 0,
+    "duration_s": 0.14,
+    "stdout": "NAME         SIZE  ALLOC   FREE  CKPOINT  EXPANDSZ   FRAG    CAP  DEDUP    HEALTH  ALTROOT\nmrtestpool   960M   305K   960M        -         -     3%     0%  1.00x    ONLINE  -\nzroot       4.50G  2.83G  1.67G        -         -     5%    62%  1.00x    ONLINE  -\n",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "zpool",
+      "list",
+      "-H",
+      "-p",
+      "-o",
+      "name,size,alloc,free"
+    ],
+    "label": "",
+    "rc": 0,
+    "duration_s": 0.131,
+    "stdout": "mrtestpool\t1006632960\t312320\t1006320640\nzroot\t4831838208\t3041738752\t1790099456\n",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "zfs",
+      "list",
+      "-o",
+      "name,mountpoint,used,avail"
+    ],
+    "label": "",
+    "rc": 0,
+    "duration_s": 0.231,
+    "stdout": "NAME                 MOUNTPOINT                     USED  AVAIL\nmrtestpool           /var/tmp/mrtestpool            198K   832M\nmrtestpool/moonrise  /var/tmp/mrtestpool/moonrise    24K   832M\nmrtestpool/outside   /var/tmp/mrtestpool/outside     24K   832M\nzroot                none                          2.82G  1.54G\nzroot/ROOT           none                          2.81G  1.54G\nzroot/ROOT/default   /                             2.81G  1.54G\nzroot/home           /home                          420K  1.54G\nzroot/tmp            /tmp                           140K  1.54G\nzroot/usr            /usr                          1.64M  1.54G\nzroot/usr/obj        /usr/obj                       420K  1.54G\nzroot/usr/ports      /usr/ports                     420K  1.54G\nzroot/usr/src        /usr/src                       420K  1.54G\nzroot/var            /var                          3.48M  1.54G\nzroot/var/audit      /var/audit                     428K  1.54G\nzroot/var/crash      /var/crash                     424K  1.54G\nzroot/var/log        /var/log                       188K  1.54G\nzroot/var/mail       /var/mail                      420K  1.54G\nzroot/var/tmp        /var/tmp                      1.64M  1.54G\n",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "zfs",
+      "get",
+      "mountpoint",
+      "mrtestpool",
+      "mrtestpool/moonrise",
+      "mrtestpool/outside"
+    ],
+    "label": "",
+    "rc": 0,
+    "duration_s": 0.136,
+    "stdout": "NAME                 PROPERTY    VALUE                         SOURCE\nmrtestpool           mountpoint  /var/tmp/mrtestpool           local\nmrtestpool/moonrise  mountpoint  /var/tmp/mrtestpool/moonrise  inherited from mrtestpool\nmrtestpool/outside   mountpoint  /var/tmp/mrtestpool/outside   inherited from mrtestpool\n",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "zfs",
+      "get",
+      "-H",
+      "-o",
+      "value",
+      "mountpoint",
+      "mrtestpool/moonrise"
+    ],
+    "label": "",
+    "rc": 0,
+    "duration_s": 0.135,
+    "stdout": "/var/tmp/mrtestpool/moonrise\n",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "zfs",
+      "get",
+      "-H",
+      "-o",
+      "value",
+      "mountpoint",
+      "mrtestpool/outside"
+    ],
+    "label": "",
+    "rc": 0,
+    "duration_s": 0.133,
+    "stdout": "/var/tmp/mrtestpool/outside\n",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "zfs",
+      "snapshot",
+      "mrtestpool/outside@keep-me"
+    ],
+    "label": "Create external snapshot outside MFS dataset",
+    "rc": 0,
+    "duration_s": 0.171,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "mfs",
+      "--json",
+      "create-snapshot",
+      "Pinned Update Recovery",
+      "--kind",
+      "update",
+      "--pinned"
+    ],
+    "label": "",
+    "rc": 0,
+    "duration_s": 2.536,
+    "stdout": "{\n  \"snapshot_id\": \"mrtestpool/moonrise@update-20261228-131916\",\n  \"label\": \"Pinned Update Recovery\",\n  \"kind\": \"update\",\n  \"status\": \"Pinned\",\n  \"unique_gb\": 0.0,\n  \"created_at\": \"2026-12-28T13:19:17.208944+00:00\",\n  \"cleanup_at\": null,\n  \"id\": \"mrtestpool/moonrise@update-20261228-131916\",\n  \"zfs_name\": \"mrtestpool/moonrise@update-20261228-131916\",\n  \"referenced_gb\": 0.0\n}\n",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "mfs",
+      "--json",
+      "create-snapshot",
+      "Future Pending Keep",
+      "--kind",
+      "futurep",
+      "--cleanup-after",
+      "1800"
+    ],
+    "label": "",
+    "rc": 0,
+    "duration_s": 2.103,
+    "stdout": "{\n  \"snapshot_id\": \"mrtestpool/moonrise@futurep-20261228-131919\",\n  \"label\": \"Future Pending Keep\",\n  \"kind\": \"futurep\",\n  \"status\": \"Pending Cleanup\",\n  \"unique_gb\": 0.0,\n  \"created_at\": \"2026-12-28T13:19:20.053957+00:00\",\n  \"cleanup_at\": 1798465760,\n  \"id\": \"mrtestpool/moonrise@futurep-20261228-131919\",\n  \"zfs_name\": \"mrtestpool/moonrise@futurep-20261228-131919\",\n  \"referenced_gb\": 0.1\n}\n",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "mfs",
+      "--json",
+      "create-snapshot",
+      "Active Daily Keep",
+      "--kind",
+      "activekeep"
+    ],
+    "label": "",
+    "rc": 0,
+    "duration_s": 2.18,
+    "stdout": "{\n  \"snapshot_id\": \"mrtestpool/moonrise@activekeep-20261228-131922\",\n  \"label\": \"Active Daily Keep\",\n  \"kind\": \"activekeep\",\n  \"status\": \"Active\",\n  \"unique_gb\": 0.0,\n  \"created_at\": \"2026-12-28T13:19:23.174390+00:00\",\n  \"cleanup_at\": null,\n  \"id\": \"mrtestpool/moonrise@activekeep-20261228-131922\",\n  \"zfs_name\": \"mrtestpool/moonrise@activekeep-20261228-131922\",\n  \"referenced_gb\": 0.1\n}\n",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "mfs",
+      "--json",
+      "create-snapshot",
+      "Due Pending One",
+      "--kind",
+      "dueone",
+      "--cleanup-after",
+      "3600"
+    ],
+    "label": "",
+    "rc": 0,
+    "duration_s": 2.663,
+    "stdout": "{\n  \"snapshot_id\": \"mrtestpool/moonrise@dueone-20261228-131927\",\n  \"label\": \"Due Pending One\",\n  \"kind\": \"dueone\",\n  \"status\": \"Pending Cleanup\",\n  \"unique_gb\": 0.0,\n  \"created_at\": \"2026-12-28T13:19:27.710535+00:00\",\n  \"cleanup_at\": 1798467567,\n  \"id\": \"mrtestpool/moonrise@dueone-20261228-131927\",\n  \"zfs_name\": \"mrtestpool/moonrise@dueone-20261228-131927\",\n  \"referenced_gb\": 0.2\n}\n",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "mfs",
+      "--json",
+      "create-snapshot",
+      "Due Pending Two",
+      "--kind",
+      "duetwo",
+      "--cleanup-after",
+      "0"
+    ],
+    "label": "",
+    "rc": 0,
+    "duration_s": 1.987,
+    "stdout": "{\n  \"snapshot_id\": \"mrtestpool/moonrise@duetwo-20261228-131931\",\n  \"label\": \"Due Pending Two\",\n  \"kind\": \"duetwo\",\n  \"status\": \"Pending Cleanup\",\n  \"unique_gb\": 0.0,\n  \"created_at\": \"2026-12-28T13:19:31.829226+00:00\",\n  \"cleanup_at\": 1798463971,\n  \"id\": \"mrtestpool/moonrise@duetwo-20261228-131931\",\n  \"zfs_name\": \"mrtestpool/moonrise@duetwo-20261228-131931\",\n  \"referenced_gb\": 0.2\n}\n",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "zfs",
+      "list",
+      "-o",
+      "name,used,avail,refer"
+    ],
+    "label": "",
+    "rc": 0,
+    "duration_s": 0.233,
+    "stdout": "NAME                  USED  AVAIL  REFER\nmrtestpool            208M   624M    24K\nmrtestpool/moonrise   208M   624M   144M\nmrtestpool/outside     24K   624M    24K\nzroot                3.02G  1.34G   424K\nzroot/ROOT           2.81G  1.34G   424K\nzroot/ROOT/default   2.81G  1.34G  2.81G\nzroot/home            420K  1.34G   420K\nzroot/tmp             140K  1.34G   140K\nzroot/usr            1.64M  1.34G   424K\nzroot/usr/obj         420K  1.34G   420K\nzroot/usr/ports       420K  1.34G   420K\nzroot/usr/src         420K  1.34G   420K\nzroot/var             212M  1.34G   424K\nzroot/var/audit       428K  1.34G   428K\nzroot/var/crash       424K  1.34G   424K\nzroot/var/log         188K  1.34G   188K\nzroot/var/mail        420K  1.34G   420K\nzroot/var/tmp         210M  1.34G   210M\n",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "zfs",
+      "list",
+      "-H",
+      "-t",
+      "snapshot",
+      "-o",
+      "name",
+      "-r",
+      "mrtestpool/moonrise"
+    ],
+    "label": "List ZFS snapshots under mrtestpool/moonrise",
+    "rc": 0,
+    "duration_s": 0.132,
+    "stdout": "mrtestpool/moonrise@update-20261228-131916\nmrtestpool/moonrise@futurep-20261228-131919\nmrtestpool/moonrise@activekeep-20261228-131922\nmrtestpool/moonrise@dueone-20261228-131927\nmrtestpool/moonrise@duetwo-20261228-131931\n",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "mfs",
+      "--json",
+      "snapshot-info",
+      "mrtestpool/moonrise@dueone-20261228-131927"
+    ],
+    "label": "",
+    "rc": 0,
+    "duration_s": 1.83,
+    "stdout": "{\n  \"snapshot_id\": \"mrtestpool/moonrise@dueone-20261228-131927\",\n  \"label\": \"Due Pending One\",\n  \"kind\": \"dueone\",\n  \"status\": \"Pending Cleanup\",\n  \"unique_gb\": 0.0,\n  \"created_at\": \"2026-12-28T13:19:27.710535+00:00\",\n  \"cleanup_at\": 1798467567,\n  \"id\": \"mrtestpool/moonrise@dueone-20261228-131927\",\n  \"zfs_name\": \"mrtestpool/moonrise@dueone-20261228-131927\",\n  \"referenced_gb\": 0.2\n}\n",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "mfs",
+      "--json",
+      "schedule-cleanup",
+      "mrtestpool/moonrise@dueone-20261228-131927",
+      "--after",
+      "0"
+    ],
+    "label": "",
+    "rc": 0,
+    "duration_s": 1.99,
+    "stdout": "{\n  \"snapshot_id\": \"mrtestpool/moonrise@dueone-20261228-131927\",\n  \"label\": \"Due Pending One\",\n  \"kind\": \"dueone\",\n  \"status\": \"Pending Cleanup\",\n  \"unique_gb\": 0.0,\n  \"created_at\": \"2026-12-28T13:19:27.710535+00:00\",\n  \"cleanup_at\": 1798463977,\n  \"id\": \"mrtestpool/moonrise@dueone-20261228-131927\",\n  \"zfs_name\": \"mrtestpool/moonrise@dueone-20261228-131927\",\n  \"referenced_gb\": 0.2\n}\n",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "mfs",
+      "schedule-cleanup",
+      "mrtestpool/moonrise@update-20261228-131916",
+      "--after",
+      "0"
+    ],
+    "label": "Pinned schedule MUST fail",
+    "rc": 2,
+    "duration_s": 1.866,
+    "stdout": "",
+    "stderr": "mfs: permission policy rejected operation: Refusing to schedule Pinned snapshot for cleanup: mrtestpool/moonrise@update-20261228-131916\n"
+  },
+  {
+    "cmd": [
+      "mfs",
+      "--json",
+      "snapshot-info",
+      "mrtestpool/moonrise@update-20261228-131916"
+    ],
+    "label": "",
+    "rc": 0,
+    "duration_s": 1.769,
+    "stdout": "{\n  \"snapshot_id\": \"mrtestpool/moonrise@update-20261228-131916\",\n  \"label\": \"Pinned Update Recovery\",\n  \"kind\": \"update\",\n  \"status\": \"Pinned\",\n  \"unique_gb\": 0.0,\n  \"created_at\": \"2026-12-28T13:19:17.208944+00:00\",\n  \"cleanup_at\": null,\n  \"id\": \"mrtestpool/moonrise@update-20261228-131916\",\n  \"zfs_name\": \"mrtestpool/moonrise@update-20261228-131916\",\n  \"referenced_gb\": 0.0\n}\n",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "mfs",
+      "schedule-cleanup",
+      "mrtestpool/outside@keep-me",
+      "--after",
+      "0"
+    ],
+    "label": "Outside dataset schedule MUST fail",
+    "rc": 1,
+    "duration_s": 1.653,
+    "stdout": "",
+    "stderr": "mfs: 'Snapshot not found or ambiguous: mrtestpool/outside@keep-me'\n"
+  },
+  {
+    "cmd": [
+      "zfs",
+      "list",
+      "-H",
+      "-t",
+      "snapshot",
+      "-o",
+      "name",
+      "-r",
+      "mrtestpool/outside"
+    ],
+    "label": "List ZFS snapshots under mrtestpool/outside",
+    "rc": 0,
+    "duration_s": 0.133,
+    "stdout": "mrtestpool/outside@keep-me\n",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "zfs",
+      "list",
+      "-H",
+      "-t",
+      "snapshot",
+      "-o",
+      "name",
+      "-r",
+      "mrtestpool/moonrise"
+    ],
+    "label": "List ZFS snapshots under mrtestpool/moonrise",
+    "rc": 0,
+    "duration_s": 0.134,
+    "stdout": "mrtestpool/moonrise@update-20261228-131916\nmrtestpool/moonrise@futurep-20261228-131919\nmrtestpool/moonrise@activekeep-20261228-131922\nmrtestpool/moonrise@dueone-20261228-131927\nmrtestpool/moonrise@duetwo-20261228-131931\n",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "mfs",
+      "--json",
+      "compact",
+      "--pending-only"
+    ],
+    "label": "Preview compact (no --apply)",
+    "rc": 0,
+    "duration_s": 1.768,
+    "stdout": "{\n  \"applied\": false,\n  \"completed\": true,\n  \"count\": 2,\n  \"reclaimed_gb\": 0.0,\n  \"snapshots\": [\n    \"mrtestpool/moonrise@dueone-20261228-131927\",\n    \"mrtestpool/moonrise@duetwo-20261228-131931\"\n  ]\n}\n",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "zfs",
+      "list",
+      "-H",
+      "-t",
+      "snapshot",
+      "-o",
+      "name",
+      "-r",
+      "mrtestpool/moonrise"
+    ],
+    "label": "List ZFS snapshots under mrtestpool/moonrise",
+    "rc": 0,
+    "duration_s": 0.153,
+    "stdout": "mrtestpool/moonrise@update-20261228-131916\nmrtestpool/moonrise@futurep-20261228-131919\nmrtestpool/moonrise@activekeep-20261228-131922\nmrtestpool/moonrise@dueone-20261228-131927\nmrtestpool/moonrise@duetwo-20261228-131931\n",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "mfs",
+      "--json",
+      "compact"
+    ],
+    "label": "compact without --pending-only MUST fail",
+    "rc": 2,
+    "duration_s": 1.678,
+    "stdout": "",
+    "stderr": "mfs: permission policy rejected operation: compact requires pending_only=True; Pinned and Active snapshots are protected.\n"
+  },
+  {
+    "cmd": [
+      "mfs",
+      "--json",
+      "status"
+    ],
+    "label": "mfs status before apply",
+    "rc": 0,
+    "duration_s": 1.721,
+    "stdout": "{\n  \"container\": \"mrtestpool/moonrise\",\n  \"backend\": \"ZFSBackend\",\n  \"encrypted\": true,\n  \"pool\": {\n    \"pool\": \"mrtestpool\",\n    \"size_bytes\": 1006632960,\n    \"allocated_bytes\": 218678272,\n    \"free_bytes\": 787954688,\n    \"free_decimal_gb\": 0.788\n  },\n  \"snapshot_count\": 5,\n  \"pending_cleanup_count\": 3,\n  \"purgeable_unique_gb\": 0.0,\n  \"referenced_gb\": 0.6,\n  \"available_gb\": 0.788,\n  \"snapshots\": [\n    {\n      \"snapshot_id\": \"mrtestpool/moonrise@update-20261228-131916\",\n      \"label\": \"Pinned Update Recovery\",\n      \"kind\": \"update\",\n      \"status\": \"Pinned\",\n      \"unique_gb\": 0.0,\n      \"created_at\": \"2026-12-28T13:19:17.208944+00:00\",\n      \"cleanup_at\": null,\n      \"id\": \"mrtestpool/moonrise@update-20261228-131916\",\n      \"zfs_name\": \"mrtestpool/moonrise@update-20261228-131916\",\n      \"referenced_gb\": 0.0\n    },\n    {\n      \"snapshot_id\": \"mrtestpool/moonrise@futurep-20261228-131919\",\n      \"label\": \"Future Pending Keep\",\n      \"kind\": \"futurep\",\n      \"status\": \"Pending Cleanup\",\n      \"unique_gb\": 0.0,\n      \"created_at\": \"2026-12-28T13:19:20.053957+00:00\",\n      \"cleanup_at\": 1798465760,\n      \"id\": \"mrtestpool/moonrise@futurep-20261228-131919\",\n      \"zfs_name\": \"mrtestpool/moonrise@futurep-20261228-131919\",\n      \"referenced_gb\": 0.1\n    },\n    {\n      \"snapshot_id\": \"mrtestpool/moonrise@activekeep-20261228-131922\",\n      \"label\": \"Active Daily Keep\",\n      \"kind\": \"activekeep\",\n      \"status\": \"Active\",\n      \"unique_gb\": 0.0,\n      \"created_at\": \"2026-12-28T13:19:23.174390+00:00\",\n      \"cleanup_at\": null,\n      \"id\": \"mrtestpool/moonrise@activekeep-20261228-131922\",\n      \"zfs_name\": \"mrtestpool/moonrise@activekeep-20261228-131922\",\n      \"referenced_gb\": 0.1\n    },\n    {\n      \"snapshot_id\": \"mrtestpool/moonrise@dueone-20261228-131927\",\n      \"label\": \"Due Pending One\",\n      \"kind\": \"dueone\",\n      \"status\": \"Pending Cleanup\",\n      \"unique_gb\": 0.0,\n      \"created_at\": \"2026-12-28T13:19:27.710535+00:00\",\n      \"cleanup_at\": 1798463977,\n      \"id\": \"mrtestpool/moonrise@dueone-20261228-131927\",\n      \"zfs_name\": \"mrtestpool/moonrise@dueone-20261228-131927\",\n      \"referenced_gb\": 0.2\n    },\n    {\n      \"snapshot_id\": \"mrtestpool/moonrise@duetwo-20261228-131931\",\n      \"label\": \"Due Pending Two\",\n      \"kind\": \"duetwo\",\n      \"status\": \"Pending Cleanup\",\n      \"unique_gb\": 0.0,\n      \"created_at\": \"2026-12-28T13:19:31.829226+00:00\",\n      \"cleanup_at\": 1798463971,\n      \"id\": \"mrtestpool/moonrise@duetwo-20261228-131931\",\n      \"zfs_name\": \"mrtestpool/moonrise@duetwo-20261228-131931\",\n      \"referenced_gb\": 0.2\n    }\n  ]\n}\n",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "zpool",
+      "list",
+      "-H",
+      "-p",
+      "-o",
+      "size,alloc,free",
+      "mrtestpool"
+    ],
+    "label": "Exact pool size/alloc/free in bytes",
+    "rc": 0,
+    "duration_s": 0.128,
+    "stdout": "1006632960\t218678272\t787954688\n",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "zfs",
+      "list",
+      "-o",
+      "name,used,refer,avail",
+      "-r",
+      "mrtestpool"
+    ],
+    "label": "zfs list before apply",
+    "rc": 0,
+    "duration_s": 0.152,
+    "stdout": "NAME                  USED  REFER  AVAIL\nmrtestpool            208M    24K   624M\nmrtestpool/moonrise   208M  80.1M   624M\nmrtestpool/outside     24K    24K   624M\n",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "mfs",
+      "--json",
+      "compact",
+      "--pending-only",
+      "--apply"
+    ],
+    "label": "Apply compact pending-only",
+    "rc": 0,
+    "duration_s": 2.224,
+    "stdout": "{\n  \"applied\": true,\n  \"completed\": true,\n  \"count\": 2,\n  \"reclaimed_gb\": 0.0,\n  \"snapshots\": [\n    \"mrtestpool/moonrise@dueone-20261228-131927\",\n    \"mrtestpool/moonrise@duetwo-20261228-131931\"\n  ]\n}\n",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "zfs",
+      "list",
+      "-H",
+      "-t",
+      "snapshot",
+      "-o",
+      "name",
+      "-r",
+      "mrtestpool/moonrise"
+    ],
+    "label": "List ZFS snapshots under mrtestpool/moonrise",
+    "rc": 0,
+    "duration_s": 0.135,
+    "stdout": "mrtestpool/moonrise@update-20261228-131916\nmrtestpool/moonrise@futurep-20261228-131919\nmrtestpool/moonrise@activekeep-20261228-131922\n",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "zfs",
+      "list",
+      "-H",
+      "-t",
+      "snapshot",
+      "-o",
+      "name",
+      "-r",
+      "mrtestpool"
+    ],
+    "label": "List ZFS snapshots under mrtestpool",
+    "rc": 0,
+    "duration_s": 0.136,
+    "stdout": "mrtestpool/moonrise@update-20261228-131916\nmrtestpool/moonrise@futurep-20261228-131919\nmrtestpool/moonrise@activekeep-20261228-131922\nmrtestpool/outside@keep-me\n",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "zpool",
+      "list",
+      "-H",
+      "-p",
+      "-o",
+      "size,alloc,free",
+      "mrtestpool"
+    ],
+    "label": "Exact pool size/alloc/free in bytes",
+    "rc": 0,
+    "duration_s": 0.132,
+    "stdout": "1006632960\t218821120\t787811840\n",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "zpool",
+      "get",
+      "-H",
+      "-o",
+      "value",
+      "freeing",
+      "mrtestpool"
+    ],
+    "label": "Check OpenZFS async free queue bytes",
+    "rc": 0,
+    "duration_s": 0.137,
+    "stdout": "0\n",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "zpool",
+      "list",
+      "-H",
+      "-p",
+      "-o",
+      "size,alloc,free",
+      "mrtestpool"
+    ],
+    "label": "Exact pool size/alloc/free in bytes",
+    "rc": 0,
+    "duration_s": 0.141,
+    "stdout": "1006632960\t151621632\t855011328\n",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "zpool",
+      "get",
+      "-H",
+      "-o",
+      "value",
+      "freeing",
+      "mrtestpool"
+    ],
+    "label": "Check OpenZFS async free queue bytes",
+    "rc": 0,
+    "duration_s": 0.141,
+    "stdout": "0\n",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "mfs",
+      "--json",
+      "status"
+    ],
+    "label": "mfs status after apply",
+    "rc": 0,
+    "duration_s": 1.788,
+    "stdout": "{\n  \"container\": \"mrtestpool/moonrise\",\n  \"backend\": \"ZFSBackend\",\n  \"encrypted\": true,\n  \"pool\": {\n    \"pool\": \"mrtestpool\",\n    \"size_bytes\": 1006632960,\n    \"allocated_bytes\": 151621632,\n    \"free_bytes\": 855011328,\n    \"free_decimal_gb\": 0.855\n  },\n  \"snapshot_count\": 3,\n  \"pending_cleanup_count\": 1,\n  \"purgeable_unique_gb\": 0.0,\n  \"referenced_gb\": 0.2,\n  \"available_gb\": 0.855,\n  \"snapshots\": [\n    {\n      \"snapshot_id\": \"mrtestpool/moonrise@update-20261228-131916\",\n      \"label\": \"Pinned Update Recovery\",\n      \"kind\": \"update\",\n      \"status\": \"Pinned\",\n      \"unique_gb\": 0.0,\n      \"created_at\": \"2026-12-28T13:19:17.208944+00:00\",\n      \"cleanup_at\": null,\n      \"id\": \"mrtestpool/moonrise@update-20261228-131916\",\n      \"zfs_name\": \"mrtestpool/moonrise@update-20261228-131916\",\n      \"referenced_gb\": 0.0\n    },\n    {\n      \"snapshot_id\": \"mrtestpool/moonrise@futurep-20261228-131919\",\n      \"label\": \"Future Pending Keep\",\n      \"kind\": \"futurep\",\n      \"status\": \"Pending Cleanup\",\n      \"unique_gb\": 0.0,\n      \"created_at\": \"2026-12-28T13:19:20.053957+00:00\",\n      \"cleanup_at\": 1798465760,\n      \"id\": \"mrtestpool/moonrise@futurep-20261228-131919\",\n      \"zfs_name\": \"mrtestpool/moonrise@futurep-20261228-131919\",\n      \"referenced_gb\": 0.1\n    },\n    {\n      \"snapshot_id\": \"mrtestpool/moonrise@activekeep-20261228-131922\",\n      \"label\": \"Active Daily Keep\",\n      \"kind\": \"activekeep\",\n      \"status\": \"Active\",\n      \"unique_gb\": 0.0,\n      \"created_at\": \"2026-12-28T13:19:23.174390+00:00\",\n      \"cleanup_at\": null,\n      \"id\": \"mrtestpool/moonrise@activekeep-20261228-131922\",\n      \"zfs_name\": \"mrtestpool/moonrise@activekeep-20261228-131922\",\n      \"referenced_gb\": 0.1\n    }\n  ]\n}\n",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "zfs",
+      "list",
+      "-o",
+      "name,used,refer,avail",
+      "-r",
+      "mrtestpool"
+    ],
+    "label": "zfs list after apply",
+    "rc": 0,
+    "duration_s": 0.149,
+    "stdout": "NAME                  USED  REFER  AVAIL\nmrtestpool           80.4M    24K   752M\nmrtestpool/moonrise  80.1M  80.1M   752M\nmrtestpool/outside     24K    24K   752M\n",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "zpool",
+      "list",
+      "-H",
+      "-p",
+      "-o",
+      "name,size,alloc,free"
+    ],
+    "label": "Pool exact counters after apply",
+    "rc": 0,
+    "duration_s": 0.145,
+    "stdout": "mrtestpool\t1006632960\t151621632\t855011328\nzroot\t4831838208\t3251548160\t1580290048\n",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "mfs",
+      "history"
+    ],
+    "label": "mfs history events",
+    "rc": 0,
+    "duration_s": 1.338,
+    "stdout": "{\"at\": \"2026-12-28T13:19:50+00:00\", \"snapshot\": \"mrtestpool/moonrise@dueone-20261228-131927\", \"reclaimed_gb\": 0.0, \"applied\": true}\n{\"at\": \"2026-12-28T13:19:50+00:00\", \"snapshot\": \"mrtestpool/moonrise@duetwo-20261228-131931\", \"reclaimed_gb\": 0.0, \"applied\": true}\n",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "mfs",
+      "verify"
+    ],
+    "label": "",
+    "rc": 0,
+    "duration_s": 1.943,
+    "stdout": "{\n  \"ok\": true,\n  \"backend\": \"openzfs\",\n  \"dataset\": \"mrtestpool/moonrise\",\n  \"registry_ok\": true,\n  \"snapshots_checked\": 3\n}\n",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "/bin/sh",
+      "-c",
+      "clear > /dev/console; echo '=== Moonrise Phase 2 real OpenZFS proof ===' > /dev/console; zfs list -t snapshot -r mrtestpool > /dev/console; mfs status > /dev/console"
+    ],
+    "label": "",
+    "rc": 0,
+    "duration_s": 2.129,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "mrpkg",
+      "generate-key",
+      "/root/phase2-work/mrpkg/dev.key"
+    ],
+    "label": "",
+    "rc": 0,
+    "duration_s": 1.551,
+    "stdout": "{\n  \"key\": \"/root/phase2-work/mrpkg/dev.key\",\n  \"mode\": \"0600\"\n}\n",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "mrpkg",
+      "generate-key",
+      "/root/phase2-work/mrpkg/wrong.key"
+    ],
+    "label": "",
+    "rc": 0,
+    "duration_s": 1.272,
+    "stdout": "{\n  \"key\": \"/root/phase2-work/mrpkg/wrong.key\",\n  \"mode\": \"0600\"\n}\n",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "ls",
+      "-l",
+      "/root/phase2-work/mrpkg/dev.key",
+      "/root/phase2-work/mrpkg/wrong.key"
+    ],
+    "label": "",
+    "rc": 0,
+    "duration_s": 0.098,
+    "stdout": "-rw-------  1 root wheel 32 Dec 28 13:20 /root/phase2-work/mrpkg/dev.key\n-rw-------  1 root wheel 32 Dec 28 13:20 /root/phase2-work/mrpkg/wrong.key\n",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "mrpkg",
+      "build",
+      "--manifest",
+      "/root/phase2-work/mrpkg/engine-manifest.json",
+      "--payload",
+      "/root/phase2-work/mrpkg/engine-payload",
+      "--output",
+      "/root/phase2-work/mrpkg/engine.mrpkg",
+      "--key",
+      "/root/phase2-work/mrpkg/dev.key"
+    ],
+    "label": "",
+    "rc": 0,
+    "duration_s": 1.288,
+    "stdout": "{\n  \"built\": \"/root/phase2-work/mrpkg/engine.mrpkg\"\n}\n",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "mrpkg",
+      "build",
+      "--manifest",
+      "/root/phase2-work/mrpkg/editor-manifest.json",
+      "--payload",
+      "/root/phase2-work/mrpkg/editor-payload",
+      "--output",
+      "/root/phase2-work/mrpkg/editor.mrpkg",
+      "--key",
+      "/root/phase2-work/mrpkg/dev.key"
+    ],
+    "label": "",
+    "rc": 0,
+    "duration_s": 1.425,
+    "stdout": "{\n  \"built\": \"/root/phase2-work/mrpkg/editor.mrpkg\"\n}\n",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "mrpkg",
+      "install",
+      "/root/phase2-work/mrpkg/editor.mrpkg",
+      "--prefix",
+      "/root/phase2-work/sandbox-prefix",
+      "--key",
+      "/root/phase2-work/mrpkg/dev.key"
+    ],
+    "label": "Install app before dependency MUST fail",
+    "rc": 1,
+    "duration_s": 1.518,
+    "stdout": "",
+    "stderr": "mrpkg: Missing dependency: engine (>=1.0.0)\n"
+  },
+  {
+    "cmd": [
+      "mrpkg",
+      "verify",
+      "/root/phase2-work/mrpkg/editor.mrpkg",
+      "--key",
+      "/root/phase2-work/mrpkg/wrong.key"
+    ],
+    "label": "Wrong key verify MUST fail",
+    "rc": 1,
+    "duration_s": 1.566,
+    "stdout": "",
+    "stderr": "mrpkg: Package signature or developer key is invalid.\n"
+  },
+  {
+    "cmd": [
+      "mrpkg",
+      "install",
+      "/root/phase2-work/mrpkg/editor.mrpkg",
+      "--prefix",
+      "/root/phase2-work/sandbox-prefix",
+      "--key",
+      "/root/phase2-work/mrpkg/wrong.key"
+    ],
+    "label": "Wrong key install MUST fail",
+    "rc": 1,
+    "duration_s": 1.355,
+    "stdout": "",
+    "stderr": "mrpkg: Package signature or developer key is invalid.\n"
+  },
+  {
+    "cmd": [
+      "mrpkg",
+      "verify",
+      "/root/phase2-work/mrpkg/tampered.mrpkg",
+      "--key",
+      "/root/phase2-work/mrpkg/dev.key"
+    ],
+    "label": "Tampered verify MUST fail",
+    "rc": 1,
+    "duration_s": 1.361,
+    "stdout": "",
+    "stderr": "mrpkg: Payload digest mismatch: Contents/Info.txt\n"
+  },
+  {
+    "cmd": [
+      "mrpkg",
+      "install",
+      "/root/phase2-work/mrpkg/tampered.mrpkg",
+      "--prefix",
+      "/root/phase2-work/sandbox-prefix",
+      "--key",
+      "/root/phase2-work/mrpkg/dev.key"
+    ],
+    "label": "Tampered install MUST fail",
+    "rc": 1,
+    "duration_s": 1.52,
+    "stdout": "",
+    "stderr": "mrpkg: Payload digest mismatch: Contents/Info.txt\n"
+  },
+  {
+    "cmd": [
+      "mrpkg",
+      "install",
+      "/root/phase2-work/mrpkg/engine.mrpkg",
+      "--prefix",
+      "/root/phase2-work/sandbox-prefix",
+      "--key",
+      "/root/phase2-work/mrpkg/dev.key"
+    ],
+    "label": "",
+    "rc": 0,
+    "duration_s": 1.381,
+    "stdout": "{\n  \"installed\": \"engine\",\n  \"version\": \"1.2.0\",\n  \"path\": \"/root/phase2-work/sandbox-prefix/Applications/Engine.app\"\n}\n",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "mrpkg",
+      "install",
+      "/root/phase2-work/mrpkg/editor.mrpkg",
+      "--prefix",
+      "/root/phase2-work/sandbox-prefix",
+      "--key",
+      "/root/phase2-work/mrpkg/dev.key"
+    ],
+    "label": "",
+    "rc": 0,
+    "duration_s": 1.295,
+    "stdout": "{\n  \"installed\": \"editor\",\n  \"version\": \"1.2.0\",\n  \"path\": \"/root/phase2-work/sandbox-prefix/Applications/Editor.app\"\n}\n",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "mrpkg",
+      "remove",
+      "engine",
+      "--prefix",
+      "/root/phase2-work/sandbox-prefix"
+    ],
+    "label": "Removing depended-on package MUST fail",
+    "rc": 1,
+    "duration_s": 1.541,
+    "stdout": "",
+    "stderr": "mrpkg: Package is required by: editor\n"
+  },
+  {
+    "cmd": [
+      "mrpkg",
+      "remove",
+      "editor",
+      "--prefix",
+      "/root/phase2-work/sandbox-prefix"
+    ],
+    "label": "",
+    "rc": 0,
+    "duration_s": 1.357,
+    "stdout": "{\n  \"removed\": \"editor\"\n}\n",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "mrpkg",
+      "remove",
+      "engine",
+      "--prefix",
+      "/root/phase2-work/sandbox-prefix"
+    ],
+    "label": "",
+    "rc": 0,
+    "duration_s": 1.206,
+    "stdout": "{\n  \"removed\": \"engine\"\n}\n",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "zpool",
+      "list"
+    ],
+    "label": "Pools before destroying test pool",
+    "rc": 0,
+    "duration_s": 0.143,
+    "stdout": "NAME         SIZE  ALLOC   FREE  CKPOINT  EXPANDSZ   FRAG    CAP  DEDUP    HEALTH  ALTROOT\nmrtestpool   960M  80.4M   880M        -         -     8%     8%  1.00x    ONLINE  -\nzroot       4.50G  3.03G  1.47G        -         -     3%    67%  1.00x    ONLINE  -\n",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "zpool",
+      "destroy",
+      "mrtestpool"
+    ],
+    "label": "Destroy ONLY test pool mrtestpool",
+    "rc": 0,
+    "duration_s": 0.285,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "zpool",
+      "list"
+    ],
+    "label": "Pools after test pool cleanup (zroot must remain)",
+    "rc": 0,
+    "duration_s": 0.14,
+    "stdout": "NAME    SIZE  ALLOC   FREE  CKPOINT  EXPANDSZ   FRAG    CAP  DEDUP    HEALTH  ALTROOT\nzroot  4.50G  3.03G  1.47G        -         -     3%    67%  1.00x    ONLINE  -\n",
+    "stderr": ""
+  }
+]

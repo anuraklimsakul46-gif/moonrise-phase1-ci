@@ -1,0 +1,213 @@
+{
+  "started_unix": 1798463950,
+  "checks": {
+    "1_create_snapshot_visible_in_zfs": true,
+    "2a_schedule_cleanup_sets_pending_after_0": true,
+    "2b_pinned_schedule_rejected": true,
+    "2c_outside_dataset_schedule_rejected": true,
+    "3a_preview_does_not_delete_snapshots": true,
+    "3b_compact_without_pending_only_rejected": true,
+    "4_apply_deletes_only_due_pending_and_keeps_pinned_active_future": true,
+    "5_real_pool_free_space_increased": true,
+    "6a_key_generation_mode_0600": true,
+    "6b_missing_dependency_rejected_no_partial_install": true,
+    "6c_wrong_key_rejected": true,
+    "6d_tampering_rejected_before_writes": true,
+    "6e_install_and_dependency_removal_protection": true,
+    "6f_clean_removal_order_and_isolation": true,
+    "root_pool_zroot_untouched_present": true
+  },
+  "root_applications_existed_before": false,
+  "pinned": {
+    "snapshot_id": "mrtestpool/moonrise@update-20261228-131916",
+    "label": "Pinned Update Recovery",
+    "kind": "update",
+    "status": "Pinned",
+    "unique_gb": 0.0,
+    "created_at": "2026-12-28T13:19:17.208944+00:00",
+    "cleanup_at": null,
+    "id": "mrtestpool/moonrise@update-20261228-131916",
+    "zfs_name": "mrtestpool/moonrise@update-20261228-131916",
+    "referenced_gb": 0.0
+  },
+  "pinned_schedule_error_stderr": "mfs: permission policy rejected operation: Refusing to schedule Pinned snapshot for cleanup: mrtestpool/moonrise@update-20261228-131916",
+  "preview_result": {
+    "applied": false,
+    "completed": true,
+    "count": 2,
+    "reclaimed_gb": 0.0,
+    "snapshots": [
+      "mrtestpool/moonrise@dueone-20261228-131927",
+      "mrtestpool/moonrise@duetwo-20261228-131931"
+    ]
+  },
+  "space_measurement": {
+    "pool_before_apply": {
+      "size_bytes": 1006632960,
+      "alloc_bytes": 218678272,
+      "free_bytes": 787954688
+    },
+    "pool_after_apply": {
+      "size_bytes": 1006632960,
+      "alloc_bytes": 151621632,
+      "free_bytes": 855011328
+    },
+    "free_bytes_increased": 67056640,
+    "alloc_bytes_decreased": 67056640,
+    "free_decimal_gb_increased": 0.0671,
+    "mfs_available_gb_before": 0.788,
+    "mfs_available_gb_after": 0.855,
+    "cli_reclaimed_gb_estimate": 0.0,
+    "note": "CLI unique_gb/reclaimed_gb is a model estimate from snapshot used_bytes at creation; pool free_bytes_increased above is the actual measured OpenZFS reclaim."
+  },
+  "status_before_apply": {
+    "container": "mrtestpool/moonrise",
+    "backend": "ZFSBackend",
+    "encrypted": true,
+    "pool": {
+      "pool": "mrtestpool",
+      "size_bytes": 1006632960,
+      "allocated_bytes": 218678272,
+      "free_bytes": 787954688,
+      "free_decimal_gb": 0.788
+    },
+    "snapshot_count": 5,
+    "pending_cleanup_count": 3,
+    "purgeable_unique_gb": 0.0,
+    "referenced_gb": 0.6,
+    "available_gb": 0.788,
+    "snapshots": [
+      {
+        "snapshot_id": "mrtestpool/moonrise@update-20261228-131916",
+        "label": "Pinned Update Recovery",
+        "kind": "update",
+        "status": "Pinned",
+        "unique_gb": 0.0,
+        "created_at": "2026-12-28T13:19:17.208944+00:00",
+        "cleanup_at": null,
+        "id": "mrtestpool/moonrise@update-20261228-131916",
+        "zfs_name": "mrtestpool/moonrise@update-20261228-131916",
+        "referenced_gb": 0.0
+      },
+      {
+        "snapshot_id": "mrtestpool/moonrise@futurep-20261228-131919",
+        "label": "Future Pending Keep",
+        "kind": "futurep",
+        "status": "Pending Cleanup",
+        "unique_gb": 0.0,
+        "created_at": "2026-12-28T13:19:20.053957+00:00",
+        "cleanup_at": 1798465760,
+        "id": "mrtestpool/moonrise@futurep-20261228-131919",
+        "zfs_name": "mrtestpool/moonrise@futurep-20261228-131919",
+        "referenced_gb": 0.1
+      },
+      {
+        "snapshot_id": "mrtestpool/moonrise@activekeep-20261228-131922",
+        "label": "Active Daily Keep",
+        "kind": "activekeep",
+        "status": "Active",
+        "unique_gb": 0.0,
+        "created_at": "2026-12-28T13:19:23.174390+00:00",
+        "cleanup_at": null,
+        "id": "mrtestpool/moonrise@activekeep-20261228-131922",
+        "zfs_name": "mrtestpool/moonrise@activekeep-20261228-131922",
+        "referenced_gb": 0.1
+      },
+      {
+        "snapshot_id": "mrtestpool/moonrise@dueone-20261228-131927",
+        "label": "Due Pending One",
+        "kind": "dueone",
+        "status": "Pending Cleanup",
+        "unique_gb": 0.0,
+        "created_at": "2026-12-28T13:19:27.710535+00:00",
+        "cleanup_at": 1798463977,
+        "id": "mrtestpool/moonrise@dueone-20261228-131927",
+        "zfs_name": "mrtestpool/moonrise@dueone-20261228-131927",
+        "referenced_gb": 0.2
+      },
+      {
+        "snapshot_id": "mrtestpool/moonrise@duetwo-20261228-131931",
+        "label": "Due Pending Two",
+        "kind": "duetwo",
+        "status": "Pending Cleanup",
+        "unique_gb": 0.0,
+        "created_at": "2026-12-28T13:19:31.829226+00:00",
+        "cleanup_at": 1798463971,
+        "id": "mrtestpool/moonrise@duetwo-20261228-131931",
+        "zfs_name": "mrtestpool/moonrise@duetwo-20261228-131931",
+        "referenced_gb": 0.2
+      }
+    ]
+  },
+  "status_after_apply": {
+    "container": "mrtestpool/moonrise",
+    "backend": "ZFSBackend",
+    "encrypted": true,
+    "pool": {
+      "pool": "mrtestpool",
+      "size_bytes": 1006632960,
+      "allocated_bytes": 151621632,
+      "free_bytes": 855011328,
+      "free_decimal_gb": 0.855
+    },
+    "snapshot_count": 3,
+    "pending_cleanup_count": 1,
+    "purgeable_unique_gb": 0.0,
+    "referenced_gb": 0.2,
+    "available_gb": 0.855,
+    "snapshots": [
+      {
+        "snapshot_id": "mrtestpool/moonrise@update-20261228-131916",
+        "label": "Pinned Update Recovery",
+        "kind": "update",
+        "status": "Pinned",
+        "unique_gb": 0.0,
+        "created_at": "2026-12-28T13:19:17.208944+00:00",
+        "cleanup_at": null,
+        "id": "mrtestpool/moonrise@update-20261228-131916",
+        "zfs_name": "mrtestpool/moonrise@update-20261228-131916",
+        "referenced_gb": 0.0
+      },
+      {
+        "snapshot_id": "mrtestpool/moonrise@futurep-20261228-131919",
+        "label": "Future Pending Keep",
+        "kind": "futurep",
+        "status": "Pending Cleanup",
+        "unique_gb": 0.0,
+        "created_at": "2026-12-28T13:19:20.053957+00:00",
+        "cleanup_at": 1798465760,
+        "id": "mrtestpool/moonrise@futurep-20261228-131919",
+        "zfs_name": "mrtestpool/moonrise@futurep-20261228-131919",
+        "referenced_gb": 0.1
+      },
+      {
+        "snapshot_id": "mrtestpool/moonrise@activekeep-20261228-131922",
+        "label": "Active Daily Keep",
+        "kind": "activekeep",
+        "status": "Active",
+        "unique_gb": 0.0,
+        "created_at": "2026-12-28T13:19:23.174390+00:00",
+        "cleanup_at": null,
+        "id": "mrtestpool/moonrise@activekeep-20261228-131922",
+        "zfs_name": "mrtestpool/moonrise@activekeep-20261228-131922",
+        "referenced_gb": 0.1
+      }
+    ]
+  },
+  "apply_result": {
+    "applied": true,
+    "completed": true,
+    "count": 2,
+    "reclaimed_gb": 0.0,
+    "snapshots": [
+      "mrtestpool/moonrise@dueone-20261228-131927",
+      "mrtestpool/moonrise@duetwo-20261228-131931"
+    ]
+  },
+  "mrpkg_wrong_key_stderr": "mrpkg: Package signature or developer key is invalid.",
+  "mrpkg_tamper_stderr": "mrpkg: Payload digest mismatch: Contents/Info.txt",
+  "mrpkg_dep_remove_stderr": "mrpkg: Package is required by: editor",
+  "zroot_still_present": true,
+  "all_passed": true,
+  "finished_unix": 1798464025
+}
