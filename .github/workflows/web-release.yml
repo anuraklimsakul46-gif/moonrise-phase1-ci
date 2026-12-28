@@ -131,6 +131,7 @@ jobs:
           }
           EOF
           CHROME_BIN="$CHROME_BIN" node /tmp/pw/verify.mjs "$GITHUB_WORKSPACE/release/Moonrise-1.0.2-雙擊可用.html" /tmp/moonrise-web-export.json "$GITHUB_WORKSPACE/pages-proof-screenshot.png"
+          cd "$GITHUB_WORKSPACE"
           python3 tools/import_state_plan.py /tmp/moonrise-web-export.json --out /tmp/import-plan-check --write-files --execute-simulated
           MOONRISE_WEB_FIXTURE=/tmp/moonrise-web-export.json python3 tools/test_import_state_plan.py
           sha256sum release/Moonrise-1.0.2-雙擊可用.html /tmp/moonrise-web-export.json | tee /tmp/web-release-sha256.txt
