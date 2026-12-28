@@ -1,7 +1,7 @@
-import type { CommandResult, SystemState } from './types';
-import { advanceBackgroundMaintenance, findSnapshot, physicalSnapshotGB, referencedSnapshotGB } from './mfs';
+import type { CommandResult, OperationIntent, SystemState } from './types';
+import { advanceBackgroundMaintenance, createLocalSnapshot, findSnapshot, physicalSnapshotGB, referencedSnapshotGB, scheduleLocalSnapshotCleanup } from './mfs';
 import { VirtualFileSystem, basename } from './vfs';
-import { SystemStore } from './persistence';
+import { appendOperationIntents, SystemStore } from './persistence';
 import { uninstallPackage } from './packages';
 
 const ok = (stdout = ''): CommandResult => ({ stdout: stdout ? stdout + (stdout.endsWith('\n') ? '' : '\n') : '', stderr: '', exitCode: 0 });
@@ -106,8 +106,12 @@ export class TerminalEngine {
     }
     if (args[0] === 'remove') {
       return this.withVFS((vfs, mutable) => {
-        try { mutable.installed = uninstallPackage(args[1] || '', vfs, mutable.installed); return ok(`Removed package: ${args[1]}.`); }
-        catch (error) { return fail(`pkg: ${(error as Error).message}`, 1); }
+        try {
+          const packageId = args[1] || '';
+          mutable.installed = uninstallPackage(packageId, vfs, mutable.installed);
+          appendOperationIntents(mutable, [{ type: 'package.remove', at: Date.now(), packageId }]);
+          return ok(`Removed package: ${packageId}.`);
+        } catch (error) { return fail(`pkg: ${(error as Error).message}`, 1); }
       });
     }
     const item = state.installed.find(p => p.manifest.id === args[1]);
@@ -119,7 +123,7 @@ export class TerminalEngine {
 
   private mfs(args: string[]): CommandResult {
     const current = this.store.state.mfs;
-    if (!args.length || args.includes('--help') || args[0] === '-h') return ok(`Usage: mfs <command> [options]\n\nManage MFS containers, volumes and local snapshots.\n\nCommands:\n  list-snapshots       List local snapshots on a volume\n  snapshot-info        Show metadata for a snapshot\n  status               Show container and journal status\n  verify               Verify container metadata\n  compact              Reclaim eligible snapshot extents\n\nOptions:\n  --help, -h           Show this help message\n  --version            Print MFS utility version\n\nMan pages: man mfs  ·  Moonshot AI MFS Utilities ${current.version}`);
+    if (!args.length || args.includes('--help') || args[0] === '-h') return ok(`Usage: mfs <command> [options]\n\nManage MFS containers, volumes and local snapshots.\n\nCommands:\n  list-snapshots       List local snapshots on a volume\n  snapshot-info        Show metadata for a snapshot\n  create-snapshot      Create snapshot: mfs create-snapshot <label> [--kind manual] [--cleanup-after sec] [--pinned]\n  schedule-cleanup     Schedule cleanup: mfs schedule-cleanup <id> [--after sec]\n  status               Show container and journal status\n  verify               Verify container metadata\n  compact              Reclaim eligible snapshot extents (--pending-only)\n\nOptions:\n  --help, -h           Show this help message\n  --version            Print MFS utility version\n\nMan pages: man mfs  ·  Moonshot AI MFS Utilities ${current.version}`);
     if (args[0] === '--version') return ok(`mfs ${current.version} (MFSUtilities-842.61)`);
     const sub = args[0];
     if (sub === 'list-snapshots') {
@@ -141,6 +145,41 @@ export class TerminalEngine {
     if (sub === 'verify') return ok(`Verified MFS container ${current.container}: metadata checksums valid, ${current.snapshots.length} snapshots reachable.`);
     if (sub === 'history') return current.events.length ? ok(current.events.map(e => `${new Date(e.at).toISOString()}  +${e.reclaimedGB.toFixed(1)} GB  ${e.snapshotId}`).join('\n')) : ok('No completed snapshot maintenance events recorded.');
     if (sub === 'delete-snapshot' || sub === 'prune') return fail(`mfs: '${sub}' is not a supported public command in MFS Utilities ${current.version}. Use Storage or scheduled maintenance for lifecycle operations.`, 2);
+    if (sub === 'create-snapshot') {
+      const label = args[1];
+      if (!label || label.startsWith('-')) return fail('mfs: create-snapshot requires a label', 1);
+      const flagValue = (flag: string): string | undefined => { const i = args.indexOf(flag); return i >= 0 ? args[i + 1] : undefined; };
+      const kind = flagValue('--kind') ?? 'manual';
+      if (!['update', 'rescue', 'daily', 'manual'].includes(kind)) return fail(`mfs: unsupported snapshot kind: ${kind}`, 1);
+      const afterRaw = flagValue('--cleanup-after');
+      if (args.includes('--cleanup-after') && (afterRaw === undefined || !/^\d+$/.test(afterRaw))) return fail('mfs: --cleanup-after requires a non-negative integer (seconds)', 1);
+      const pinned = args.includes('--pinned');
+      try {
+        const next = structuredClone(this.store.state), now = Date.now();
+        const { state, snapshot } = createLocalSnapshot(next.mfs, label, kind as 'manual' | 'update' | 'rescue' | 'daily', now, {
+          pinned, ...(afterRaw !== undefined ? { cleanupAfterMs: Number(afterRaw) * 1000 } : {}),
+        });
+        next.mfs = state; next.lastExitCode = 0;
+        const intent: OperationIntent = { type: 'snapshot.create', at: now, label: snapshot.label, kind, localSnapshotId: snapshot.id, ...(pinned ? { pinned: true } : {}), ...(afterRaw !== undefined ? { cleanupAfterSec: Number(afterRaw) } : {}) };
+        appendOperationIntents(next, [intent]);
+        this.commit(next);
+        return ok(`Created snapshot: ${snapshot.id}\nLabel: ${snapshot.label}\nState: ${snapshot.status}${snapshot.cleanupAt !== undefined ? `\nScheduled Cleanup: ${new Date(snapshot.cleanupAt).toISOString()}` : ''}\nNote: web-simulated snapshot (0.0 GB estimated); export JSON to replay on native mfs.`);
+      } catch (error) { return fail(`mfs: ${(error as Error).message}`, 2); }
+    }
+    if (sub === 'schedule-cleanup') {
+      if (!args[1] || args[1].startsWith('-')) return fail('mfs: schedule-cleanup requires a snapshot identifier', 1);
+      const afterIdx = args.indexOf('--after');
+      const afterRaw = afterIdx >= 0 ? args[afterIdx + 1] : '0';
+      if (afterRaw === undefined || !/^\d+$/.test(afterRaw)) return fail('mfs: --after requires a non-negative integer (seconds)', 1);
+      try {
+        const next = structuredClone(this.store.state), now = Date.now();
+        const { state, snapshot } = scheduleLocalSnapshotCleanup(next.mfs, args[1], Number(afterRaw), now);
+        next.mfs = state; next.lastExitCode = 0;
+        appendOperationIntents(next, [{ type: 'snapshot.scheduleCleanup', at: now, snapshotId: snapshot.id, afterSec: Number(afterRaw) }]);
+        this.commit(next);
+        return ok(`Scheduled cleanup for ${snapshot.id} in ${afterRaw} second(s).`);
+      } catch (error) { return fail(`mfs: ${(error as Error).message}`, 2); }
+    }
     if (sub === 'compact') {
       if (args.includes('--dry-run')) {
         const eligible = current.snapshots.filter(s => s.status === 'Pending Cleanup');
@@ -151,7 +190,9 @@ export class TerminalEngine {
       // Compacting requests maintenance immediately, but only affects due snapshots unless --now is explicitly supplied.
       const now = args.includes('--now') ? Number.MAX_SAFE_INTEGER : Date.now();
       const result = advanceBackgroundMaintenance(next.mfs, now);
-      next.mfs = result.state; next.lastExitCode = result.completed ? 0 : 1; this.commit(next);
+      next.mfs = result.state; next.lastExitCode = result.completed ? 0 : 1;
+      appendOperationIntents(next, [{ type: 'storage.compactPending', at: Date.now() }]);
+      this.commit(next);
       return result.completed ? ok(`Maintenance complete: reclaimed ${result.reclaimedGB.toFixed(1)} GB.`) : fail('mfs: pending cleanup is scheduled but not yet due; use --now only for administrative maintenance.', 1);
     }
     return fail(`mfs: unknown command: ${sub}`);

@@ -7,9 +7,16 @@ export interface Snapshot {
   referencedGB: number;
   uniqueGB: number;
   status: SnapshotStatus;
-  kind: 'update' | 'rescue' | 'daily';
+  kind: 'update' | 'rescue' | 'daily' | 'manual';
   cleanupAt?: number;
 }
+
+export type OperationIntent =
+  | { type: 'snapshot.create'; at: number; label: string; kind: string; cleanupAfterSec?: number; pinned?: boolean; localSnapshotId: string }
+  | { type: 'snapshot.scheduleCleanup'; at: number; snapshotId: string; afterSec: number }
+  | { type: 'storage.compactPending'; at: number }
+  | { type: 'package.install'; at: number; packageId: string; name: string; version: string }
+  | { type: 'package.remove'; at: number; packageId: string };
 
 export interface CleanupEvent {
   at: number;
@@ -77,6 +84,7 @@ export interface SystemState {
   cwd: string;
   lastExitCode: number;
   installCounter: number;
+  operationLog: OperationIntent[];
 }
 
 export interface CommandResult {

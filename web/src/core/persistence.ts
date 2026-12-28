@@ -1,6 +1,12 @@
-import type { SystemState } from './types';
+import type { OperationIntent, SystemState } from './types';
 import { createInitialMFS } from './mfs';
 import { initialFilesystem } from './vfs';
+
+export const MAX_OPERATION_LOG = 500;
+
+export function appendOperationIntents(state: SystemState, intents: OperationIntent[]): void {
+  state.operationLog = [...(state.operationLog ?? []), ...intents].slice(-MAX_OPERATION_LOG);
+}
 
 export interface StateRepository {
   load(): Promise<SystemState | null>;
@@ -8,7 +14,7 @@ export interface StateRepository {
 }
 
 export function createInitialSystemState(now = Date.now()): SystemState {
-  return { schema: 1, mfs: createInitialMFS(now), filesystem: initialFilesystem(), installed: [], cwd: '/Users/holly', lastExitCode: 0, installCounter: 0 };
+  return { schema: 1, mfs: createInitialMFS(now), filesystem: initialFilesystem(), installed: [], cwd: '/Users/holly', lastExitCode: 0, installCounter: 0, operationLog: [] };
 }
 
 export class MemoryRepository implements StateRepository {
@@ -62,6 +68,7 @@ export class SystemStore {
       mfs: { ...base.mfs, ...saved.mfs },
       filesystem: saved.filesystem?.length ? saved.filesystem : base.filesystem,
       installed: saved.installed ?? [],
+      operationLog: saved.operationLog ?? [],
     } : base;
     return new SystemStore(state, repository);
   }

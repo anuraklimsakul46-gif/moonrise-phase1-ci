@@ -1,0 +1,183 @@
+name: web-release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: web-release-main
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Web unit tests and Vite build
+        working-directory: web
+        run: |
+          npm ci
+          npm test
+          npm run build
+
+      - name: Build standalone offline HTML
+        run: python3 tools/build_single_file.py
+
+      - name: Python import-plan tests and repository validator
+        run: |
+          python3 tools/test_import_state_plan.py
+          rm -rf web/node_modules
+          python3 tools/validate_repository.py
+
+      - name: Real Chrome file:// offline HTML verification and native mfs simulation replay
+        run: |
+          set -euo pipefail
+          CHROME_BIN="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
+          echo "Using Chrome: $CHROME_BIN"
+          mkdir -p /tmp/pw
+          cd /tmp/pw
+          npm init -y
+          npm install --no-audit --no-fund playwright-core
+          cat > /tmp/pw/verify.mjs <<'EOF'
+          import { chromium } from 'playwright-core';
+          import fs from 'node:fs';
+
+          const [htmlPath, outJson, screenshotPath] = process.argv.slice(2);
+          const browser = await chromium.launch({
+            executablePath: process.env.CHROME_BIN,
+            args: ['--no-sandbox', '--disable-dev-shm-usage'],
+          });
+          try {
+            const context = await browser.newContext({ acceptDownloads: true });
+            const page = await context.newPage();
+            const pageErrors = [];
+            page.on('pageerror', err => pageErrors.push(String(err)));
+            await page.goto('file://' + htmlPath);
+            await page.waitForSelector('.window[data-app="about"]', { timeout: 20000 });
+            await page.click('.window[data-app="about"] [data-side="transfer"]');
+            await page.waitForSelector('text=匯出／匯入狀態（JSON）', { timeout: 10000 });
+
+            await page.evaluate(() => {
+              const m = window.__moonrise;
+              m.terminal.execute('echo hello-from-offline-html > /Users/holly/Desktop/offline-check.txt');
+              m.terminal.execute('mfs create-snapshot "CI Browser Snap" --cleanup-after 600');
+              m.terminal.execute('mfs create-snapshot "CI Pinned Snap" --pinned');
+            });
+
+            let downloadMethod = 'browser-download';
+            try {
+              await page.evaluate(() => window.__moonrise.openWindow('about'));
+              const [download] = await Promise.all([
+                page.waitForEvent('download', { timeout: 10000 }),
+                page.click('.window[data-app="about"] #setContent [data-action="export-state-json"]'),
+              ]);
+              await download.saveAs(outJson);
+            } catch {
+              downloadMethod = 'blob-serialize-fallback';
+              const text = await page.evaluate(() => window.__moonrise.exportStateJson());
+              fs.writeFileSync(outJson, text, 'utf8');
+            }
+
+            const saved = fs.readFileSync(outJson, 'utf8');
+            const restored = await page.evaluate(async text => {
+              const m = window.__moonrise;
+              m.terminal.execute('rm /Users/holly/Desktop/offline-check.txt');
+              const ok = await m.importStateJson(text, true);
+              return {
+                ok,
+                hasFile: m.store.state.filesystem.some(n => n.path === '/Users/holly/Desktop/offline-check.txt' && n.content === 'hello-from-offline-html'),
+                snapshotCount: m.store.state.mfs.snapshots.length,
+                intentCount: m.store.state.operationLog.length,
+              };
+            }, saved);
+
+            const rejected = await page.evaluate(async () => {
+              const m = window.__moonrise;
+              const obj = JSON.parse(await m.exportStateJson());
+              obj.filesystem.nodes.find(n => n.type === 'file').content = 'tampered-content';
+              return await m.importStateJson(JSON.stringify(obj), true);
+            });
+
+            await page.screenshot({ path: screenshotPath });
+            if (pageErrors.length) throw new Error('Browser page errors: ' + pageErrors.join(' | '));
+            if (!restored.ok || !restored.hasFile || rejected !== false) {
+              throw new Error('Browser round-trip verification failed: ' + JSON.stringify({ restored, rejected }));
+            }
+            console.log(JSON.stringify({ ok: true, downloadMethod, restored, rejected }));
+          } finally {
+            await browser.close();
+          }
+          EOF
+          CHROME_BIN="$CHROME_BIN" node /tmp/pw/verify.mjs "$GITHUB_WORKSPACE/release/Moonrise-1.0.2-雙擊可用.html" /tmp/moonrise-web-export.json "$GITHUB_WORKSPACE/pages-proof-screenshot.png"
+          python3 tools/import_state_plan.py /tmp/moonrise-web-export.json --out /tmp/import-plan-check --write-files --execute-simulated
+          MOONRISE_WEB_FIXTURE=/tmp/moonrise-web-export.json python3 tools/test_import_state_plan.py
+          sha256sum release/Moonrise-1.0.2-雙擊可用.html /tmp/moonrise-web-export.json | tee /tmp/web-release-sha256.txt
+
+      - name: Prepare GitHub Pages artifact
+        run: |
+          mkdir -p pages-dist
+          cp release/Moonrise-1.0.2-雙擊可用.html pages-dist/index.html
+          touch pages-dist/.nojekyll
+          ls -la pages-dist
+
+      - name: Commit updated offline release HTML back to main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          if ! git diff --quiet -- release/Moonrise-1.0.2-雙擊可用.html; then
+            git add release/Moonrise-1.0.2-雙擊可用.html
+            git commit -m "Rebuild standalone offline HTML with JSON state import/export"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          else
+            echo "Release HTML unchanged."
+          fi
+
+      - name: Publish ASCII-named Release asset
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p dist-upload
+          cp release/Moonrise-1.0.2-雙擊可用.html dist-upload/Moonrise-1.0.2-offline.html
+          (cd dist-upload && sha256sum Moonrise-1.0.2-offline.html > SHA256SUMS.txt)
+          gh release view web-v1.0.2 >/dev/null 2>&1 || gh release create web-v1.0.2 --title "Moonrise 1.0.2 Offline HTML (JSON Import/Export)" --notes "Standalone single-file offline HTML with JSON state export/import. Web-simulated mode; files and packages never leave your browser. Use System Settings -> 匯出／匯入 JSON."
+          gh release upload web-v1.0.2 dist-upload/Moonrise-1.0.2-offline.html dist-upload/SHA256SUMS.txt --clobber
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-release-proof
+          retention-days: 7
+          path: |
+            pages-proof-screenshot.png
+            /tmp/web-release-sha256.txt
+            /tmp/moonrise-web-export.json
+            /tmp/import-plan-check/import-report.txt
+            /tmp/import-plan-check/import-plan.json
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: pages-dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

@@ -3,6 +3,9 @@ import type { MFSState, Snapshot } from './types';
 export const INITIAL_AVAILABLE_GB = 184;
 export const CLEANUP_DELAY_MS = 90_000;
 export const RESCUE_SNAPSHOT_ID = 'com.moonshot.mr.rescue.20261219-031000';
+export const UPDATE_SNAPSHOT_ID = 'com.moonshot.mr.update.20261218-094104';
+export const DAILY_SNAPSHOT_ID = 'com.moonshot.mr.daily.20261228-061002';
+export const SEED_SNAPSHOT_IDS = [UPDATE_SNAPSHOT_ID, RESCUE_SNAPSHOT_ID, DAILY_SNAPSHOT_ID];
 
 export function createInitialMFS(now = Date.now()): MFSState {
   return {
@@ -86,6 +89,46 @@ export function formatTimestamp(iso: string): { date: string; time: string } {
 
 export function findSnapshot(mfs: MFSState, id: string): Snapshot | undefined {
   return mfs.snapshots.find(s => s.id === id || s.id.endsWith(id) || (id.length >= 4 && s.id.includes(`.${id}.`)));
+}
+
+export interface CreateLocalSnapshotOptions {
+  cleanupAfterMs?: number;
+  pinned?: boolean;
+}
+
+/** Creates a simulated local snapshot. Fresh snapshots start with 0 unique GB (web-simulated). */
+export function createLocalSnapshot(
+  mfs: MFSState,
+  label: string,
+  kind: Snapshot['kind'] = 'manual',
+  now = Date.now(),
+  options: CreateLocalSnapshotOptions = {},
+): { state: MFSState; snapshot: Snapshot } {
+  const trimmed = label.trim();
+  if (!trimmed || trimmed.length > 120 || /[\x00-\x1f]/.test(trimmed)) throw new Error('Snapshot label must be 1–120 printable characters.');
+  if (options.pinned && options.cleanupAfterMs !== undefined) throw new Error('Pinned snapshots cannot have a cleanup schedule.');
+  if (options.cleanupAfterMs !== undefined && (!Number.isFinite(options.cleanupAfterMs) || options.cleanupAfterMs < 0)) {
+    throw new Error('cleanupAfterMs must be a non-negative number.');
+  }
+  const baseId = `com.moonshot.mr.${kind === 'manual' ? 'manual' : kind}.${new Date(now).toISOString().replace(/[-:]/g, '').slice(0, 15)}`;
+  let id = baseId, suffix = 2;
+  while (mfs.snapshots.some(s => s.id === id)) id = `${baseId}-${suffix++}`;
+  const snapshot: Snapshot = {
+    id, label: trimmed, kind, createdAt: new Date(now).toISOString(),
+    referencedGB: 0, uniqueGB: 0,
+    status: options.pinned ? 'Pinned' : options.cleanupAfterMs !== undefined ? 'Pending Cleanup' : 'Active',
+    ...(options.cleanupAfterMs !== undefined && !options.pinned ? { cleanupAt: now + options.cleanupAfterMs } : {}),
+  };
+  return { state: { ...mfs, snapshots: [...mfs.snapshots, snapshot], lastStatusCheck: now }, snapshot };
+}
+
+export function scheduleLocalSnapshotCleanup(mfs: MFSState, identifier: string, afterSec: number, now = Date.now()): { state: MFSState; snapshot: Snapshot } {
+  const target = findSnapshot(mfs, identifier);
+  if (!target) throw new Error(`snapshot not found: ${identifier}`);
+  if (target.status === 'Pinned') throw new Error(`Refusing to schedule Pinned snapshot for cleanup: ${target.id}`);
+  if (!Number.isFinite(afterSec) || afterSec < 0) throw new Error('Cleanup delay must be a non-negative number of seconds.');
+  const snapshot: Snapshot = { ...target, status: 'Pending Cleanup', cleanupAt: now + Math.round(afterSec * 1000) };
+  return { state: { ...mfs, snapshots: mfs.snapshots.map(s => s.id === target.id ? snapshot : s), lastStatusCheck: now }, snapshot };
 }
 
 function round1(n: number): number { return Math.round(n * 10) / 10; }

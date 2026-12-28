@@ -1,9 +1,10 @@
 import './style.css';
 import type { SystemState } from './core/types';
-import { advanceBackgroundMaintenance, findSnapshot, formatTimestamp, physicalSnapshotGB, referencedSnapshotGB } from './core/mfs';
+import { advanceBackgroundMaintenance, createLocalSnapshot, findSnapshot, formatTimestamp, physicalSnapshotGB, referencedSnapshotGB } from './core/mfs';
 import { VirtualFileSystem, basename } from './core/vfs';
 import { PACKAGE_CATALOG, createCatalogPackage, installResolvedPackage, packageFilename, serializePackage, uninstallPackage } from './core/packages';
-import { SystemStore } from './core/persistence';
+import { appendOperationIntents, SystemStore } from './core/persistence';
+import { parseStateExport, serializeStateExport } from './core/stateTransfer';
 import { TerminalEngine } from './core/terminal';
 import { esc, ico, icons, logoSVG, releaseText } from './ui/helpers';
 
@@ -51,12 +52,16 @@ function settingsSpecs(): string {
   return `<div class="about-top"><div class="kimi-logo">${logoSVG}</div><div><h1>Moonrise</h1><p>Version 1.0.2 (Build 24B61)</p><p class="byline">Designed and developed by Moonshot AI</p></div></div><div class="specs"><div class="srow"><span>Device</span><span>Moonrise Reference Station 14</span></div><div class="srow"><span>Chip</span><span>MC2 10-core (8P + 2E)</span></div><div class="srow"><span>Memory</span><span>32 GB</span></div><div class="srow"><span>Startup Disk</span><span>Moonrise HD (MFS)</span></div><div class="srow"><span>Kernel</span><span>24.1.0 · release</span></div><div class="srow"><span>Architecture</span><span>arm64</span></div><div class="srow"><span>Kimi Services</span><span>Connected <span class="pill">Active</span></span></div><div class="srow"><span>Serial</span><span>MSR26CNK7Q48</span></div></div><button class="btn" data-action="update">Software Update…</button><button class="btn" data-open="notes">Release Notes</button>`;
 }
 function settingsStorage(mfs: SystemState['mfs']): string {
-  return `<h2>Storage</h2><p style="margin-top:-8px;color:#677073">Moonrise HD · MFS Encrypted · Container ${mfs.container}</p><div class="specs"><div class="srow"><span>Capacity</span><span>1 TB</span></div><div class="srow"><span>Available</span><span>${mfs.availableGB.toFixed(1)} GB</span></div><div class="srow"><span>Referenced by snapshots</span><span>${referencedSnapshotGB(mfs).toFixed(1)} GB</span></div><div class="srow"><span>Estimated physical</span><span>${physicalSnapshotGB(mfs).toFixed(1)} GB (shared blocks counted once)</span></div></div>${mfs.snapshots.some(s=>s.cleanupAt) ? `<p style="font-size:11px;color:#7b623d">Scheduled maintenance: ${Math.max(0, Math.ceil(((mfs.snapshots.find(s=>s.cleanupAt)?.cleanupAt || Date.now()) - Date.now())/1000))} seconds remaining (runs automatically).</p>` : `<p style="font-size:11px;color:#47766c">Background snapshot maintenance is complete or not scheduled.</p>`}<h3>Local Snapshots</h3><div class="snap-list"><div class="snap-head"><span>Name / Snapshot ID</span><span>Created</span><span>Size</span><span>Status</span></div>${mfs.snapshots.map(s => { const t = formatTimestamp(s.createdAt); return `<div class="snap-item" data-snapshot="${esc(s.id)}"><code>${esc(s.id)}</code><span>${esc(t.date)}<br>${esc(t.time)}</span><span>${s.referencedGB.toFixed(1)} GB</span><span class="state-tag ${s.status === 'Active' ? '' : 'warn'}">${esc(s.status)}</span></div>`; }).join('')}</div><p style="color:#677073;font-size:11px;line-height:1.5">Referenced size is an estimate. Physical usage is lower when snapshots share unchanged blocks; reclaiming a snapshot only frees its unique extents.</p><button class="btn" data-open="terminal">Open Terminal</button><button class="btn" data-open="cleaner">系統管家</button>`;
+  return `<h2>Storage</h2><p style="margin-top:-8px;color:#677073">Moonrise HD · MFS Encrypted · Container ${mfs.container}</p><div class="specs"><div class="srow"><span>Capacity</span><span>1 TB</span></div><div class="srow"><span>Available</span><span>${mfs.availableGB.toFixed(1)} GB</span></div><div class="srow"><span>Referenced by snapshots</span><span>${referencedSnapshotGB(mfs).toFixed(1)} GB</span></div><div class="srow"><span>Estimated physical</span><span>${physicalSnapshotGB(mfs).toFixed(1)} GB (shared blocks counted once)</span></div></div>${mfs.snapshots.some(s=>s.cleanupAt) ? `<p style="font-size:11px;color:#7b623d">Scheduled maintenance: ${Math.max(0, Math.ceil(((mfs.snapshots.find(s=>s.cleanupAt)?.cleanupAt || Date.now()) - Date.now())/1000))} seconds remaining (runs automatically).</p>` : `<p style="font-size:11px;color:#47766c">Background snapshot maintenance is complete or not scheduled.</p>`}<h3>Local Snapshots</h3><div class="snap-list"><div class="snap-head"><span>Name / Snapshot ID</span><span>Created</span><span>Size</span><span>Status</span></div>${mfs.snapshots.map(s => { const t = formatTimestamp(s.createdAt); return `<div class="snap-item" data-snapshot="${esc(s.id)}"><code>${esc(s.id)}</code><span>${esc(t.date)}<br>${esc(t.time)}</span><span>${s.referencedGB.toFixed(1)} GB</span><span class="state-tag ${s.status === 'Active' ? '' : 'warn'}">${esc(s.status)}</span></div>`; }).join('')}</div><p style="color:#677073;font-size:11px;line-height:1.5">Referenced size is an estimate. Physical usage is lower when snapshots share unchanged blocks; reclaiming a snapshot only frees its unique extents.</p><button class="btn" data-open="terminal">Open Terminal</button><button class="btn" data-open="cleaner">系統管家</button><div style="margin-top:4px"><button class="btn" data-action="create-snapshot">＋ 建立快照</button><button class="btn" data-action="export-state-json">匯出狀態 JSON</button><button class="btn" data-action="import-state-json">匯入狀態 JSON</button></div>`;
+}
+function settingsTransfer(mfs: SystemState['mfs'], fileCount: number, pkgCount: number, intentCount: number): string {
+  return `<h2>匯出／匯入狀態（JSON）</h2><p style="font-size:12.5px;line-height:1.65;color:#4a5558">把目前這個桌面裡的虛擬檔案、套件清單、快照與操作記錄存成一個 JSON 檔。下載到 Mac 後可永久保存，或拿到另一個瀏覽器匯入還原。</p><div class="specs"><div class="srow"><span>目前模式</span><span>web-simulated（瀏覽器模擬）</span></div><div class="srow"><span>虛擬檔案</span><span>${fileCount} 個節點（逐檔附 SHA-256）</span></div><div class="srow"><span>已裝套件</span><span>${pkgCount} 個（期望清單）</span></div><div class="srow"><span>快照</span><span>${mfs.snapshots.length} 個（內建 3 個種子快照重放時略過）</span></div><div class="srow"><span>操作意圖日誌</span><span>${intentCount} 筆</span></div></div><p style="font-size:12px;line-height:1.7;color:#4a5558;margin-top:14px"><b>未來同步回真 KimiOS（FreeBSD + mfs）時：</b><br>1. 虛擬路徑（包含 <code>/etc/passwd</code>、<code>/System/…</code>）只會寫進 MFS dataset 的 staging 目錄，<b>絕對不會覆蓋真系統檔</b>。<br>2. 套件格式已標明 <code>${'web-json-sha256-mrpackage'}</code>（<code>nativeCompatible: false</code>）。網頁的 .mrpkg 是 JSON＋SHA-256，跟原生 ZIP＋HMAC-SHA256 格式不同；真系統要安裝正式套件仍需原生 .mrpkg。<br>3. 快照的 GB 數字只是模擬參考值；未來真機重放用「操作意圖」，compact 也只先 dry-run。</p><div><button class="btn primary" data-action="export-state-json">匯出狀態 JSON（下載檔案）</button><button class="btn" data-action="copy-state-json">複製 JSON 到剪貼簿</button></div><div><button class="btn" data-action="import-state-json">匯入狀態 JSON…</button></div><p style="font-size:11px;color:#677073;line-height:1.6">小提醒：瀏覽器若把 JSON 開成新分頁，請改用「複製 JSON 到剪貼簿」後貼到文字編輯器存成 .json。所有資料只存在你自己的瀏覽器（IndexedDB），網頁不會把檔案上傳到 GitHub。</p>`;
 }
 function refreshSettings(w: WinRecord): void {
   const host = w.el.querySelector('#setContent') as HTMLElement | null; if (!host) return;
   const side = settingsSide.get(w.id) || 'general', mfs = store.state.mfs;
   if (side === 'storage') host.innerHTML = settingsStorage(mfs);
+  else if (side === 'transfer') host.innerHTML = settingsTransfer(mfs, store.state.filesystem.length, store.state.installed.length, store.state.operationLog?.length ?? 0);
   else if (side === 'account') host.innerHTML = `<h2>Kimi Account</h2><p>Signed in as <b>holly@moonshot.example</b></p><div class="specs"><div class="srow"><span>Kimi ID</span><span>Connected</span></div><div class="srow"><span>System services</span><span>Sign-in, sync, software delivery</span></div></div>`;
   else if (side === 'update') host.innerHTML = `<h2>Software Update</h2><p>Moonrise 1.0.2 is the latest version.</p><p>Your system was last checked today at 18:38.</p><button class="btn" data-action="reset-demo">Reset Demo System State…</button>`;
   else host.innerHTML = settingsSpecs();
@@ -76,7 +81,7 @@ function openWindow(app: AppId, id: string = app, title?: string, body?: string)
   el.style.cssText = `left:${Math.min(x, innerWidth - w - 15)}px;top:${y}px;width:${Math.min(w, innerWidth - 14)}px;height:${Math.min(h, innerHeight - 112)}px;z-index:${++z}`;
   const record: WinRecord = { id, el, app };
   if (title && body) el.innerHTML = windowHTML(title, body);
-  if (app === 'about') el.innerHTML = windowHTML('About Moonrise', `<div class="body"><aside class="sidebar"><div class="sidehead">System</div><button class="sbtn active" data-side="general">${icons.general}General</button><button class="sbtn" data-side="account">${icons.account}Kimi Account</button><button class="sbtn" data-side="storage">${icons.storage}Storage</button><button class="sbtn" data-side="update">${icons.update}Software Update</button></aside><section class="main" id="setContent">${settingsSpecs()}</section></div>`);
+  if (app === 'about') el.innerHTML = windowHTML('About Moonrise', `<div class="body"><aside class="sidebar"><div class="sidehead">System</div><button class="sbtn active" data-side="general">${icons.general}General</button><button class="sbtn" data-side="account">${icons.account}Kimi Account</button><button class="sbtn" data-side="storage">${icons.storage}Storage</button><button class="sbtn" data-side="transfer">${icons.update}匯出／匯入 JSON</button><button class="sbtn" data-side="update">${icons.update}Software Update</button></aside><section class="main" id="setContent">${settingsSpecs()}</section></div>`);
   if (app === 'terminal') el.innerHTML = windowHTML('holly@moonrise — -zsh — 80×24', `<div class="terminal"><div class="termout">Last login: Mon Dec 28 18:47:09 on ttys001\nMoonrise shell 5.9.1 · Copyright © 2026 Moonshot AI\n</div><div class="tline"><span class="tprompt">holly@moonrise ~ %</span><input class="tinput" aria-label="Terminal command" autocomplete="off" spellcheck="false"></div></div>`);
   if (app === 'store') el.innerHTML = windowHTML('App Store — Moonshot AI', `<div class="store"><div class="storehead"><div class="brandline"><div class="mini-k">K</div><div><h2>Moonrise App Store</h2><p>Curated applications · Verified developer signatures</p></div><span class="onlinebadge" id="storeNet">Online · Package service ready</span></div><div class="cats">${['All', 'Productivity', 'Developer', 'Creativity', 'Utilities'].map(c => `<button class="cat ${c === storeCat ? 'active' : ''}" data-cat="${c}">${c}</button>`).join('')}</div><button class="btn" style="margin:0" data-action="import-package">Import Package…</button></div></div><div class="apps" id="storeApps"></div></div>`);
   if (app === 'files') el.innerHTML = windowHTML('Files', `<div class="body"><aside class="sidebar"><div class="sidehead">Locations</div>${[['/','Moonrise HD'],['/Applications','Applications'],['/Users/holly/Desktop','Desktop']].map(([p, n]) => `<button class="sbtn" data-file-path="${p}">${icons.folder}${n}</button>`).join('')}</aside><section class="files-main"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px"><span style="font-size:11px;color:#667">Virtual filesystem · changes persist</span><span><button class="btn" style="margin-top:0" data-action="new-folder">＋ Folder</button><button class="btn" style="margin-top:0" data-action="new-file">＋ Text File</button></span></div><div class="crumb" id="crumb"></div><div class="files" id="fileGrid"></div><div class="preview" id="filePreview"></div></section></div>`);
@@ -133,7 +138,8 @@ async function installFromStore(id: string, button: HTMLButtonElement): Promise<
     for (const p of [25, 50, 75]) { await new Promise(r => setTimeout(r, 80)); if (fill) fill.style.width = p + '%'; }
     const nextVFS = new VirtualFileSystem(store.state.filesystem, store.state.cwd);
     const installed = await installResolvedPackage(id, createCatalogPackage, nextVFS, store.state.installed);
-    store.update(state => { state.filesystem = nextVFS.toJSON(); state.installed = installed; });
+    const added = installed.filter(p => !store.state.installed.some(old => old.manifest.id === p.manifest.id));
+    store.update(state => { state.filesystem = nextVFS.toJSON(); state.installed = installed; appendOperationIntents(state, added.map(p => ({ type: 'package.install' as const, at: Date.now(), packageId: p.manifest.id, name: p.manifest.name, version: p.manifest.version }))); });
     await downloadCatalogPackage(id);
     if (fill) fill.style.width = '100%';
     const root = PACKAGE_CATALOG.find(p => p.id === id), deps = root?.dependencies ? Object.keys(root.dependencies) : [];
@@ -148,7 +154,8 @@ packageFileInput.addEventListener('change', async () => {
     const pkg = JSON.parse(await file.text());
     const nextVFS = new VirtualFileSystem(store.state.filesystem, store.state.cwd);
     const installed = await installResolvedPackage(pkg.manifest.id, async id => id === pkg.manifest.id ? pkg : createCatalogPackage(id), nextVFS, store.state.installed);
-    store.update(state => { state.filesystem = nextVFS.toJSON(); state.installed = installed; });
+    const added = installed.filter(p => !store.state.installed.some(old => old.manifest.id === p.manifest.id));
+    store.update(state => { state.filesystem = nextVFS.toJSON(); state.installed = installed; appendOperationIntents(state, added.map(p => ({ type: 'package.install' as const, at: Date.now(), packageId: p.manifest.id, name: p.manifest.name, version: p.manifest.version }))); });
     toast('App Store', `${pkg.manifest.name} ${pkg.manifest.version} imported and installed after verification.`);
   } catch (error) { toast('Import rejected', (error as Error).message); }
 });
@@ -211,6 +218,46 @@ function onTerminalKey(e: KeyboardEvent, windowEl: HTMLElement): void {
   out.parentElement!.scrollTop = out.parentElement!.scrollHeight; input.value = '';
 }
 
+let stateFileInput: HTMLInputElement | null = null;
+function createStateFileInput(): HTMLInputElement {
+  const input = document.createElement('input');
+  input.type = 'file'; input.accept = '.json,application/json'; input.style.display = 'none';
+  input.addEventListener('change', async () => {
+    const file = input.files?.[0]; input.value = '';
+    if (!file) return;
+    if (file.size > 32 * 1024 * 1024) { toast('匯入失敗', 'JSON 檔案超過 32 MB 上限。'); return; }
+    await importStateJsonText(await file.text());
+  });
+  document.body.appendChild(input);
+  return input;
+}
+function downloadJsonText(filename: string, text: string): void {
+  const blob = new Blob([text], { type: 'application/json' }), url = URL.createObjectURL(blob), link = document.createElement('a');
+  link.href = url; link.download = filename; document.body.appendChild(link); link.click(); link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+function stateExportFilename(): string {
+  const d = new Date(), pad = (n: number): string => String(n).padStart(2, '0');
+  return `moonrise-state-export-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}.json`;
+}
+async function exportStateJsonDownload(): Promise<string> {
+  const text = await serializeStateExport(store.state), filename = stateExportFilename();
+  downloadJsonText(filename, text);
+  toast('狀態已匯出', `已產生 ${filename}（${(text.length / 1024).toFixed(1)} KB）。若瀏覽器開成新分頁，請改用複製 JSON。`);
+  return text;
+}
+async function importStateJsonText(text: string, confirmFn: (message: string) => boolean = message => window.confirm(message)): Promise<boolean> {
+  try {
+    const parsed = await parseStateExport(text), s = parsed.summary;
+    const accepted = confirmFn(`確認匯入這份 Moonrise 狀態嗎？\n\n來源：${s.productLabel}（${s.mode}）\n匯出時間：${s.exportedAt}\n檔案：${s.fileCount} 個（另有 ${s.directoryCount} 個目錄）\n套件：${s.packageCount} 個\n快照：${s.snapshotCount} 個\n操作意圖記錄：${s.intentCount} 筆\n\n按「確定」後會取代目前瀏覽器裡的模擬狀態並寫入 IndexedDB。`);
+    if (!accepted) return false;
+    store.replace(parsed.state);
+    await store.flush();
+    toast('狀態匯入完成', `已載入 ${s.fileCount} 個檔案、${s.packageCount} 個套件與 ${s.snapshotCount} 個快照。`);
+    return true;
+  } catch (error) { toast('匯入失敗', (error as Error).message); return false; }
+}
+
 function toast(title: string, message: string): void {
   let el = document.querySelector('.toast') as HTMLElement | null;
   if (!el) { el = document.createElement('div'); el.className = 'toast'; document.body.appendChild(el); }
@@ -233,7 +280,7 @@ document.addEventListener('click', async e => {
   const install = target.closest('[data-install]') as HTMLButtonElement | null;
   if (install) { await installFromStore(install.dataset.install || '', install); return; }
   const removePkg = target.closest('[data-remove-package]') as HTMLElement | null;
-  if (removePkg) { const id = removePkg.dataset.removePackage || '', item = store.state.installed.find(p => p.manifest.id === id); if (item && confirm(`Remove ${item.manifest.name} from Moonrise?`)) { try { const vfs = new VirtualFileSystem(store.state.filesystem, store.state.cwd), installed = uninstallPackage(id, vfs, store.state.installed); store.update(s => { s.filesystem = vfs.toJSON(); s.installed = installed; }); toast('Package Removed', `${item.manifest.name} was removed.`); } catch (err) { toast('Removal blocked', (err as Error).message); } } return; }
+  if (removePkg) { const id = removePkg.dataset.removePackage || '', item = store.state.installed.find(p => p.manifest.id === id); if (item && confirm(`Remove ${item.manifest.name} from Moonrise?`)) { try { const vfs = new VirtualFileSystem(store.state.filesystem, store.state.cwd), installed = uninstallPackage(id, vfs, store.state.installed); store.update(s => { s.filesystem = vfs.toJSON(); s.installed = installed; appendOperationIntents(s, [{ type: 'package.remove', at: Date.now(), packageId: id }]); }); toast('Package Removed', `${item.manifest.name} was removed.`); } catch (err) { toast('Removal blocked', (err as Error).message); } } return; }
   const openPkg = target.closest('[data-open-package]') as HTMLElement | null;
   if (openPkg) { openPackage(openPkg.dataset.openPackage || ''); return; }
   const cleanView = target.closest('[data-clean-view]') as HTMLElement | null;
@@ -253,6 +300,33 @@ document.addEventListener('click', async e => {
     if (action === 'cleaner-clean') { cleanerFreed += 1.94; actionEl.textContent = '一般快取清理完成 · 快照未變'; toast('系統管家', '已清理 1.94 GB 一般快取；MFS 快照由快照服務另行管理。'); }
     if (action === 'reset-demo' && confirm('Reset virtual packages, files and snapshot state to initial defaults?')) { localStorage.clear(); indexedDB.deleteDatabase('moonrise-os'); toast('System Reset', 'Reset scheduled. The desktop will reload.'); setTimeout(() => location.reload(), 600); }
     if (action === 'import-package') packageFileInput.click();
+    if (action === 'export-state-json') { await exportStateJsonDownload(); }
+    if (action === 'copy-state-json') {
+      try {
+        const text = await serializeStateExport(store.state);
+        await navigator.clipboard.writeText(text);
+        toast('已複製 JSON', `已複製 ${(text.length / 1024).toFixed(1)} KB 狀態 JSON 到剪貼簿。`);
+      } catch { await exportStateJsonDownload(); toast('剪貼簿不可用', '瀏覽器不允許直接寫入剪貼簿，已改為下載 JSON 檔。'); }
+    }
+    if (action === 'import-state-json') {
+      if (!stateFileInput) stateFileInput = createStateFileInput();
+      stateFileInput.click();
+    }
+    if (action === 'create-snapshot') {
+      const label = prompt('快照名稱（未來會以操作意圖重放到真 mfs）：', `Manual Snapshot ${new Date().toLocaleTimeString('zh-TW', { hour12: false })}`);
+      if (label !== null) {
+        const pin = confirm('要設為 Pinned（鎖定、不被自動清理）嗎？\n「確定」＝Pinned；「取消」＝一般 Active 快照。');
+        try {
+          const now = Date.now();
+          store.update(s => {
+            const { state, snapshot } = createLocalSnapshot(s.mfs, label, 'manual', now, pin ? { pinned: true } : {});
+            s.mfs = state;
+            appendOperationIntents(s, [{ type: 'snapshot.create', at: now, label: snapshot.label, kind: 'manual', localSnapshotId: snapshot.id, ...(pin ? { pinned: true } : {}) }]);
+          });
+          toast('快照已建立', `已建立 ${pin ? 'Pinned' : 'Active'} 快照（web-simulated）。`);
+        } catch (err) { toast('建立快照失敗', (err as Error).message); }
+      }
+    }
     if (action === 'new-folder' || action === 'new-file') { const name = prompt(action === 'new-folder' ? 'New folder name:' : 'New text file name:', action === 'new-folder' ? 'Untitled Folder' : 'note.txt'); if (name && !name.includes('/')) { try { const vfs = new VirtualFileSystem(store.state.filesystem, store.state.cwd); if (action === 'new-folder') vfs.mkdir(`${filePath}/${name}`); else vfs.writeFile(`${filePath}/${name}`, ''); store.update(s => { s.filesystem = vfs.toJSON(); }); } catch (err) { toast('File operation failed', (err as Error).message); } } }
     if (action === 'verify-package') toast('Package Verification', `Verified SHA-256 integrity for ${actionEl.dataset.package}.`);
   }
@@ -287,7 +361,7 @@ setInterval(() => {
 }, 3000);
 
 // Used by automated browser tests and debugging, not exposed as a visible button.
-(window as unknown as Record<string, unknown>).__moonrise = { store, terminal, openWindow, cleanupNow: () => terminal.runNow(), findSnapshot: (id: string) => findSnapshot(store.state.mfs, id) };
+(window as unknown as Record<string, unknown>).__moonrise = { store, terminal, openWindow, cleanupNow: () => terminal.runNow(), findSnapshot: (id: string) => findSnapshot(store.state.mfs, id), exportStateJson: () => serializeStateExport(store.state), importStateJson: (text: string, skipConfirm = false) => importStateJsonText(text, () => !skipConfirm), downloadStateJson: () => exportStateJsonDownload() };
 
 openWindow('about');
 openWindow('terminal');
