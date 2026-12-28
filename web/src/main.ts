@@ -361,7 +361,7 @@ setInterval(() => {
 }, 3000);
 
 // Used by automated browser tests and debugging, not exposed as a visible button.
-(window as unknown as Record<string, unknown>).__moonrise = { store, terminal, openWindow, cleanupNow: () => terminal.runNow(), findSnapshot: (id: string) => findSnapshot(store.state.mfs, id), exportStateJson: () => serializeStateExport(store.state), parseStateExportText: (text: string) => parseStateExport(text), importStateJson: (text: string, skipConfirm = false) => importStateJsonText(text, () => !skipConfirm), downloadStateJson: () => exportStateJsonDownload() };
+(window as unknown as Record<string, unknown>).__moonrise = { store, terminal, openWindow, cleanupNow: () => terminal.runNow(), findSnapshot: (id: string) => findSnapshot(store.state.mfs, id), exportStateJson: () => serializeStateExport(store.state), parseStateExportText: (text: string) => parseStateExport(text), importStateJson: (text: string, skipConfirm = false) => skipConfirm ? importStateJsonText(text, () => true) : importStateJsonText(text), downloadStateJson: () => exportStateJsonDownload() };
 
 openWindow('about');
 openWindow('terminal');
