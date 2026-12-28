@@ -137,6 +137,22 @@ class ImportStatePlanTests(unittest.TestCase):
             self.assertEqual(snap['status'], 'Pending Cleanup')
             self.assertEqual(snap['label'], 'Before Update')
 
+            # Two manual snapshots in the same second must not collide on native zfs snapshot names
+            dup = make_export()
+            dup['operationIntents'] = [
+                {'type': 'snapshot.create', 'at': 1, 'label': 'First', 'kind': 'manual', 'localSnapshotId': 'local-1'},
+                {'type': 'snapshot.create', 'at': 2, 'label': 'Second', 'kind': 'manual', 'localSnapshotId': 'local-2'},
+                {'type': 'snapshot.scheduleCleanup', 'at': 3, 'snapshotId': 'local-2', 'afterSec': 120},
+            ]
+            dup_src = Path(tmp) / 'dup.json'
+            dup_out = Path(tmp) / 'dup-out'
+            dup_src.write_text(json.dumps(dup), encoding='utf-8')
+            self.assertEqual(isp.main([str(dup_src), '--out', str(dup_out), '--execute-simulated']), 0)
+            dup_reg = json.loads((dup_out / 'sim-run' / 'mfs-registry.json').read_text(encoding='utf-8'))
+            self.assertEqual(len(dup_reg['snapshots']), 2)
+            labels = {s['label']: s['status'] for s in dup_reg['snapshots'].values()}
+            self.assertEqual(labels, {'First': 'Active', 'Second': 'Pending Cleanup'})
+
     def test_cli_reads_web_fixture_env_if_provided(self):
         import os
         fixture = os.environ.get('MOONRISE_WEB_FIXTURE')

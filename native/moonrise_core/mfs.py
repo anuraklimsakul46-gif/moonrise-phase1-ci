@@ -257,6 +257,11 @@ class MFSManager:
         stamp = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
         short = f"{slug(kind)}-{stamp}"
         zname = f"{self.dataset}@{short}"
+        existing = {s["zfs_name"] for s in self.backend.list_snapshots()}
+        suffix = 2
+        while zname in existing:
+            zname = f"{self.dataset}@{short}-{suffix}"
+            suffix += 1
         self.backend.create_snapshot(zname)
         actual = next(s for s in self.backend.list_snapshots() if s["zfs_name"] == zname)
         status = "Pinned" if pinned else ("Pending Cleanup" if cleanup_after is not None else "Active")
